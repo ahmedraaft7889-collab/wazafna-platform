@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Post;
+use App\Support\Seo;
+
+class BlogController extends Controller
+{
+    public function index()
+    {
+        $posts = Post::published()->with('category')->latest('published_at')->paginate(18);
+
+        return view('blog.index', compact('posts'));
+    }
+
+    public function show(string $slug)
+    {
+        $post = Post::published()->with('category')->where('slug', $slug)->firstOrFail();
+        $related = Post::published()->whereKeyNot($post->id)
+            ->when($post->post_category_id, fn ($q) => $q->where('post_category_id', $post->post_category_id))
+            ->latest('published_at')->take(4)->get();
+        $crumbs = [['الرئيسية', url('/')], ['المقالات', route('blog.index')], [$post->title, $post->url()]];
+
+        return view('blog.show', [
+            'post' => $post, 'related' => $related, 'crumbs' => $crumbs,
+            'schema' => Seo::graph(Seo::organization(), Seo::breadcrumbs($crumbs), Seo::article($post)),
+        ]);
+    }
+}

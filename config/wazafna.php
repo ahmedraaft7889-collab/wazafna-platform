@@ -1,0 +1,23 @@
+<?php
+
+return [
+    'name' => env('WAZAFNA_NAME', 'وظفنا'),
+    'tagline' => 'وظائف السعودية والخليج في مكان واحد',
+    'description' => 'وظفنا: وظائف حقيقية من شركات موثّقة في السعودية والإمارات والكويت وقطر ودول الخليج. دوّر على وظيفتك بالمدينة والتخصص وقدّم مجانًا.',
+
+    // الموقع القديم (للنقل)
+    'wp_url' => env('WP_SOURCE_URL', 'https://wazafna.com'),
+
+    'social' => [
+        'telegram' => env('SOCIAL_TELEGRAM', 'https://t.me/wazafna'),
+        'whatsapp' => env('SOCIAL_WHATSAPP'),
+        'facebook' => env('SOCIAL_FACEBOOK'),
+        'x' => env('SOCIAL_X'),
+        'linkedin' => env('SOCIAL_LINKEDIN'),
+        'pinterest' => env('SOCIAL_PINTEREST'),
+    ],
+
+    'adsense_client' => env('ADSENSE_CLIENT'),     // ca-pub-xxxx
+    'ga4_id' => env('GA4_ID'),                     // G-XXXX
+    'per_page' => 20,
+];

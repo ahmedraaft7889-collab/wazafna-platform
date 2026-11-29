@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Company extends Model
+{
+    protected $guarded = [];
+    protected $casts = ['verified' => 'boolean'];
+
+    public function country(): BelongsTo { return $this->belongsTo(Country::class); }
+    public function jobs(): HasMany { return $this->hasMany(JobListing::class); }
+    public function subscriptions(): HasMany { return $this->hasMany(Subscription::class); }
+
+    public function activeSubscription(): ?Subscription
+    {
+        return $this->subscriptions()->where('status', 'active')
+            ->where('ends_at', '>', now())->latest('ends_at')->first();
+    }
+
+    public function url(): string { return route('companies.show', $this->slug); }
+}

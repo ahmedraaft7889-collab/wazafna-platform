@@ -1,0 +1,162 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AdSlot;
+use App\Models\Category;
+use App\Models\Company;
+use App\Models\Country;
+use App\Models\JobListing;
+use App\Models\Location;
+use App\Models\Page;
+use App\Models\Post;
+use App\Models\Redirect;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PublicSiteTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected bool $seed = true;
+
+    private function makeJob(array $attrs = []): JobListing
+    {
+        $sa = Country::where('code', 'SA')->first();
+        $riyadh = Location::firstOrCreate(['slug' => 'riyadh'], ['name' => 'الرياض', 'country_id' => $sa->id]);
+        $edu = Category::firstOrCreate(['slug' => 'education'], ['name' => 'التعليم']);
+        $company = Company::firstOrCreate(['slug' => 'riyadh-schools'], ['name' => 'مدارس الرياض العالمية', 'verified' => true]);
+
+        return JobListing::create($attrs + [
+            'title' => 'وظيفة معلمة عربي في الرياض',
+            'slug' => 'arabic-teacher-riyadh',
+            'description' => '<p>مدرسة عالمية تطلب معلمة عربي.</p>',
+            'company_id' => $company->id, 'category_id' => $edu->id,
+            'location_id' => $riyadh->id, 'country_id' => $sa->id,
+            'salary_min' => 5000, 'salary_max' => 7000, 'salary_currency' => 'SAR',
+            'apply_url' => 'https://wa.me/966500000000',
+            'requirements' => ['إقامة سارية'],
+            'published_at' => now()->subDay(),
+        ]);
+    }
+
+    public function test_home_page_loads_with_latest_jobs(): void
+    {
+        $this->makeJob();
+        $this->get('/')->assertOk()->assertSee('وظيفة معلمة عربي في الرياض')->assertSee('lang="ar" dir="rtl"', false);
+    }
+
+    public function test_job_page_has_short_url_and_full_job_posting_schema(): void
+    {
+        $job = $this->makeJob();
+        $this->assertSame(url("/jobs/riyadh/arabic-teacher-riyadh-{$job->id}"), $job->url());
+
+        $html = $this->get("/jobs/riyadh/arabic-teacher-riyadh-{$job->id}")->assertOk()->getContent();
+        preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
+        $graph = collect(json_decode($m[1], true)['@graph'])->keyBy('@type');
+
+        $posting = $graph['JobPosting'];
+        $this->assertNotEmpty($posting['validThrough']);
+        $this->assertSame(5000, $posting['baseSalary']['value']['minValue']);
+        $this->assertSame('SAR', $posting['baseSalary']['currency']);
+        $this->assertSame('مدارس الرياض العالمية', $posting['hiringOrganization']['name']);
+        $this->assertSame('SA', $posting['jobLocation']['address']['addressCountry']);
+        $this->assertArrayHasKey('BreadcrumbList', $graph->all());
+    }
+
+    public function test_wrong_slug_redirects_301_to_canonical_job_url(): void
+    {
+        $job = $this->makeJob();
+        $this->get("/jobs/jeddah/old-name-{$job->id}")->assertStatus(301)->assertRedirect($job->url());
+    }
+
+    public function test_expired_job_has_no_schema_and_is_noindex(): void
+    {
+        $job = $this->makeJob(['expires_at' => now()->subDay()]);
+        $this->get($job->url())->assertOk()
+            ->assertSee('noindex, follow', false)
+            ->assertDontSee('"JobPosting"', false)
+            ->assertSee('الوظيفة دي انتهت');
+    }
+
+    public function test_city_and_city_field_listing_pages(): void
+    {
+        $this->makeJob();
+        $this->get('/jobs/riyadh')->assertOk()->assertSee('وظائف الرياض');
+        $this->get('/jobs/riyadh/education')->assertOk()->assertSee('وظائف التعليم في الرياض');
+        $this->get('/jobs/saudi-arabia')->assertOk()->assertSee('وظائف السعودية');
+        $this->get('/field/education')->assertOk();
+        $this->get('/jobs/nowhere')->assertNotFound();
+    }
+
+    public function test_empty_listing_is_noindex(): void
+    {
+        $this->get('/jobs/uae')->assertOk()->assertSee('noindex, follow', false);
+    }
+
+    public function test_company_and_blog_pages(): void
+    {
+        $this->makeJob();
+        $this->get('/companies/riyadh-schools')->assertOk()->assertSee('وظائف مدارس الرياض العالمية');
+
+        Post::create(['title' => 'إزاي تكتب سيرة ذاتية', 'slug' => 'cv-tips', 'body' => '<p>نصايح</p>', 'published_at' => now()->subHour()]);
+        $this->get('/blog/cv-tips')->assertOk()->assertSee('"Article"', false);
+    }
+
+    public function test_old_wordpress_urls_redirect_301_and_pages_resolve(): void
+    {
+        $job = $this->makeJob();
+        Redirect::add('https://wazafna.com/job/%d9%88%d8%b8%d9%8a%d9%81%d8%a9/', parse_url($job->url(), PHP_URL_PATH));
+        $this->get('/job/'.rawurlencode('وظيفة').'/')->assertStatus(301)->assertRedirect($job->url());
+        $this->assertSame(1, Redirect::first()->hits);
+
+        Page::create(['title' => 'من نحن', 'slug' => 'about', 'body' => '<p>وظفنا</p>']);
+        $this->get('/about')->assertOk()->assertSee('من نحن');
+        $this->get('/does-not-exist')->assertNotFound();
+    }
+
+    public function test_robots_and_llms_are_open_to_ai_crawlers(): void
+    {
+        $this->makeJob();
+        $robots = $this->get('/robots.txt')->assertOk()->getContent();
+        $this->assertStringContainsString("User-agent: GPTBot\nAllow: /", $robots);
+        $this->assertStringContainsString("User-agent: ClaudeBot\nAllow: /", $robots);
+        $this->assertStringNotContainsString("Disallow: /\n", $robots);
+
+        $this->get('/llms.txt')->assertOk()->assertSee('وظيفة معلمة عربي في الرياض');
+    }
+
+    public function test_sitemaps(): void
+    {
+        $job = $this->makeJob();
+        $this->get('/sitemap.xml')->assertOk()->assertSee('sitemap-jobs.xml');
+        $this->get('/sitemap-jobs.xml')->assertOk()->assertSee($job->url());
+        $this->get('/sitemap-places.xml')->assertOk()->assertSee(url('/jobs/riyadh'));
+    }
+
+    public function test_reel_endpoint_keeps_old_shape_for_wazafna_reels(): void
+    {
+        $this->makeJob(['wp_id' => 10405]);
+        $json = $this->getJson('/wp-json/wazafna/v1/reel-jobs?days=4')->assertOk()->json();
+
+        $this->assertSame('10405', $json[0]['id']);
+        foreach (['full_title', 'company', 'logo', 'city', 'country', 'types', 'cats', 'salary', 'reqs', 'tasks', 'perks', 'deadline', 'link', 'date'] as $key) {
+            $this->assertArrayHasKey($key, $json[0]);
+        }
+        $this->assertSame('الرياض', $json[0]['city']);
+        $this->assertSame(['دوام كامل'], $json[0]['types']);
+        $this->assertSame(['إقامة سارية'], $json[0]['reqs']);
+    }
+
+    public function test_ad_slot_shows_only_when_active_and_reserves_space(): void
+    {
+        config(['cache.default' => 'file']); // زي السيرفر الحقيقي: الكاش بيتخزن ويتفك من ملف
+        \Illuminate\Support\Facades\Cache::flush();
+        $job = $this->makeJob();
+        $this->get($job->url())->assertDontSee('data-slot="job_after_facts"', false);
+
+        AdSlot::where('key', 'job_after_facts')->update(['active' => true, 'provider' => 'direct', 'code' => '<b>إعلان</b>']);
+        \Illuminate\Support\Facades\Cache::forget('ad_slots');
+        $this->get($job->url())->assertSee('data-slot="job_after_facts"', false)->assertSee('min-height:280px', false);
+    }
+}
