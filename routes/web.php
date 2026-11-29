@@ -1,0 +1,39 @@
+<?php
+
+use App\Http\Controllers\BlogController;
+use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\FallbackController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\JobController;
+use App\Http\Controllers\ReelJobsController;
+use App\Http\Controllers\SeoFilesController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', HomeController::class)->name('home');
+
+// الوظائف: /jobs  ،  /jobs/riyadh  ،  /jobs/riyadh/education  ،  /jobs/riyadh/arabic-teacher-10405
+Route::get('/jobs', [JobController::class, 'index'])->name('jobs.index');
+Route::get('/jobs/{place}', [JobController::class, 'place'])->where('place', '[a-z0-9-]+')->name('jobs.place');
+Route::get('/jobs/{place}/{job}', [JobController::class, 'show'])
+    ->where(['place' => '[a-z0-9-]+', 'job' => '([a-z0-9-]+-)?[0-9]+'])->name('jobs.show');
+Route::get('/jobs/{place}/{field}', [JobController::class, 'placeField'])
+    ->where(['place' => '[a-z0-9-]+', 'field' => '[a-z0-9-]*[a-z]'])->name('jobs.place.field');
+Route::get('/field/{field}', [JobController::class, 'field'])->where('field', '[a-z0-9-]+')->name('jobs.field');
+
+Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
+Route::get('/companies/{slug}', [CompanyController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('companies.show');
+
+Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+Route::get('/blog/{slug}', [BlogController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('blog.show');
+
+// السيو والذكاء الاصطناعي
+Route::get('/robots.txt', [SeoFilesController::class, 'robots']);
+Route::get('/llms.txt', [SeoFilesController::class, 'llms']);
+Route::get('/sitemap.xml', [SeoFilesController::class, 'index']);
+Route::get('/sitemap-{section}.xml', [SeoFilesController::class, 'section'])->where('section', '[a-z]+');
+
+// متوافق مع ريبو wazafna-reels
+Route::get('/wp-json/wazafna/v1/reel-jobs', ReelJobsController::class);
+
+// صفحات ثابتة + تحويلات الروابط القديمة
+Route::fallback(FallbackController::class);

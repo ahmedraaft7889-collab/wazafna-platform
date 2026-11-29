@@ -1,0 +1,21 @@
+# وظفنا (wazafna-platform)
+
+منصة وظائف عربية (السعودية والخليج، ومصر لاحقًا) بديلة لموقع الووردبريس wazafna.com.
+Claude هو اللي بيطوّر ويصون الكود. صاحب المشروع: أحمد (بيتكلم مصري، والرد عليه بالمصري).
+
+## التقنيات
+- Laravel 13 + PHP 8.3 + MySQL. صفحات Blade من السيرفر، من غير JavaScript framework ومن غير build step.
+- الاستضافة Namecheap Stellar Plus (مشتركة، cPanel)، والدومين على Cloudflare. ماينفعش Redis أو Node أو workers دايمة؛ المهام الخلفية بـ cron.
+- CSS مكتوب يدوي في `resources/views/layouts/app.blade.php`، حجمه صغير عن قصد. الصفحة لازم تفضل أقل من ~20KB HTML.
+
+## قواعد
+- الروابط: `/jobs/{city-or-country}/{slug}-{id}`، والـ slug إنجليزي قصير من `App\Support\Slugger`. أي تغيير في رابط لازم يعمل 301 (جدول `redirects`).
+- `/wp-json/wazafna/v1/reel-jobs` لازم يفضل بنفس الحقول، ريبو `wazafna-reels` بيعتمد عليه.
+- بوتات الذكاء الاصطناعي مفتوحة في robots.txt (قرار أحمد)، و `/llms.txt` بيتولد تلقائي.
+- الإعلانات والتحليلات بتتحمل بعد تفاعل المستخدم (`partials/deferred-scripts`)، وكل مكان إعلان بيحجز ارتفاعه.
+- الوظيفة المنتهية: الصفحة تفضل، بس من غير JobPosting و noindex.
+- الكاش: خزّن مصفوفات عادية مش Models (Laravel 13 بيمنع unserialize للكلاسات).
+
+## أوامر
+- `php artisan test`
+- `php artisan wazafna:import-wp [--only=terms,companies,jobs,posts,pages,links] [--download-media]`

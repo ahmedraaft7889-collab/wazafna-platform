@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Category;
+use App\Models\Company;
+use App\Models\Country;
+use App\Models\JobListing;
+use App\Models\Location;
+use App\Models\Page;
+use App\Models\Post;
+use Illuminate\Support\Facades\Cache;
+
+/** robots.txt و llms.txt وخرائط الموقع */
+class SeoFilesController extends Controller
+{
+    /** مفتوح لمحركات البحث وبوتات الذكاء الاصطناعي (قرار أحمد 29-11-2026) */
+    public function robots()
+    {
+        $lines = ['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /dashboard', 'Disallow: /*?q=', ''];
+        foreach (['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended'] as $bot) {
+            array_push($lines, "User-agent: {$bot}", 'Allow: /', '');
+        }
+        $lines[] = 'Sitemap: '.url('/sitemap.xml');
+
+        return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    /** ملخص للموقع بصيغة llmstxt.org عشان الذكاء الاصطناعي يفهمه ويقترحه */
+    public function llms()
+    {
+        $body = Cache::remember('llms_txt', 3600, function () {
+            $lines = ['# '.config('wazafna.name').' (Wazafna)', '',
+                '> '.config('wazafna.description'), '',
+                'وظفنا موقع وظائف عربي بيجمع الوظائف الحقيقية في السعودية والإمارات والكويت وقطر والبحرين وعُمان ومصر. كل وظيفة فيها المدينة والتخصص وطريقة التقديم، والتقديم مجاني للباحثين عن عمل.', '',
+                '## صفحات أساسية', '',
+                '- [أحدث الوظائف]('.route('jobs.index').'): كل الوظائف المفتوحة، محدثة يوميًا',
+                '- [الشركات]('.route('companies.index').'): صفحة لكل شركة بوظائفها المفتوحة',
+                '- [المقالات]('.route('blog.index').'): نصايح السيرة الذاتية والمقابلات وقوانين العمل', '',
+                '## الوظائف حسب الدولة', ''];
+            foreach (Country::where('active', true)->orderBy('sort')->get() as $c) {
+                $lines[] = "- [وظائف {$c->name}](".route('jobs.place', $c->slug).')';
+            }
+            array_push($lines, '', '## الوظائف حسب المدينة', '');
+            foreach (Location::whereHas('jobs', fn ($q) => $q->open())->get() as $l) {
+                $lines[] = "- [وظائف {$l->name}](".route('jobs.place', $l->slug).')';
+            }
+            array_push($lines, '', '## الوظائف حسب التخصص', '');
+            foreach (Category::whereHas('jobs', fn ($q) => $q->open())->get() as $cat) {
+                $lines[] = "- [وظائف {$cat->name}](".route('jobs.field', $cat->slug).')';
+            }
+            array_push($lines, '', '## أحدث الوظائف', '');
+            foreach (JobListing::open()->with(['company', 'location', 'country'])->latest('published_at')->take(50)->get() as $j) {
+                $lines[] = "- [{$j->title}]({$j->url()}): ".trim(($j->company?->name ?? '').'، '.$j->placeLabel(), '، ');
+            }
+
+            return implode("\n", $lines)."\n";
+        });
+
+        return response($body, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    public function index()
+    {
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+        foreach (['jobs', 'places', 'companies', 'posts', 'pages'] as $m) {
+            $xml .= '<sitemap><loc>'.e(url("/sitemap-{$m}.xml")).'</loc></sitemap>';
+        }
+
+        return response($xml.'</sitemapindex>', 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+
+    public function section(string $section)
+    {
+        $urls = match ($section) {
+            'jobs' => JobListing::open()->with(['location', 'country'])->latest('published_at')->take(45000)->get()
+                ->map(fn ($j) => [$j->url(), $j->updated_at]),
+            'places' => collect()
+                ->merge(Country::where('active', true)->whereHas('jobs', fn ($q) => $q->open())->get()->map(fn ($c) => [route('jobs.place', $c->slug), null]))
+                ->merge(Location::whereHas('jobs', fn ($q) => $q->open())->get()->map(fn ($l) => [route('jobs.place', $l->slug), null]))
+                ->merge(Category::whereHas('jobs', fn ($q) => $q->open())->get()->map(fn ($c) => [route('jobs.field', $c->slug), null])),
+            'companies' => Company::whereHas('jobs', fn ($q) => $q->open())->get()->map(fn ($c) => [$c->url(), $c->updated_at]),
+            'posts' => Post::published()->get()->map(fn ($p) => [$p->url(), $p->updated_at]),
+            'pages' => Page::where('status', 'published')->get()->map(fn ($p) => [$p->url(), $p->updated_at])->prepend([url('/'), null]),
+            default => abort(404),
+        };
+
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+        foreach ($urls as [$loc, $mod]) {
+            $xml .= '<url><loc>'.e($loc).'</loc>'.($mod ? '<lastmod>'.$mod->toAtomString().'</lastmod>' : '').'</url>';
+        }
+
+        return response($xml.'</urlset>', 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+}

@@ -1,0 +1,140 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Company;
+use App\Models\JobListing;
+use App\Models\Post;
+use Illuminate\Support\Str;
+
+/** يبني بيانات Schema.org (JSON-LD) لكل نوع صفحة */
+class Seo
+{
+    public static function organization(): array
+    {
+        return [
+            '@type' => 'Organization',
+            '@id' => url('/') . '#org',
+            'name' => config('wazafna.name'),
+            'alternateName' => 'Wazafna',
+            'url' => url('/'),
+            'logo' => asset('images/logo.png'),
+            'sameAs' => array_values(array_filter(config('wazafna.social'))),
+        ];
+    }
+
+    public static function website(): array
+    {
+        return [
+            '@type' => 'WebSite',
+            '@id' => url('/') . '#website',
+            'name' => config('wazafna.name'),
+            'url' => url('/'),
+            'inLanguage' => 'ar',
+            'publisher' => ['@id' => url('/') . '#org'],
+            'potentialAction' => [
+                '@type' => 'SearchAction',
+                'target' => ['@type' => 'EntryPoint', 'urlTemplate' => route('jobs.index') . '?q={q}'],
+                'query-input' => 'required name=q',
+            ],
+        ];
+    }
+
+    /** @param array<array{0:string,1:string}> $items [اسم, رابط] */
+    public static function breadcrumbs(array $items): array
+    {
+        return [
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => collect($items)->values()->map(fn ($it, $i) => [
+                '@type' => 'ListItem', 'position' => $i + 1, 'name' => $it[0], 'item' => $it[1],
+            ])->all(),
+        ];
+    }
+
+    /** JobPosting كاملة بكل الحقول اللي Google for Jobs بيحبها */
+    public static function jobPosting(JobListing $job): ?array
+    {
+        if ($job->isExpired()) return null; // وظيفة منتهية = من غير Schema
+
+        $company = $job->company;
+        $data = [
+            '@type' => 'JobPosting',
+            'title' => Str::of($job->title)->replaceMatches('/^وظيفة\s+/u', '')->limit(110, '')->toString(),
+            'description' => $job->description ?: e($job->title),
+            'identifier' => ['@type' => 'PropertyValue', 'name' => config('wazafna.name'), 'value' => (string) $job->id],
+            'datePosted' => $job->published_at?->toIso8601String(),
+            'validThrough' => $job->validThrough()?->toIso8601String(),
+            'employmentType' => $job->employment_type ?: 'FULL_TIME',
+            'url' => $job->url(),
+            'directApply' => false,
+            'hiringOrganization' => array_filter([
+                '@type' => 'Organization',
+                'name' => $company?->name ?? config('wazafna.name'),
+                'sameAs' => $company ? ($company->website ?: $company->url()) : url('/'),
+                'logo' => $company?->logo ?: asset('images/logo.png'),
+            ]),
+            'jobLocation' => [
+                '@type' => 'Place',
+                'address' => array_filter([
+                    '@type' => 'PostalAddress',
+                    'addressLocality' => $job->location?->name,
+                    'addressRegion' => $job->location?->name,
+                    'addressCountry' => $job->country?->code ?? 'SA',
+                ]),
+            ],
+        ];
+
+        if ($job->salary_min || $job->salary_max) {
+            $data['baseSalary'] = [
+                '@type' => 'MonetaryAmount',
+                'currency' => $job->salary_currency ?? $job->country?->currency ?? 'SAR',
+                'value' => array_filter([
+                    '@type' => 'QuantitativeValue',
+                    'minValue' => $job->salary_min ?: $job->salary_max,
+                    'maxValue' => $job->salary_max ?: $job->salary_min,
+                    'unitText' => $job->salary_period ?: 'MONTH',
+                ]),
+            ];
+        }
+        if ($job->experience) {
+            $data['experienceRequirements'] = $job->experience;
+        }
+        return $data;
+    }
+
+    public static function article(Post $post): array
+    {
+        return array_filter([
+            '@type' => 'Article',
+            'headline' => Str::limit($post->title, 110, ''),
+            'description' => $post->seo_description ?: Str::limit(strip_tags((string) $post->excerpt), 160),
+            'image' => $post->cover,
+            'datePublished' => $post->published_at?->toIso8601String(),
+            'dateModified' => $post->updated_at?->toIso8601String(),
+            'author' => ['@type' => 'Organization', 'name' => config('wazafna.name'), 'url' => url('/')],
+            'publisher' => ['@id' => url('/') . '#org'],
+            'mainEntityOfPage' => $post->url(),
+            'inLanguage' => 'ar',
+        ]);
+    }
+
+    public static function company(Company $c): array
+    {
+        return array_filter([
+            '@type' => 'Organization',
+            'name' => $c->name,
+            'url' => $c->url(),
+            'logo' => $c->logo,
+            'sameAs' => $c->website,
+            'description' => Str::limit(strip_tags((string) $c->about), 300),
+        ]);
+    }
+
+    /** يجمع كل الأجزاء في @graph واحد */
+    public static function graph(array ...$nodes): string
+    {
+        $nodes = array_values(array_filter($nodes));
+        return json_encode(['@context' => 'https://schema.org', '@graph' => $nodes],
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
+    }
+}
