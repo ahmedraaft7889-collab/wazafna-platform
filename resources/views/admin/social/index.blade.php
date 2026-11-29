@@ -1,18 +1,19 @@
 @extends('admin.layout', ['title' => 'النشر على السوشيال'])
 @section('content')
+@if(auth()->user()->isAdmin())<p><a class="btn" href="{{ route('admin.social.settings') }}">مفاتيح الشبكات</a></p>@endif
 <p class="muted">كل وظيفة جديدة بتتنشر لوحدها خلال 5 دقايق على الشبكات المتفعّلة. الوظايف المنقولة من الموقع القديم مش بتتنشر تاني.</p>
 <div class="stats">
   @foreach($networks as $key => $n)
     <div class="stat"><b style="font-size:18px">{{ \App\Models\SocialPost::NETWORKS[$key] }}</b>
       @if($n['enabled'])<span class="badge good">متفعّل</span> <span class="small">{{ $n['sent'] }} النهارده</span>@if($n['failed']) · <span class="badge bad">{{ $n['failed'] }} فشل</span>@endif
-      @else<span class="badge">محتاج مفاتيح في .env</span>@endif</div>
+      @else<span class="badge">محتاج مفاتيح</span>@endif</div>
   @endforeach
 </div>
 
 <div class="card">
   <h2>قناة الواتساب ({{ $whatsapp->count() }} مستنية)</h2>
   <p class="muted small" style="margin-top:-6px">واتساب مالوش طريقة رسمية للنشر الأوتوماتيك في القنوات. دوس "انسخ وافتح القناة"، الصق في القناة، وبعدين "اتنشرت".</p>
-  @if(!$whatsappUrl)<div class="flash bad">حط رابط القناة في SOCIAL_WHATSAPP في .env عشان الزرار يفتحها على طول.</div>@endif
+  @if(!$whatsappUrl)<div class="flash bad">حط رابط القناة من «مفاتيح الشبكات» عشان الزرار يفتحها على طول.</div>@endif
   @forelse($whatsapp as $w)
     <div style="border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start">
       <pre style="white-space:pre-wrap;font:inherit;margin:0;font-size:14px" id="wa{{ $w['post']->id }}">{{ $w['text'] }}</pre>

@@ -38,6 +38,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // المدير بس
         Route::middleware('admin')->group(function () {
+            Route::get('social/settings', [Admin\SocialSettingsController::class, 'edit'])->name('social.settings');
+            Route::put('social/settings', [Admin\SocialSettingsController::class, 'update'])->name('social.settings.update');
+            Route::post('social/settings/check/{network}', [Admin\SocialSettingsController::class, 'check'])->whereIn('network', ['telegram', 'facebook'])->name('social.settings.check');
             Route::resource('redirects', Admin\RedirectController::class)->only(['index', 'store', 'destroy']);
             Route::resource('ads', Admin\AdSlotController::class)->only(['index', 'edit', 'update'])->parameters(['ads' => 'ad']);
             Route::resource('plans', Admin\PlanController::class)->only(['index', 'edit', 'update']);
