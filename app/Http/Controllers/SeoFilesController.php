@@ -17,6 +17,10 @@ class SeoFilesController extends Controller
     /** مفتوح لمحركات البحث وبوتات الذكاء الاصطناعي (قرار أحمد 29-11-2026) */
     public function robots()
     {
+        // نسخة التجربة (new.wazafna.com) ماتتفهرسش عشان جوجل مايشوفهاش نسخة مكررة من الموقع
+        if (config('wazafna.staging')) {
+            return response("User-agent: *\nDisallow: /\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
         // كل بوت بيقرا المجموعة بتاعته بس، فالممنوعات لازم تتكرر جوه كل مجموعة
         $private = ['Disallow: /admin', 'Disallow: /employer/', 'Disallow: /webhooks/', 'Disallow: /*?q='];
         $lines = ['User-agent: *', 'Allow: /', ...$private, ''];

@@ -36,12 +36,12 @@ php artisan serve
 ```
 
 ## الرفع على Namecheap (Stellar Plus)
-1. من cPanel: اعمل قاعدة بيانات MySQL ومستخدم، واختار PHP 8.3 من **Select PHP Version**.
-2. ارفع المشروع في فولدر جنب `public_html` (مثلًا `~/wazafna`)، وخلي الدومين يشاور على `~/wazafna/public` (من **Domains**).
-3. من **Terminal** في cPanel: `composer install --no-dev -o` ثم `php artisan migrate --seed --force` ثم `php artisan optimize`.
-4. Cron كل دقيقة: `php ~/wazafna/artisan schedule:run >> /dev/null 2>&1` (ده اللي بينشر على السوشيال).
-5. `php artisan storage:link` عشان لوجوهات الشركات تظهر.
-6. في Cloudflare: Cache Rule للصفحات العامة (غير `/admin` و `/employer` و `/webhooks`) عشان الصفحات تتخدم من الكاش.
+- الملف الجاهز للرفع بيتعمل من `main` بـ `composer install --no-dev -o` (من غير tests)، ومعاه `install.sh` و `update.sh` و `env-template.txt`.
+- أول مرة: ارفع الفولدر لـ `~/wazafna`، وانسخ `env-template.txt` باسم `.env` واملاه، وشغّل `bash ~/wazafna/install.sh`.
+- التجربة على subdomain الـ document root بتاعه `wazafna/public` و `SITE_STAGING=true` (مايتفهرسش).
+- التحويل: `public_html` بيتغير اسمه لـ `public_html_wp` (نسخة احتياطية)، و `ln -s ~/wazafna/public ~/public_html`، وصور الووردبريس القديمة: `ln -s ~/public_html_wp/wp-content/uploads ~/wazafna/public/wp-content/uploads`.
+- cron كل دقيقة: `cd ~/wazafna && php artisan schedule:run`.
+- أي تحديث: ارفع فوق القديم وشغّل `bash ~/wazafna/update.sh`.
 
 ## الاختبارات
 ```bash

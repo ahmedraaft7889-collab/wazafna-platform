@@ -89,10 +89,17 @@ class ImportWordpress extends Command
             }
             $parent = $t['parent'] ? $byId->get($t['parent']) : null;
             $country = $parent ? $this->matchCountry(html_entity_decode($parent['name']), $countriesByName) : null;
-            $loc = Location::updateOrCreate(['wp_term_id' => $t['id']], [
-                'name' => $name, 'slug' => $this->unique(Location::class, $slug, 'wp_term_id', $t['id']),
-                'country_id' => ($country ?? $countriesByName->get('السعودية'))->id,
-            ]);
+            // مدينة متسجلة من الـ seeder بنفس الاسم (زي مدن مصر): ناخدها بدل ما نعمل نسخة تانية "cairo-2"
+            $seeded = Location::whereNull('wp_term_id')->where('name', $name)->first();
+            if ($seeded && ! Location::where('wp_term_id', $t['id'])->exists()) {
+                $seeded->update(['wp_term_id' => $t['id'], 'country_id' => $country?->id ?? $seeded->country_id]);
+                $loc = $seeded;
+            } else {
+                $loc = Location::updateOrCreate(['wp_term_id' => $t['id']], [
+                    'name' => $name, 'slug' => $this->unique(Location::class, $slug, 'wp_term_id', $t['id']),
+                    'country_id' => ($country ?? $countriesByName->get('السعودية'))->id,
+                ]);
+            }
             $this->redirect($t['link'] ?? null, route('jobs.place', $loc->slug, false));
         }
 

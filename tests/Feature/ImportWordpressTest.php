@@ -92,4 +92,22 @@ class ImportWordpressTest extends TestCase
         $this->assertSame(1, JobListing::count());
         $this->assertGreaterThan(0, Redirect::count());
     }
+
+    public function test_imported_city_reuses_the_seeded_one_instead_of_duplicating(): void
+    {
+        $page = fn (array $items) => \Illuminate\Support\Facades\Http::response($items, 200, ['X-WP-TotalPages' => 1, 'X-WP-Total' => count($items)]);
+        \Illuminate\Support\Facades\Http::fake([
+            '*/wp-json/wp/v2/job_listing_location*' => $page([
+                ['id' => 141, 'name' => 'القاهرة', 'slug' => '%d8%a7%d9%84%d9%82%d8%a7%d9%87%d8%b1%d8%a9', 'parent' => 0, 'link' => 'https://wazafna.com/job-location/cairo-ar/'],
+            ]),
+            '*' => $page([]),
+        ]);
+        $this->artisan('wazafna:import-wp', ['--only' => 'terms'])->assertSuccessful();
+
+        $cairo = \App\Models\Location::where('name', 'القاهرة')->get();
+        $this->assertCount(1, $cairo);
+        $this->assertSame('cairo', $cairo[0]->slug);
+        $this->assertSame(141, (int) $cairo[0]->wp_term_id);
+        $this->assertSame('EG', $cairo[0]->country->code);
+    }
 }
