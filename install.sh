@@ -3,11 +3,12 @@
 set -e
 cd "$(dirname "$0")"
 
-PHP=php
-if ! $PHP -r 'exit(version_compare(PHP_VERSION, "8.3.0", ">=") ? 0 : 1);' 2>/dev/null; then
-  if [ -x /opt/alt/php83/usr/bin/php ]; then PHP=/opt/alt/php83/usr/bin/php; else
-    echo "✗ محتاج PHP 8.3. اختاره من cPanel ← Select PHP Version وشغّل السكربت تاني."; exit 1; fi
-fi
+# على cPanel الأمر php في الـ cron ممكن يبقى php-cgi، فبندور على نسخة CLI 8.3 أو أحدث
+PHP=""
+for c in /opt/alt/php83/usr/bin/php /opt/alt/php84/usr/bin/php /usr/local/bin/php php; do
+  if command -v "$c" >/dev/null 2>&1 && [ "$("$c" -r 'echo PHP_SAPI === "cli" && version_compare(PHP_VERSION, "8.3.0", ">=") ? "ok" : "no";' 2>/dev/null)" = ok ]; then PHP=$c; break; fi
+done
+[ -n "$PHP" ] || { echo "✗ محتاج PHP 8.3 (CLI). اختاره من cPanel ← Select PHP Version وشغّل السكربت تاني."; exit 1; }
 echo "✓ PHP $($PHP -r 'echo PHP_VERSION;')"
 
 if [ ! -f .env ]; then
