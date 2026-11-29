@@ -18,68 +18,105 @@
 @section('content')
 <div class="layout">
   <article>
-    <h1>{{ $job->title }}</h1>
-    <div class="meta" style="font-size:15px">
-      @if($job->company)<a href="{{ $job->company->url() }}">{{ $job->company->name }}</a>@endif
-      @if($job->company?->verified)<span class="tag">موثّقة</span>@endif
-      @if($job->placeLabel())<span>{{ $job->placeLabel() }}</span>@endif
-      <time datetime="{{ $job->published_at?->toIso8601String() }}">نُشرت {{ $job->published_at?->locale('ar')->diffForHumans() }}</time>
+    <div class="card">
+      <div class="jhead">
+        @if($job->company?->logo)
+          <span class="logo-box"><img src="{{ $job->company->logo }}" alt="{{ $job->company->name }}" width="72" height="72"></span>
+        @else
+          <span class="logo-box mono" aria-hidden="true">{{ mb_substr($job->company?->name ?: $job->title, 0, 1) }}</span>
+        @endif
+        <div style="min-width:0">
+          <h1>{{ $job->title }}</h1>
+          <div class="meta" style="margin-top:4px;font-size:15px">
+            @if($job->company)<a href="{{ $job->company->url() }}"><i class="ic i-co"></i>{{ $job->company->name }}</a>@endif
+            @if($job->company?->verified)<span class="tag ok"><i class="ic i-check" style="color:inherit"></i>موثّقة</span>@endif
+            @if($job->placeLabel())<span><i class="ic i-pin"></i>{{ $job->placeLabel() }}</span>@endif
+            <time datetime="{{ $job->published_at?->toIso8601String() }}"><i class="ic i-clock"></i>نُشرت {{ $job->published_at?->locale('ar')->diffForHumans() }}</time>
+          </div>
+          @if($job->featured || $job->urgent)
+            <div class="tags" style="margin-top:10px">
+              @if($job->featured)<span class="tag feat">مميزة</span>@endif
+              @if($job->urgent)<span class="tag hot">عاجل</span>@endif
+            </div>
+          @endif
+        </div>
+      </div>
+
+      @if($expired)
+        <div class="note" style="margin-top:20px;background:var(--danger-bg);color:var(--danger)">الوظيفة دي انتهت. شوف الوظائف المشابهة تحت.</div>
+      @endif
+
+      <div class="facts">
+        <div><i class="ic i-brief"></i><span><small>نوع الدوام</small><b>{{ $job->typeLabel() }}</b></span></div>
+        @if($job->salaryLabel())<div><i class="ic i-cash"></i><span><small>الراتب</small><b>{{ $job->salaryLabel() }}</b></span></div>@endif
+        @if($job->experience)<div><i class="ic i-award"></i><span><small>الخبرة</small><b>{{ $job->experience }}</b></span></div>@endif
+        @if($job->category)<div><i class="ic i-layers"></i><span><small>التخصص</small><b><a href="{{ route('jobs.field', $job->category->slug) }}">{{ $job->category->name }}</a></b></span></div>@endif
+        @if($job->validThrough())<div><i class="ic i-cal"></i><span><small>آخر موعد</small><b>{{ $job->validThrough()->locale('ar')->translatedFormat('j F Y') }}</b></span></div>@endif
+      </div>
+
+      @if($apply && !$expired)
+        <div class="cta-row">
+          <a class="btn apply lg" href="{{ $apply }}" rel="nofollow noopener" target="_blank">{{ $applyLabel }}</a>
+          <a class="btn line lg btn-sm-hide" href="#alert-box"><i class="ic i-bell"></i>نبّهني بوظائف زي دي</a>
+        </div>
+      @endif
     </div>
-
-    @if($job->isExpired())
-      <div class="card" style="margin-top:14px;border-color:#fecaca;background:#fef2f2">الوظيفة دي انتهت. شوف الوظائف المشابهة تحت.</div>
-    @endif
-
-    <div class="facts">
-      <div><small>نوع الدوام</small><b>{{ $job->typeLabel() }}</b></div>
-      @if($job->salaryLabel())<div><small>الراتب</small><b>{{ $job->salaryLabel() }}</b></div>@endif
-      @if($job->experience)<div><small>الخبرة</small><b>{{ $job->experience }}</b></div>@endif
-      @if($job->category)<div><small>التخصص</small><b><a href="{{ route('jobs.field', $job->category->slug) }}">{{ $job->category->name }}</a></b></div>@endif
-      @if($job->validThrough())<div><small>آخر موعد</small><b>{{ $job->validThrough()->locale('ar')->translatedFormat('j F Y') }}</b></div>@endif
-    </div>
-
-    @if($apply && !$job->isExpired())
-      <p><a class="btn green" href="{{ $apply }}" rel="nofollow noopener" target="_blank">{{ $applyLabel }}</a></p>
-    @endif
 
     @include('partials.ad', ['key' => 'job_after_facts'])
 
-    <div class="prose">{!! $job->description !!}</div>
+    <div class="card" style="margin-top:16px">
+      <h2 style="font-size:19px;margin-bottom:12px">تفاصيل الوظيفة</h2>
+      <div class="prose">{!! $job->description !!}</div>
 
-    @foreach(['tasks' => 'المهام', 'requirements' => 'الشروط', 'perks' => 'المزايا'] as $field => $label)
-      @if(!empty($job->$field) && !str_contains((string) $job->description, $label))
-        <h2>{{ $label }}</h2><ul class="prose">@foreach($job->$field as $item)<li>{{ $item }}</li>@endforeach</ul>
-      @endif
-    @endforeach
+      @foreach(['tasks' => 'المهام', 'requirements' => 'الشروط', 'perks' => 'المزايا'] as $field => $label)
+        @if(!empty($job->$field) && !str_contains((string) $job->description, $label))
+          <div class="prose"><h2>{{ $label }}</h2><ul>@foreach($job->$field as $item)<li>{{ $item }}</li>@endforeach</ul></div>
+        @endif
+      @endforeach
 
-    <p class="small muted" style="margin-top:24px">وظفنا مابياخدش أي فلوس من الباحثين عن عمل. لو حد طلب منك فلوس مقابل الوظيفة، بلّغنا.</p>
+      <div class="note" style="margin-top:24px"><i class="ic i-shield"></i><span>وظفنا مابياخدش أي فلوس من الباحثين عن عمل. لو حد طلب منك فلوس مقابل الوظيفة، بلّغنا.</span></div>
+    </div>
   </article>
 
-  <aside>
+  <aside class="side">
+    @if($apply && !$expired)
+      <div class="card">
+        <b style="color:var(--ink);font-size:17px">مهتم بالوظيفة؟</b>
+        <p class="small muted" style="margin:4px 0 12px">التقديم مجاني ومباشر مع صاحب الوظيفة.</p>
+        <a class="btn apply block" href="{{ $apply }}" rel="nofollow noopener" target="_blank">{{ $applyLabel }}</a>
+      </div>
+    @endif
     @if($job->company)
-      <div class="card" style="margin-bottom:14px">
-        <h3><a href="{{ $job->company->url() }}">{{ $job->company->name }}</a></h3>
-        <p class="small muted">{{ \Illuminate\Support\Str::limit(strip_tags((string) $job->company->about), 140) }}</p>
-        <a class="small" href="{{ $job->company->url() }}">كل وظائف {{ $job->company->name }}</a>
+      <div class="card">
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">
+          @if($job->company->logo)<span class="logo-box" style="width:44px;height:44px"><img src="{{ $job->company->logo }}" alt="" width="44" height="44" loading="lazy"></span>@else<span class="logo-box mono" style="width:44px;height:44px;font-size:18px" aria-hidden="true">{{ mb_substr($job->company->name, 0, 1) }}</span>@endif
+          <h3 style="font-size:17px"><a href="{{ $job->company->url() }}" style="color:var(--ink)">{{ $job->company->name }}</a></h3>
+        </div>
+        @if($job->company->about)<p class="small muted" style="margin:0 0 10px">{{ \Illuminate\Support\Str::limit(strip_tags((string) $job->company->about), 140) }}</p>@endif
+        <a class="more small" href="{{ $job->company->url() }}">كل وظائف {{ $job->company->name }}<i class="ic i-back"></i></a>
       </div>
     @endif
     @include('partials.ad', ['key' => 'job_sidebar'])
   </aside>
 </div>
 
+<div class="sec">
 @include('partials.alert-box', ['alertFor' => [
   'category_id' => $job->category_id, 'location_id' => $job->location_id, 'country_id' => $job->country_id,
   'label' => 'وظائف'.($job->category ? ' '.$job->category->name : '').(($job->location ?? $job->country) ? ' في '.($job->location?->name ?? $job->country->name) : ' زي دي'),
 ]])
+</div>
 
 @if($similar->isNotEmpty())
-  <h2>وظائف مشابهة</h2>
+<section class="sec">
+  <div class="sec-h"><h2>وظائف مشابهة</h2></div>
   <div class="grid g2">@foreach($similar as $s) @include('partials.job-card', ['job' => $s]) @endforeach</div>
+</section>
 @endif
 
 @if($apply && !$expired)
   @push('bottom')
-    <div class="apply-bar"><a class="btn green" href="{{ $apply }}" rel="nofollow noopener" target="_blank">{{ $applyLabel }}</a></div>
+    <div class="apply-bar"><a class="btn apply" href="{{ $apply }}" rel="nofollow noopener" target="_blank">{{ $applyLabel }}</a></div>
   @endpush
 @endif
 @endsection
