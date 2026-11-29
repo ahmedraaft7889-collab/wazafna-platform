@@ -46,6 +46,15 @@ class PublicSiteTest extends TestCase
         $this->get('/')->assertOk()->assertSee('وظيفة معلمة عربي في الرياض')->assertSee('lang="ar" dir="rtl"', false);
     }
 
+    public function test_home_search_by_place(): void
+    {
+        $this->makeJob();
+        $this->get('/jobs?place=riyadh')->assertRedirect(route('jobs.place', 'riyadh'));
+        $this->get('/jobs?q=معلمة&place=riyadh')->assertOk()->assertSee('وظيفة معلمة عربي في الرياض');
+        $this->get('/jobs?q=معلمة&place=egypt')->assertOk()->assertDontSee('وظيفة معلمة عربي في الرياض');
+        $this->get('/')->assertOk()->assertSee('اختار الدولة اللي تهمك')->assertSee('name="place"', false);
+    }
+
     public function test_job_page_has_short_url_and_full_job_posting_schema(): void
     {
         $job = $this->makeJob();
