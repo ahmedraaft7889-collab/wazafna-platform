@@ -15,6 +15,8 @@ Claude هو اللي بيطوّر ويصون الكود. صاحب المشروع
 - الإعلانات والتحليلات بتتحمل بعد تفاعل المستخدم (`partials/deferred-scripts`)، وكل مكان إعلان بيحجز ارتفاعه.
 - الوظيفة المنتهية: الصفحة تفضل، بس من غير JobPosting و noindex.
 - لوحة التحكم `/admin` (routes/admin.php): Blade + `public/assets/admin.js` من غير مكتبات. محلل السيو في `App\Support\SeoAnalyzer`، وأي تغيير slug من اللوحة لازم يعدي على `Redirect::moved()`.
+- حسابات الشركات `/employer` (routes/employer.php، role=company). الرصيد بيتخصم من `App\Services\Billing::consume()`. الدفع Moyasar: مابنصدقش المتصفح ولا الـ webhook، دايمًا `Settle` بيسأل الـ API.
+- السوشيال: `App\Services\Social\Poster` من الـ cron (`wazafna:social-post`). الوظايف اللي ليها `wp_id` (منقولة) مابتتنشرش.
 - `preg_split` على نص عربي لازم يبقى بـ `/u` (من غيرها بيكسر الحروف).
 - الكاش: خزّن مصفوفات عادية مش Models (Laravel 13 بيمنع unserialize للكلاسات).
 

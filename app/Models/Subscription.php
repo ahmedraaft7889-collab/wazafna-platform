@@ -13,6 +13,11 @@ class Subscription extends Model
     public function company(): BelongsTo { return $this->belongsTo(Company::class); }
     public function plan(): BelongsTo { return $this->belongsTo(Plan::class); }
 
+    public function featuredLeft(): int
+    {
+        return max(0, $this->plan->featured_limit - $this->featured_used);
+    }
+
     public function jobsLeft(): int
     {
         return max(0, $this->plan->job_limit - $this->jobs_used);

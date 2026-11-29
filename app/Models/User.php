@@ -30,6 +30,16 @@ class User extends Authenticatable
         return in_array($this->role, ['admin', 'editor'], true);
     }
 
+    public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function isEmployer(): bool
+    {
+        return $this->role === 'company' && $this->company_id !== null;
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

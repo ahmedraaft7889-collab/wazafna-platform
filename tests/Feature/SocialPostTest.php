@@ -1,0 +1,90 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Country;
+use App\Models\JobListing;
+use App\Models\Location;
+use App\Models\SocialPost;
+use App\Models\User;
+use App\Services\Social\X;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class SocialPostTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected bool $seed = true;
+
+    private function job(array $attrs = []): JobListing
+    {
+        $sa = Country::where('code', 'SA')->first();
+        $riyadh = Location::firstOrCreate(['slug' => 'riyadh'], ['name' => 'الرياض', 'country_id' => $sa->id]);
+
+        return JobListing::create($attrs + ['title' => 'محاسب في الرياض', 'slug' => 'accountant-riyadh', 'location_id' => $riyadh->id,
+            'country_id' => $sa->id, 'salary_min' => 6000, 'published_at' => now()->subMinutes(3)]);
+    }
+
+    public function test_posts_new_jobs_once_and_skips_imported_ones(): void
+    {
+        config(['services.telegram.token' => 'T', 'services.telegram.channel' => '@wazafna', 'services.facebook.page_id' => null]);
+        Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['message_id' => 77]])]);
+        $new = $this->job();
+        $this->job(['wp_id' => 123]);          // منقولة من الووردبريس
+        $this->job(['published_at' => now()->subDays(5)]); // قديمة
+
+        $this->artisan('wazafna:social-post')->assertSuccessful();
+        $this->artisan('wazafna:social-post')->assertSuccessful();
+
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($r) => str_contains($r['text'], 'محاسب في الرياض') && str_contains($r['text'], '#وظائف_الرياض') && str_contains($r['text'], $new->url()));
+        $this->assertSame('77', SocialPost::where('network', 'telegram')->value('external_id'));
+        $this->assertSame(1, SocialPost::where('network', 'whatsapp')->where('status', 'pending')->count());
+    }
+
+    public function test_failures_are_recorded_and_retried_up_to_three_times(): void
+    {
+        config(['services.telegram.token' => 'T', 'services.telegram.channel' => '@wazafna']);
+        Http::fake(['api.telegram.org/*' => Http::response(['ok' => false, 'description' => 'Bad Request: chat not found'], 400)]);
+        $this->job();
+        foreach (range(1, 4) as $i) {
+            $this->artisan('wazafna:social-post');
+        }
+        Http::assertSentCount(3);
+        $row = SocialPost::where('network', 'telegram')->first();
+        $this->assertSame('failed', $row->status);
+        $this->assertStringContainsString('chat not found', $row->error);
+    }
+
+    public function test_x_oauth1_signature_matches_reference(): void
+    {
+        // المثال الرسمي من توثيق تويتر لتوقيع OAuth 1.0a (من غير body params)
+        config(['services.x' => ['consumer_key' => 'xvz1evFS4wEEPTGEFPHBog', 'consumer_secret' => 'kAcSOqF21Fu85e7zjz7ZN2U4ZRhfV3WpwPAoE3Z7kBw',
+            'token' => '370773112-GmHxMAgYyLbNEtIKZeRNFsMKPR9EyMZeS9weJAEb', 'token_secret' => 'LswwdoUaIvS8ltyTt5jkRh4J50vUPVVHtR2YPi5kE']]);
+        $h = (new X)->authHeader('POST', 'https://api.x.com/2/tweets', 'abc', 1700000000);
+        $this->assertStringStartsWith('OAuth oauth_consumer_key="xvz1evFS4wEEPTGEFPHBog"', $h);
+        $base = 'POST&'.rawurlencode('https://api.x.com/2/tweets').'&'.rawurlencode('oauth_consumer_key=xvz1evFS4wEEPTGEFPHBog&oauth_nonce=abc&oauth_signature_method=HMAC-SHA1&oauth_timestamp=1700000000&oauth_token=370773112-GmHxMAgYyLbNEtIKZeRNFsMKPR9EyMZeS9weJAEb&oauth_version=1.0');
+        $sig = base64_encode(hash_hmac('sha1', $base, 'kAcSOqF21Fu85e7zjz7ZN2U4ZRhfV3WpwPAoE3Z7kBw&LswwdoUaIvS8ltyTt5jkRh4J50vUPVVHtR2YPi5kE', true));
+        $this->assertStringContainsString('oauth_signature="'.rawurlencode($sig).'"', $h);
+    }
+
+    public function test_x_message_fits_280(): void
+    {
+        $job = $this->job(['title' => str_repeat('مطلوب محاسب خبير ', 20)]);
+        $short = (new \App\Services\Social\Message($job))->short();
+        $len = mb_strlen(preg_replace('#https?://\S+#', str_repeat('x', 23), $short));
+        $this->assertLessThanOrEqual(280, $len);
+    }
+
+    public function test_admin_social_page_and_whatsapp_queue(): void
+    {
+        $job = $this->job();
+        $post = SocialPost::create(['job_listing_id' => $job->id, 'network' => 'whatsapp', 'status' => 'pending']);
+        $admin = User::factory()->create(['role' => 'editor']);
+        $this->actingAs($admin)->get('/admin/social')->assertOk()->assertSee('محاسب في الرياض');
+        $this->actingAs($admin)->post("/admin/social/{$post->id}/whatsapp/done");
+        $this->assertSame('manual', $post->fresh()->status);
+    }
+}

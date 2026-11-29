@@ -57,7 +57,12 @@ class CompanyController extends Controller
 
     private function form(Company $company)
     {
-        return view('admin.companies.form', ['company' => $company, 'countries' => Country::orderBy('sort')->get(['id', 'name'])]);
+        return view('admin.companies.form', [
+            'company' => $company, 'countries' => Country::orderBy('sort')->get(['id', 'name']),
+            'plans' => \App\Models\Plan::orderBy('sort')->get(['id', 'name', 'price']),
+            'sub' => $company->exists ? $company->activeSubscription()?->load('plan') : null,
+            'users' => $company->exists ? $company->users()->get(['id', 'name', 'email']) : collect(),
+        ]);
     }
 
     private function validated(Request $request, ?Company $company = null): array
@@ -73,6 +78,7 @@ class CompanyController extends Controller
             'focus_keyword' => 'nullable|string|max:255',
         ]);
         $data['verified'] = $request->boolean('verified');
+        $data['status'] = $request->input('status') === 'blocked' ? 'blocked' : 'active';
         $data['slug'] = ($data['slug'] ?? '') ?: Slugger::unique(Company::class, Slugger::make($data['name'], 4), $company?->id);
 
         return $data;

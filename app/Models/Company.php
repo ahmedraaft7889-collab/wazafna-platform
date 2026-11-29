@@ -14,6 +14,8 @@ class Company extends Model
     public function country(): BelongsTo { return $this->belongsTo(Country::class); }
     public function jobs(): HasMany { return $this->hasMany(JobListing::class); }
     public function subscriptions(): HasMany { return $this->hasMany(Subscription::class); }
+    public function payments(): HasMany { return $this->hasMany(Payment::class); }
+    public function users(): HasMany { return $this->hasMany(User::class); }
 
     public function activeSubscription(): ?Subscription
     {

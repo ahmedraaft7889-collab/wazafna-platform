@@ -61,12 +61,14 @@ input[dir=ltr]{text-align:left}
     <a class="{{ $is('admin.posts.*') }}" href="{{ route('admin.posts.index') }}">المقالات</a>
     <a class="{{ $is('admin.pages.*') }}" href="{{ route('admin.pages.index') }}">الصفحات</a>
     <a class="{{ $is('admin.companies.*') }}" href="{{ route('admin.companies.index') }}">الشركات</a>
+    <a class="{{ $is('admin.social.*') }}" href="{{ route('admin.social.index') }}">السوشيال</a>
     <div class="grp">التصنيفات</div>
     <a class="{{ request()->is('admin/terms/locations*') ? 'item on' : 'item' }}" href="{{ route('admin.terms.index', 'locations') }}">المدن</a>
     <a class="{{ request()->is('admin/terms/categories*') ? 'item on' : 'item' }}" href="{{ route('admin.terms.index', 'categories') }}">التخصصات</a>
     <a class="{{ request()->is('admin/terms/post-categories*') ? 'item on' : 'item' }}" href="{{ route('admin.terms.index', 'post-categories') }}">أقسام المقالات</a>
     @if(auth()->user()->isAdmin())
       <div class="grp">الإدارة</div>
+      <a class="{{ $is('admin.billing.*') }}" href="{{ route('admin.billing.index') }}">المدفوعات</a>
       <a class="{{ $is('admin.redirects.*') }}" href="{{ route('admin.redirects.index') }}">التحويلات 301</a>
       <a class="{{ $is('admin.ads.*') }}" href="{{ route('admin.ads.index') }}">أماكن الإعلانات</a>
       <a class="{{ $is('admin.plans.*') }}" href="{{ route('admin.plans.index') }}">الباقات</a>

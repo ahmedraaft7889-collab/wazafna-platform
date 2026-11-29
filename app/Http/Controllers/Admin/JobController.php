@@ -58,6 +58,14 @@ class JobController extends Controller
         return back()->with('ok', 'اتحفظت التعديلات.');
     }
 
+    /** موافقة على وظيفة نزّلتها شركة */
+    public function approve(JobListing $job)
+    {
+        $job->update(['status' => 'published', 'published_at' => now()]);
+
+        return back()->with('ok', 'اتنشرت الوظيفة.');
+    }
+
     public function duplicate(JobListing $job)
     {
         $copy = $job->replicate(['views', 'wp_id']);

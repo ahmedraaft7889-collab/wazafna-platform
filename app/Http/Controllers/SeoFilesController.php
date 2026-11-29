@@ -17,9 +17,11 @@ class SeoFilesController extends Controller
     /** مفتوح لمحركات البحث وبوتات الذكاء الاصطناعي (قرار أحمد 29-11-2026) */
     public function robots()
     {
-        $lines = ['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /dashboard', 'Disallow: /*?q=', ''];
+        // كل بوت بيقرا المجموعة بتاعته بس، فالممنوعات لازم تتكرر جوه كل مجموعة
+        $private = ['Disallow: /admin', 'Disallow: /employer/', 'Disallow: /webhooks/', 'Disallow: /*?q='];
+        $lines = ['User-agent: *', 'Allow: /', ...$private, ''];
         foreach (['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended'] as $bot) {
-            array_push($lines, "User-agent: {$bot}", 'Allow: /', '');
+            $lines = [...$lines, "User-agent: {$bot}", 'Allow: /', ...$private, ''];
         }
         $lines[] = 'Sitemap: '.url('/sitemap.xml');
 

@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 class PageController extends Controller
 {
     /** روابط محجوزة لصفحات الموقع، الصفحة الثابتة ماينفعش تاخدها */
-    private const RESERVED = ['jobs', 'field', 'companies', 'blog', 'admin', 'wp-json', 'llms.txt', 'robots.txt', 'up'];
+    private const RESERVED = ['jobs', 'field', 'companies', 'blog', 'admin', 'employer', 'employers', 'webhooks', 'storage', 'wp-json', 'llms.txt', 'robots.txt', 'up'];
 
     public function index(Request $request)
     {

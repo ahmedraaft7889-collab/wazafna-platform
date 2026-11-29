@@ -15,9 +15,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'staff' => \App\Http\Middleware\EnsureStaff::class,
             'admin' => \App\Http\Middleware\EnsureAdmin::class,
+            'employer' => \App\Http\Middleware\EnsureEmployer::class,
         ]);
-        $middleware->redirectGuestsTo('/admin/login');
-        $middleware->redirectUsersTo('/admin');
+        $middleware->redirectGuestsTo(fn (Request $r) => $r->is('employer*') ? '/employer/login' : '/admin/login');
+        $middleware->redirectUsersTo(fn (Request $r) => $r->user()?->isStaff() ? '/admin' : ($r->user()?->isEmployer() ? '/employer' : '/'));
+        // Moyasar بيبعت الإشعار من برا، من غير CSRF
+        $middleware->preventRequestForgery(except: ['webhooks/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

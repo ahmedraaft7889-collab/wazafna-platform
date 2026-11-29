@@ -77,7 +77,7 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin:4px 0}
       <a href="{{ route('companies.index') }}">الشركات</a>
       <a href="{{ route('blog.index') }}">المقالات</a>
     </nav>
-    <a class="btn" href="{{ url('/employers') }}">انشر وظيفة</a>
+    <a class="btn" href="{{ route('employers') }}">انشر وظيفة</a>
   </div>
 </header>
 
@@ -106,6 +106,8 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin:4px 0}
       <li><a href="{{ route('jobs.index') }}">أحدث الوظائف</a></li>
       <li><a href="{{ route('companies.index') }}">الشركات</a></li>
       <li><a href="{{ route('blog.index') }}">المقالات</a></li>
+      <li><a href="{{ route('employers') }}">للشركات: انشر وظيفة</a></li>
+      <li><a href="{{ route('employer.login') }}">دخول الشركات</a></li>
     </ul></div>
     <div><h4>تابعنا</h4><ul>
       @foreach(array_filter(config('wazafna.social')) as $net => $link)
