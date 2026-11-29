@@ -60,7 +60,10 @@ class Slugger
 
         $out = [];
         foreach ($words as $w) {
-            if ($w === '' || in_array($w, self::STOP, true)) continue;
+            // الراتب وما بعده مش جزء من اسم الوظيفة ("محاسب في الرياض براتب 7000 ريال")
+            if (in_array($w, ['براتب', 'راتب', 'الراتب', 'بمرتب', 'مرتب', 'برواتب', 'رواتب'], true)) break;
+            if ($w === '' || in_array($w, self::STOP, true) || preg_match('/^[0-9٠-٩]+$/u', $w)
+                || in_array($w, ['ريال', 'درهم', 'دينار', 'جنيه', 'شهريا', 'عاجل', 'فورا', 'فوري'], true)) continue;
             $mapped = self::word($w);
             if ($mapped === '') continue;
             foreach (explode('-', $mapped) as $part) {
@@ -88,5 +91,17 @@ class Slugger
         $latin = strtr($w, self::LETTERS);
         $latin = preg_replace('/[^a-z0-9]/i', '', $latin);
         return strtolower($latin);
+    }
+
+    /** لو الرابط متاخد: نزود -2، -3 ... */
+    public static function unique(string $model, string $slug, ?int $ignoreId = null): string
+    {
+        $slug = $slug !== '' ? $slug : 'page';
+        $base = $slug;
+        for ($i = 2; $model::where('slug', $slug)->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))->exists(); $i++) {
+            $slug = $base.'-'.$i;
+        }
+
+        return $slug;
     }
 }

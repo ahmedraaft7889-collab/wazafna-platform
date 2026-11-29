@@ -15,4 +15,9 @@ class SluggerTest extends TestCase
         $this->assertMatchesRegularExpression('/^[a-z0-9-]+$/', Slugger::make('وظيفة غريبة جدًا بمسمى نادر'));
         $this->assertSame('job', Slugger::make('!!!'));
     }
+
+    public function test_salary_part_is_dropped(): void
+    {
+        $this->assertSame('accountant-riyadh', \App\Support\Slugger::make('مطلوب محاسب في الرياض براتب 7000 ريال'));
+    }
 }

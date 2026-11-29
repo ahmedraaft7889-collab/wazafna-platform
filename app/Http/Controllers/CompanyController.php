@@ -17,7 +17,10 @@ class CompanyController extends Controller
 
     public function show(string $slug)
     {
-        $company = Company::where('slug', $slug)->firstOrFail();
+        $company = Company::where('slug', $slug)->first();
+        if (! $company) {
+            return \App\Models\Redirect::responseFor(request()->getPathInfo()) ?? abort(404);
+        }
         $jobs = $company->jobs()->open()->with(['location', 'country', 'category', 'company'])->latest('published_at')->get();
         $crumbs = [['الرئيسية', url('/')], ['الشركات', route('companies.index')], [$company->name, $company->url()]];
 

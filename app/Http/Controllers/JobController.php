@@ -106,7 +106,11 @@ class JobController extends Controller
     public function show(string $place, string $job)
     {
         $id = (int) substr($job, (int) strrpos('-'.$job, '-'));
-        $listing = JobListing::published()->with(self::WITH)->findOrFail($id);
+        $listing = JobListing::published()->with(self::WITH)->find($id);
+        if (! $listing) {
+            // وظيفة اتمسحت: بتحوّل لوظائف نفس المدينة (لو ليها تحويل)
+            return \App\Models\Redirect::responseFor(request()->getPathInfo()) ?? abort(404);
+        }
 
         // الرابط لازم يكون الرابط الأساسي بالظبط، غير كده 301
         if ($place !== $listing->placeSlug() || $job !== $listing->pathSlug()) {

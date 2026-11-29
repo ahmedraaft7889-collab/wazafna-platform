@@ -14,8 +14,11 @@ Claude هو اللي بيطوّر ويصون الكود. صاحب المشروع
 - بوتات الذكاء الاصطناعي مفتوحة في robots.txt (قرار أحمد)، و `/llms.txt` بيتولد تلقائي.
 - الإعلانات والتحليلات بتتحمل بعد تفاعل المستخدم (`partials/deferred-scripts`)، وكل مكان إعلان بيحجز ارتفاعه.
 - الوظيفة المنتهية: الصفحة تفضل، بس من غير JobPosting و noindex.
+- لوحة التحكم `/admin` (routes/admin.php): Blade + `public/assets/admin.js` من غير مكتبات. محلل السيو في `App\Support\SeoAnalyzer`، وأي تغيير slug من اللوحة لازم يعدي على `Redirect::moved()`.
+- `preg_split` على نص عربي لازم يبقى بـ `/u` (من غيرها بيكسر الحروف).
 - الكاش: خزّن مصفوفات عادية مش Models (Laravel 13 بيمنع unserialize للكلاسات).
 
 ## أوامر
 - `php artisan test`
+- `php artisan wazafna:make-admin {email}`
 - `php artisan wazafna:import-wp [--only=terms,companies,jobs,posts,pages,links] [--download-media]`

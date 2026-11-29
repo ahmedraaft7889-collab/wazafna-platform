@@ -1,0 +1,217 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AdSlot;
+use App\Models\Category;
+use App\Models\Company;
+use App\Models\Country;
+use App\Models\JobListing;
+use App\Models\Location;
+use App\Models\Page;
+use App\Models\Plan;
+use App\Models\Post;
+use App\Models\Redirect;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AdminTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected bool $seed = true;
+
+    private function staff(string $role = 'admin'): User
+    {
+        return User::factory()->create(['role' => $role]);
+    }
+
+    private function riyadh(): Location
+    {
+        return Location::firstOrCreate(['slug' => 'riyadh'], ['name' => 'الرياض', 'country_id' => Country::where('code', 'SA')->value('id')]);
+    }
+
+    public function test_guests_are_sent_to_login_and_seekers_are_refused(): void
+    {
+        $this->get('/admin')->assertRedirect('/admin/login');
+        $this->get('/admin/login')->assertOk()->assertSee('noindex', false);
+
+        $seeker = User::factory()->create(['role' => 'seeker', 'password' => 'secret-pass-123']);
+        $this->post('/admin/login', ['email' => $seeker->email, 'password' => 'secret-pass-123'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        $this->actingAs($seeker)->get('/admin')->assertForbidden();
+    }
+
+    public function test_staff_can_log_in_and_see_dashboard(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'password' => 'secret-pass-123']);
+        $this->post('/admin/login', ['email' => $admin->email, 'password' => 'secret-pass-123'])->assertRedirect('/admin');
+        $this->get('/admin')->assertOk()->assertSee('شغل السيو اللي مستنيك');
+    }
+
+    public function test_login_is_rate_limited(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        foreach (range(1, 5) as $i) {
+            $this->post('/admin/login', ['email' => $admin->email, 'password' => 'wrong']);
+        }
+        $this->post('/admin/login', ['email' => $admin->email, 'password' => 'wrong'])->assertSessionHasErrors('email');
+        $this->assertStringContainsString('محاولات كتير', session('errors')->first('email'));
+    }
+
+    public function test_editor_cannot_reach_admin_only_sections(): void
+    {
+        $editor = $this->staff('editor');
+        $this->actingAs($editor)->get('/admin/jobs')->assertOk();
+        $this->actingAs($editor)->get('/admin/redirects')->assertForbidden();
+        $this->actingAs($editor)->get('/admin/plans')->assertForbidden();
+    }
+
+    public function test_create_job_makes_short_slug_and_fills_country_from_city(): void
+    {
+        $riyadh = $this->riyadh();
+        $cat = Category::firstOrCreate(['slug' => 'education'], ['name' => 'التعليم']);
+
+        $this->actingAs($this->staff('editor'))->post('/admin/jobs', [
+            'title' => 'مطلوب معلمة عربي في الرياض', 'description' => '<p>تفاصيل</p>',
+            'tasks' => "شرح المنهج\n\nتصحيح الواجبات", 'requirements' => 'خبرة سنتين',
+            'location_id' => $riyadh->id, 'category_id' => $cat->id,
+            'employment_type' => 'FULL_TIME', 'salary_period' => 'MONTH', 'salary_min' => 5000,
+            'apply_whatsapp' => '+966 ٥٠٠ 000 000', 'status' => 'published',
+        ])->assertRedirect();
+
+        $job = JobListing::latest('id')->first();
+        $this->assertSame(['شرح المنهج', 'تصحيح الواجبات'], $job->tasks);
+        $this->assertSame($riyadh->country_id, $job->country_id);
+        $this->assertSame('966500000000', $job->apply_whatsapp);
+        $this->assertMatchesRegularExpression('/^[a-z0-9-]+$/', $job->slug);
+        $this->assertNotNull($job->published_at);
+        $this->get($job->url())->assertOk()->assertSee('شرح المنهج');
+        $this->assertStringStartsWith(url('/jobs/riyadh/'), $job->url());
+    }
+
+    public function test_job_form_pages_render(): void
+    {
+        $this->riyadh();
+        $admin = $this->staff();
+        $this->actingAs($admin)->get('/admin/jobs/create')->assertOk()->assertSee('data-seo-panel', false)->assertSee('contenteditable', false);
+        $job = JobListing::create(['title' => 'محاسب', 'slug' => 'accountant', 'published_at' => now(), 'tasks' => ['مهمة']]);
+        $this->actingAs($admin)->get("/admin/jobs/{$job->id}/edit")->assertOk()->assertSee('مهمة');
+        $this->actingAs($admin)->get('/admin/jobs?seo=nokw')->assertOk()->assertSee('محاسب');
+    }
+
+    public function test_deleted_job_redirects_to_its_city(): void
+    {
+        $riyadh = $this->riyadh();
+        $job = JobListing::create(['title' => 'محاسب', 'slug' => 'accountant', 'location_id' => $riyadh->id, 'country_id' => $riyadh->country_id, 'published_at' => now()->subHour()]);
+        $url = $job->url();
+
+        $this->actingAs($this->staff())->delete("/admin/jobs/{$job->id}")->assertRedirect('/admin/jobs');
+        $this->get($url)->assertRedirect(url('/jobs/riyadh'))->assertStatus(301);
+    }
+
+    public function test_changing_post_slug_adds_301_without_chains_or_loops(): void
+    {
+        $admin = $this->staff();
+        $post = Post::create(['title' => 'كيف تكتب سيرة ذاتية', 'slug' => 'cv-guide', 'body' => '<p>x</p>', 'status' => 'published', 'published_at' => now()->subDay()]);
+        $data = ['title' => $post->title, 'body' => '<p>x</p>', 'status' => 'published'];
+
+        $this->actingAs($admin)->put("/admin/posts/{$post->id}", $data + ['slug' => 'cv-writing']);
+        $this->get('/blog/cv-guide')->assertStatus(301)->assertRedirect(url('/blog/cv-writing'));
+
+        // تغيير تاني: الرابط الأول يروح للأخير على طول
+        $this->actingAs($admin)->put("/admin/posts/{$post->id}", $data + ['slug' => 'cv-tips']);
+        $this->get('/blog/cv-guide')->assertRedirect(url('/blog/cv-tips'));
+        $this->get('/blog/cv-writing')->assertRedirect(url('/blog/cv-tips'));
+
+        // رجوع للرابط الأصلي: مايبقاش فيه تحويل من الرابط الحالي لنفسه
+        $this->actingAs($admin)->put("/admin/posts/{$post->id}", $data + ['slug' => 'cv-guide']);
+        $this->get('/blog/cv-guide')->assertOk();
+        $this->get('/blog/cv-tips')->assertRedirect(url('/blog/cv-guide'));
+        $this->assertFalse(Redirect::where('from_path', 'blog/cv-guide')->exists());
+    }
+
+    public function test_page_slug_cannot_take_reserved_sections(): void
+    {
+        $this->actingAs($this->staff())->post('/admin/pages', ['title' => 'x', 'slug' => 'jobs', 'status' => 'published'])
+            ->assertSessionHasErrors('slug');
+        $this->actingAs($this->staff())->post('/admin/pages', ['title' => 'من نحن', 'slug' => 'about', 'body' => '<p>وظفنا</p>', 'status' => 'published']);
+        $this->get('/about')->assertOk()->assertSee('وظفنا');
+    }
+
+    public function test_company_and_term_slug_changes_redirect(): void
+    {
+        $admin = $this->staff();
+        $company = Company::create(['name' => 'المراعي', 'slug' => 'almarai']);
+        $this->actingAs($admin)->put("/admin/companies/{$company->id}", ['name' => 'المراعي', 'slug' => 'almarai-co']);
+        $this->get('/companies/almarai')->assertRedirect(url('/companies/almarai-co'));
+
+        $riyadh = $this->riyadh();
+        $this->actingAs($admin)->put("/admin/terms/locations/{$riyadh->id}", ['name' => 'الرياض', 'slug' => 'riyadh-city', 'country_id' => $riyadh->country_id]);
+        $this->assertSame('/jobs/riyadh-city', Redirect::where('from_path', 'jobs/riyadh')->value('to_path'));
+    }
+
+    public function test_seo_analyze_endpoint_scores_and_suggests_links(): void
+    {
+        $riyadh = $this->riyadh();
+        JobListing::create(['title' => 'مطلوب محاسب في الرياض', 'slug' => 'accountant-riyadh', 'location_id' => $riyadh->id, 'published_at' => now()->subHour()]);
+
+        $weak = $this->actingAs($this->staff('editor'))->postJson('/admin/seo/analyze', ['type' => 'post', 'title' => 'محاسب'])
+            ->assertOk()->assertJsonStructure(['score', 'checks' => [['key', 'status', 'message', 'weight']], 'preview', 'stats', 'links'])->json();
+
+        $body = '<p>وظائف محاسب في الرياض متاحة اليوم.</p>'.str_repeat('<h2>وظائف محاسب في الرياض</h2><p>'.str_repeat('كلمة ', 140).'وظائف محاسب في الرياض.</p>', 6)
+            .'<p><a href="/jobs/riyadh">وظائف الرياض</a> <a href="/field/finance">المالية</a> <a href="/blog/x">مقال</a> <a href="https://hrsd.gov.sa">الوزارة</a></p>';
+        $strong = $this->actingAs($this->staff('editor'))->postJson('/admin/seo/analyze', [
+            'type' => 'post', 'title' => 'وظائف محاسب في الرياض: الرواتب والشروط وطريقة التقديم',
+            'seo_description' => 'كل وظائف محاسب في الرياض المتاحة اليوم: الرواتب المتوقعة، الشروط المطلوبة، وأفضل الشركات اللي بتوظف محاسبين، وطريقة التقديم خطوة بخطوة.',
+            'slug' => 'accountant-jobs-riyadh', 'focus_keyword' => 'وظائف محاسب في الرياض', 'content' => $body, 'cover' => '/x.jpg',
+        ])->assertOk()->json();
+
+        $this->assertLessThan(40, $weak['score']);
+        $this->assertGreaterThanOrEqual(90, $strong['score']);
+        $this->assertContains(route('jobs.place', 'riyadh'), array_column($strong['links'], 'url'));
+        $this->assertTrue(collect($strong['links'])->firstWhere('url', route('jobs.place', 'riyadh'))['linked']);
+    }
+
+    public function test_seo_endpoint_needs_staff(): void
+    {
+        $this->postJson('/admin/seo/analyze', ['type' => 'post'])->assertUnauthorized();
+    }
+
+    public function test_admin_edits_plan_price_and_ad_slot(): void
+    {
+        $admin = $this->staff();
+        $plan = Plan::where('slug', 'basic')->first();
+        $this->actingAs($admin)->get('/admin/plans')->assertOk()->assertSee($plan->name);
+        $this->actingAs($admin)->put("/admin/plans/{$plan->id}", [
+            'name' => 'أساسية', 'price' => 249, 'currency' => 'SAR', 'period' => 'month', 'job_limit' => 20,
+            'job_duration_days' => 45, 'featured_limit' => 2, 'features' => "ميزة 1\nميزة 2", 'sort' => 1, 'active' => 1,
+        ])->assertRedirect('/admin/plans');
+        $this->assertSame(249, $plan->fresh()->price);
+        $this->assertSame(['ميزة 1', 'ميزة 2'], $plan->fresh()->features);
+
+        $slot = AdSlot::where('key', 'job_sidebar')->first();
+        $this->actingAs($admin)->get("/admin/ads/{$slot->id}/edit")->assertOk();
+        $this->actingAs($admin)->put("/admin/ads/{$slot->id}", ['name' => 'جنب الوظيفة', 'provider' => 'direct', 'image' => '/ad.png', 'url' => 'https://example.com', 'min_height' => 250, 'active' => 1])
+            ->assertRedirect('/admin/ads');
+        $this->assertNotNull(AdSlot::live('job_sidebar'));
+    }
+
+    public function test_every_admin_list_page_renders(): void
+    {
+        $this->actingAs($this->staff());
+        foreach (['/admin/posts', '/admin/posts/create', '/admin/pages', '/admin/pages/create', '/admin/companies', '/admin/companies/create',
+            '/admin/terms/locations', '/admin/terms/categories', '/admin/terms/post-categories', '/admin/redirects', '/admin/ads', '/admin/users'] as $url) {
+            $this->get($url)->assertOk();
+        }
+    }
+
+    public function test_admin_cannot_demote_themselves(): void
+    {
+        $admin = $this->staff();
+        $this->actingAs($admin)->put("/admin/users/{$admin->id}", ['role' => 'seeker'])->assertStatus(422);
+    }
+}
