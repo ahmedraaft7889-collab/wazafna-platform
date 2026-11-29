@@ -35,5 +35,7 @@ Route::get('/sitemap-{section}.xml', [SeoFilesController::class, 'section'])->wh
 // متوافق مع ريبو wazafna-reels
 Route::get('/wp-json/wazafna/v1/reel-jobs', ReelJobsController::class);
 
+require __DIR__.'/admin.php';
+
 // صفحات ثابتة + تحويلات الروابط القديمة
 Route::fallback(FallbackController::class);

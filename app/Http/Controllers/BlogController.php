@@ -16,7 +16,11 @@ class BlogController extends Controller
 
     public function show(string $slug)
     {
-        $post = Post::published()->with('category')->where('slug', $slug)->firstOrFail();
+        $post = Post::published()->with('category')->where('slug', $slug)->first();
+        if (! $post) {
+            // المقال اتغير رابطه من لوحة التحكم
+            return \App\Models\Redirect::responseFor(request()->getPathInfo()) ?? abort(404);
+        }
         $related = Post::published()->whereKeyNot($post->id)
             ->when($post->post_category_id, fn ($q) => $q->where('post_category_id', $post->post_category_id))
             ->latest('published_at')->take(4)->get();

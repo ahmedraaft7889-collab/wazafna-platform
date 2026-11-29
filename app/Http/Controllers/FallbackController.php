@@ -19,11 +19,8 @@ class FallbackController extends Controller
             return response()->view('page', ['page' => $page]);
         }
 
-        if ($redirect = Redirect::where('from_path', $path)->first()) {
-            Redirect::whereKey($redirect->id)->update(['hits' => $redirect->hits + 1, 'last_hit_at' => now()]);
-            $to = str_starts_with($redirect->to_path, 'http') ? $redirect->to_path : url($redirect->to_path);
-
-            return redirect()->to($to, $redirect->code);
+        if ($redirect = Redirect::responseFor($path)) {
+            return $redirect;
         }
 
         abort(404);
