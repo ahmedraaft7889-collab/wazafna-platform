@@ -38,6 +38,9 @@ class JobListing extends Model
     public function category(): BelongsTo { return $this->belongsTo(Category::class); }
     public function location(): BelongsTo { return $this->belongsTo(Location::class); }
     public function country(): BelongsTo { return $this->belongsTo(Country::class); }
+    public function user(): BelongsTo { return $this->belongsTo(User::class); }
+    public function subscription(): BelongsTo { return $this->belongsTo(Subscription::class); }
+    public function socialPosts(): \Illuminate\Database\Eloquent\Relations\HasMany { return $this->hasMany(SocialPost::class); }
 
     public function scopePublished(Builder $q): Builder
     {

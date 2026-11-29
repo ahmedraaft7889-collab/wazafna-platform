@@ -19,14 +19,19 @@
 <meta property="og:title" content="{{ $title ?? $siteName }}">
 <meta property="og:description" content="{{ $pageDesc }}">
 <meta property="og:url" content="{{ $canonicalUrl }}">
-<meta property="og:image" content="{{ $ogImage ?? asset('images/og.png') }}">
+<meta property="og:image" content="{{ $ogImage ?? asset('images/og.jpg') }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="text/plain" title="llms.txt" href="{{ url('/llms.txt') }}">
-<link rel="icon" href="{{ asset('favicon.ico') }}">
-<meta name="theme-color" content="#1d4ed8">
+<link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+<link rel="icon" href="{{ asset('images/favicon-32.png') }}" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+<link rel="manifest" href="{{ asset('site.webmanifest') }}">
+<meta name="theme-color" content="#105DC7">
 @isset($schema)<script type="application/ld+json">{!! $schema !!}</script>@endisset
 <style>
-:root{--blue:#1d4ed8;--blue-50:#eff6ff;--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--bg:#f8fafc;--card:#fff;--green:#15803d;--radius:12px}
+:root{--blue:#105DC7;--blue-50:#eaf2fd;--navy:#0F244E;--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--bg:#f8fafc;--card:#fff;--green:#15803d;--radius:12px}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,"Noto Sans Arabic","Geeza Pro",sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px}
 a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
@@ -34,7 +39,7 @@ img{max-width:100%;height:auto}
 .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
 header.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 header.top .wrap{display:flex;align-items:center;gap:20px;height:60px}
-.logo{font-weight:800;font-size:22px;color:var(--ink)}.logo span{color:var(--blue)}
+.logo{display:flex;align-items:center}.logo img{display:block;height:40px;width:auto}
 nav.main{display:flex;gap:18px;flex:1}nav.main a{color:var(--ink);font-weight:600}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
 .btn:hover{text-decoration:none;filter:brightness(1.08)}.btn.ghost{background:var(--blue-50);color:var(--blue)}.btn.green{background:var(--green)}
@@ -62,7 +67,7 @@ h1{font-size:28px;line-height:1.4;margin:0 0 12px}h2{font-size:21px;margin:28px 
 @media(max-width:900px){.apply-bar{display:flex}.apply-bar .btn{flex:1}h1{font-size:23px}.hero h1{font-size:25px}header.top .wrap{flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:8px;gap:8px 12px}.logo{flex:1}nav.main{order:3;flex-basis:100%;overflow-x:auto;white-space:nowrap;gap:16px;font-size:15px;padding-bottom:2px}}
 .ad{margin:16px 0;display:flex;justify-content:center;align-items:center;overflow:hidden}
 .pager{display:flex;gap:6px;justify-content:center;margin-top:24px}.pager a,.pager span{padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
-footer{background:#0f172a;color:#cbd5e1;padding:32px 0;font-size:14px}footer a{color:#e2e8f0}footer .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px}footer h4{color:#fff;margin:0 0 8px}
+footer{background:var(--navy);color:#cbd5e1;padding:32px 0;font-size:14px}footer a{color:#e2e8f0}footer .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px}footer h4{color:#fff;margin:0 0 8px}
 footer ul{list-style:none;padding:0;margin:0}footer li{margin:4px 0}
 </style>
 @stack('head')
@@ -70,14 +75,14 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin:4px 0}
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="{{ url('/') }}" aria-label="{{ $siteName }}">وظ<span>فنا</span></a>
+    <a class="logo" href="{{ url('/') }}"><img src="{{ asset('images/logo.webp') }}" width="162" height="40" alt="{{ $siteName }}"></a>
     <nav class="main" aria-label="القائمة الرئيسية">
       <a href="{{ route('jobs.index') }}">الوظائف</a>
       <a href="{{ route('jobs.place', 'saudi-arabia') }}">وظائف السعودية</a>
       <a href="{{ route('companies.index') }}">الشركات</a>
       <a href="{{ route('blog.index') }}">المقالات</a>
     </nav>
-    <a class="btn" href="{{ url('/employers') }}">انشر وظيفة</a>
+    <a class="btn" href="{{ route('employers') }}">انشر وظيفة</a>
   </div>
 </header>
 
@@ -96,7 +101,7 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin:4px 0}
 
 <footer>
   <div class="wrap cols">
-    <div><h4>وظفنا</h4><p>{{ config('wazafna.tagline') }}. التقديم مجاني دايمًا للباحثين عن عمل.</p></div>
+    <div><h4 style="display:flex;align-items:center;gap:8px"><img src="{{ asset('images/icon-192.png') }}" width="32" height="32" alt="" loading="lazy">وظفنا</h4><p>{{ config('wazafna.tagline') }}. التقديم مجاني دايمًا للباحثين عن عمل.</p></div>
     <div><h4>وظائف حسب الدولة</h4><ul>
       @foreach(\App\Models\Country::where('active', true)->orderBy('sort')->get() as $c)
         <li><a href="{{ route('jobs.place', $c->slug) }}">وظائف {{ $c->name }}</a></li>
@@ -106,6 +111,8 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin:4px 0}
       <li><a href="{{ route('jobs.index') }}">أحدث الوظائف</a></li>
       <li><a href="{{ route('companies.index') }}">الشركات</a></li>
       <li><a href="{{ route('blog.index') }}">المقالات</a></li>
+      <li><a href="{{ route('employers') }}">للشركات: انشر وظيفة</a></li>
+      <li><a href="{{ route('employer.login') }}">دخول الشركات</a></li>
     </ul></div>
     <div><h4>تابعنا</h4><ul>
       @foreach(array_filter(config('wazafna.social')) as $net => $link)

@@ -36,6 +36,7 @@ Route::get('/sitemap-{section}.xml', [SeoFilesController::class, 'section'])->wh
 Route::get('/wp-json/wazafna/v1/reel-jobs', ReelJobsController::class);
 
 require __DIR__.'/admin.php';
+require __DIR__.'/employer.php';
 
 // صفحات ثابتة + تحويلات الروابط القديمة
 Route::fallback(FallbackController::class);

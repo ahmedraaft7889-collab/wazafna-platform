@@ -16,6 +16,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // المحتوى (المدير والمحرر)
         Route::resource('jobs', Admin\JobController::class)->except('show');
+        Route::post('jobs/{job}/approve', [Admin\JobController::class, 'approve'])->name('jobs.approve');
         Route::post('jobs/{job}/duplicate', [Admin\JobController::class, 'duplicate'])->name('jobs.duplicate');
         Route::resource('posts', Admin\PostController::class)->except('show');
         Route::resource('pages', Admin\PageController::class)->except('show');
@@ -26,15 +27,28 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('terms/{kind}/{id}', [Admin\TermController::class, 'update'])->whereIn('kind', ['locations', 'categories', 'post-categories'])->name('terms.update');
         Route::delete('terms/{kind}/{id}', [Admin\TermController::class, 'destroy'])->whereIn('kind', ['locations', 'categories', 'post-categories'])->name('terms.destroy');
 
+        // السوشيال
+        Route::get('social', [Admin\SocialController::class, 'index'])->name('social.index');
+        Route::post('social/{post}/retry', [Admin\SocialController::class, 'retry'])->name('social.retry');
+        Route::post('social/{post}/whatsapp/{action}', [Admin\SocialController::class, 'whatsapp'])->name('social.whatsapp');
+
         // محلل السيو اللايف
         Route::post('seo/analyze', [Admin\SeoController::class, 'analyze'])->name('seo.analyze');
         Route::post('seo/slug', [Admin\SeoController::class, 'slug'])->name('seo.slug');
 
         // المدير بس
         Route::middleware('admin')->group(function () {
+            Route::get('social/settings', [Admin\SocialSettingsController::class, 'edit'])->name('social.settings');
+            Route::put('social/settings', [Admin\SocialSettingsController::class, 'update'])->name('social.settings.update');
+            Route::post('social/settings/check/{network}', [Admin\SocialSettingsController::class, 'check'])->whereIn('network', ['telegram', 'facebook'])->name('social.settings.check');
             Route::resource('redirects', Admin\RedirectController::class)->only(['index', 'store', 'destroy']);
             Route::resource('ads', Admin\AdSlotController::class)->only(['index', 'edit', 'update'])->parameters(['ads' => 'ad']);
             Route::resource('plans', Admin\PlanController::class)->only(['index', 'edit', 'update']);
+            Route::get('billing', [Admin\BillingController::class, 'index'])->name('billing.index');
+            Route::get('billing/payments/{payment}/receipt', [Admin\BillingController::class, 'receipt'])->name('billing.receipt');
+            Route::post('billing/payments/{payment}/review', [Admin\BillingController::class, 'review'])->name('billing.review');
+            Route::post('billing/payments/{payment}/refresh', [Admin\BillingController::class, 'refresh'])->name('billing.refresh');
+            Route::post('companies/{company}/plan', [Admin\BillingController::class, 'assign'])->name('companies.plan');
             Route::resource('users', Admin\UserController::class)->only(['index', 'store', 'update', 'destroy']);
         });
     });

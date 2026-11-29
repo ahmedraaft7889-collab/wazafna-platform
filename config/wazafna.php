@@ -9,12 +9,18 @@ return [
     'wp_url' => env('WP_SOURCE_URL', 'https://wazafna.com'),
 
     'social' => [
-        'telegram' => env('SOCIAL_TELEGRAM', 'https://t.me/wazafna'),
-        'whatsapp' => env('SOCIAL_WHATSAPP'),
-        'facebook' => env('SOCIAL_FACEBOOK'),
+        'telegram' => env('SOCIAL_TELEGRAM', 'https://t.me/wazafnaa'),
+        'whatsapp' => env('SOCIAL_WHATSAPP', 'https://whatsapp.com/channel/0029VbEaLtvGpLHIpfvbF52R'),
+        'facebook' => env('SOCIAL_FACEBOOK', 'https://www.facebook.com/604448860211828'),
         'x' => env('SOCIAL_X'),
         'linkedin' => env('SOCIAL_LINKEDIN'),
         'pinterest' => env('SOCIAL_PINTEREST'),
+    ],
+
+    // الدفع: مصر بتحويل على المحفظة (موافقة يدوية)، والخليج أونلاين بـ Moyasar لما يتفعّل
+    'payments' => [
+        'gulf_online' => (bool) env('PAYMENTS_GULF_ONLINE', false),
+        'wallet_number' => env('WALLET_NUMBER', '01033714121'),
     ],
 
     'adsense_client' => env('ADSENSE_CLIENT'),     // ca-pub-xxxx

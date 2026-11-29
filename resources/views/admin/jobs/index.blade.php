@@ -13,7 +13,8 @@
       <td>{{ $j->placeLabel() }}</td>
       <td>@if($j->status === 'published' && $j->isExpired())<span class="badge expired">منتهية</span>@else<span class="badge {{ $j->status }}">{{ ['published' => 'منشورة', 'draft' => 'مسودة', 'pending' => 'مراجعة'][$j->status] ?? $j->status }}</span>@endif</td>
       <td class="muted">{{ number_format($j->views) }}</td>
-      <td style="white-space:nowrap">@if($j->status === 'published')<a class="small" href="{{ $j->url() }}" target="_blank" rel="noopener">عرض ↗</a>@endif</td>
+      <td style="white-space:nowrap">@if($j->status === 'pending')<form method="post" action="{{ route('admin.jobs.approve', $j) }}">@csrf<button class="btn sm">انشرها</button></form>@endif
+        @if($j->status === 'published')<a class="small" href="{{ $j->url() }}" target="_blank" rel="noopener">عرض ↗</a>@endif</td>
     </tr>
   @empty
     <tr><td colspan="7" class="muted" style="padding:24px;text-align:center">مفيش وظائف هنا. @if($q || request('status') || request('seo'))<a href="{{ route('admin.jobs.index') }}">شيل الفلتر</a>@else<a href="{{ route('admin.jobs.create') }}">انشر أول وظيفة</a>@endif</td></tr>

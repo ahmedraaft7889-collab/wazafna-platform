@@ -35,4 +35,20 @@ return [
         ],
     ],
 
+    // الدفع: https://dashboard.moyasar.com > Settings > API Keys (المفتاح السري sk_...)
+    'moyasar' => [
+        'secret' => env('MOYASAR_SECRET_KEY'),
+    ],
+
+    // النشر التلقائي على السوشيال (كل شبكة بتشتغل لما مفاتيحها تتحط)
+    'telegram' => ['token' => env('TELEGRAM_BOT_TOKEN'), 'channel' => env('TELEGRAM_CHANNEL', '@wazafnaa')],
+    'facebook' => ['page_id' => env('FACEBOOK_PAGE_ID', '604448860211828'), 'token' => env('FACEBOOK_PAGE_TOKEN')],
+    'x' => [
+        'consumer_key' => env('X_API_KEY'), 'consumer_secret' => env('X_API_SECRET'),
+        'token' => env('X_ACCESS_TOKEN'), 'token_secret' => env('X_ACCESS_SECRET'),
+    ],
+    'linkedin' => ['token' => env('LINKEDIN_TOKEN'), 'organization' => env('LINKEDIN_ORGANIZATION_ID'), 'version' => env('LINKEDIN_VERSION', '202501')],
+    'pinterest' => ['token' => env('PINTEREST_TOKEN'), 'board' => env('PINTEREST_BOARD_ID')],
+    'whatsapp' => ['channel_url' => env('SOCIAL_WHATSAPP', 'https://whatsapp.com/channel/0029VbEaLtvGpLHIpfvbF52R')],
+
 ];

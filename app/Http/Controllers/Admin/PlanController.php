@@ -23,6 +23,7 @@ class PlanController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:80',
             'price' => 'required|integer|min:0',
+            'price_egp' => 'required|integer|min:0',
             'currency' => 'required|string|size:3',
             'period' => 'required|in:month,year',
             'job_limit' => 'required|integer|min:0',
