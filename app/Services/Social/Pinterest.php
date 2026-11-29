@@ -16,7 +16,7 @@ class Pinterest implements Network
 
     public function post(JobListing $job, Message $msg): string
     {
-        $image = $msg->image ?? (file_exists(public_path('images/og.png')) ? asset('images/og.png') : null);
+        $image = $msg->image ?? (file_exists(public_path('images/og.jpg')) ? asset('images/og.jpg') : null);
         if (! $image) {
             throw new SkipPost('مفيش صورة للوظيفة');
         }

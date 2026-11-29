@@ -7,15 +7,15 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>{{ $title ?? 'لوحة التحكم' }} | {{ config('wazafna.name') }}</title>
 <style>
-:root{--blue:#1d4ed8;--blue-50:#eff6ff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f1f5f9;--card:#fff;--green:#15803d;--amber:#b45309;--red:#b91c1c;--r:10px}
+:root{--blue:#105DC7;--blue-50:#eaf2fd;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f1f5f9;--card:#fff;--green:#15803d;--amber:#b45309;--red:#b91c1c;--r:10px}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,"Noto Sans Arabic","Geeza Pro",sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.6}
 a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
 .shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
-aside.side{background:#0f172a;color:#cbd5e1;padding:16px 10px;position:sticky;top:0;height:100vh;overflow:auto}
-aside.side .logo{display:block;color:#fff;font-weight:800;font-size:20px;padding:0 10px 14px}aside.side .logo span{color:#60a5fa}
+aside.side{background:#0F244E;color:#cbd5e1;padding:16px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+aside.side .logo{display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:20px;padding:0 10px 14px}aside.side .logo span{color:#3C9AE9}aside.side .logo img{width:30px;height:30px}
 aside.side a.item{display:block;color:#cbd5e1;padding:7px 10px;border-radius:8px;font-weight:600}
-aside.side a.item:hover,aside.side a.item.on{background:#1e293b;color:#fff;text-decoration:none}
+aside.side a.item:hover,aside.side a.item.on{background:#1a3570;color:#fff;text-decoration:none}
 aside.side .grp{font-size:12px;color:#64748b;padding:14px 10px 4px}
 .top{display:flex;align-items:center;gap:12px;padding:12px 24px;background:#fff;border-bottom:1px solid var(--line)}
 .top h1{font-size:19px;margin:0;flex:1}
@@ -54,7 +54,7 @@ input[dir=ltr]{text-align:left}
 <div class="shell">
   <aside class="side">
     @php $is = fn ($p) => request()->routeIs($p) ? 'item on' : 'item'; @endphp
-    <a class="logo" href="{{ route('admin.dashboard') }}">وظ<span>فنا</span></a>
+    <a class="logo" href="{{ route('admin.dashboard') }}"><img src="{{ asset('images/icon-192.png') }}" alt="">وظ<span>فنا</span></a>
     <a class="{{ $is('admin.dashboard') }}" href="{{ route('admin.dashboard') }}">الرئيسية</a>
     <div class="grp">المحتوى</div>
     <a class="{{ $is('admin.jobs.*') }}" href="{{ route('admin.jobs.index') }}">الوظائف</a>
