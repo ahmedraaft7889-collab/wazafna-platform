@@ -25,9 +25,9 @@ class JobController extends Controller
 
         return view('jobs.index', [
             'jobs' => $jobs,
-            'heading' => $q !== '' ? "نتائج البحث عن: {$q}" : 'أحدث الوظائف في السعودية والخليج',
+            'heading' => $q !== '' ? "نتائج البحث عن: {$q}" : 'أحدث الوظائف في السعودية والخليج ومصر',
             'intro' => null,
-            'seoTitle' => $q !== '' ? "وظائف {$q}" : 'أحدث الوظائف في السعودية والخليج اليوم',
+            'seoTitle' => $q !== '' ? "وظائف {$q}" : 'أحدث الوظائف في السعودية والخليج ومصر اليوم',
             'seoDescription' => config('wazafna.description'),
             'noindex' => $q !== '' || $jobs->currentPage() > 1,
             'canonical' => route('jobs.index'),
@@ -94,8 +94,8 @@ class JobController extends Controller
             'jobs' => $jobs,
             'heading' => "وظائف {$category->name}",
             'intro' => $category->intro,
-            'seoTitle' => $category->seo_title ?: "وظائف {$category->name} في السعودية والخليج ".now()->year,
-            'seoDescription' => $category->seo_description ?: "أحدث وظائف {$category->name} في السعودية ودول الخليج، محدثة يوميًا من شركات موثقة.",
+            'seoTitle' => $category->seo_title ?: "وظائف {$category->name} في السعودية والخليج ومصر ".now()->year,
+            'seoDescription' => $category->seo_description ?: "أحدث وظائف {$category->name} في السعودية ودول الخليج ومصر، محدثة يوميًا من شركات موثقة.",
             'noindex' => $jobs->total() === 0 || $jobs->currentPage() > 1,
             'canonical' => route('jobs.field', $field),
             'crumbs' => [['الرئيسية', url('/')], ['الوظائف', route('jobs.index')], ["وظائف {$category->name}", route('jobs.field', $field)]],

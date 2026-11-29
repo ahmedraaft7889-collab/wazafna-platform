@@ -79,6 +79,7 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin:4px 0}
     <nav class="main" aria-label="القائمة الرئيسية">
       <a href="{{ route('jobs.index') }}">الوظائف</a>
       <a href="{{ route('jobs.place', 'saudi-arabia') }}">وظائف السعودية</a>
+      <a href="{{ route('jobs.place', 'egypt') }}">وظائف مصر</a>
       <a href="{{ route('companies.index') }}">الشركات</a>
       <a href="{{ route('blog.index') }}">المقالات</a>
     </nav>

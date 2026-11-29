@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\AdSlot;
 use App\Models\Country;
+use App\Models\Location;
 use App\Models\Plan;
 use Illuminate\Database\Seeder;
 
@@ -11,7 +12,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // الدول بالترتيب: السعودية والخليج الأول، ومصر في المرحلة الرابعة (مقفولة لحد ما نفتحها)
+        // الدول بالترتيب: السعودية والخليج الأول، وبعدهم مصر (اتفتحت في المرحلة الرابعة)
         $countries = [
             ['SA', 'السعودية', 'saudi-arabia', 'SAR', true],
             ['AE', 'الإمارات', 'uae', 'AED', true],
@@ -19,10 +20,28 @@ class DatabaseSeeder extends Seeder
             ['QA', 'قطر', 'qatar', 'QAR', true],
             ['BH', 'البحرين', 'bahrain', 'BHD', true],
             ['OM', 'عُمان', 'oman', 'OMR', true],
-            ['EG', 'مصر', 'egypt', 'EGP', false],
+            ['EG', 'مصر', 'egypt', 'EGP', true],
         ];
         foreach ($countries as $i => [$code, $name, $slug, $cur, $active]) {
             Country::updateOrCreate(['code' => $code], ['name' => $name, 'slug' => $slug, 'currency' => $cur, 'sort' => $i, 'active' => $active]);
+        }
+
+        // مدن مصر. لو المدينة موجودة بنفس الاسم (منقولة من الووردبريس) مابنكررهاش
+        $egypt = Country::where('code', 'EG')->first();
+        $cities = [
+            'cairo' => 'القاهرة', 'giza' => 'الجيزة', 'alexandria' => 'الإسكندرية', 'new-cairo' => 'القاهرة الجديدة',
+            '6th-of-october' => '6 أكتوبر', 'sheikh-zayed' => 'الشيخ زايد', 'new-capital' => 'العاصمة الإدارية',
+            '10th-of-ramadan' => 'العاشر من رمضان', 'obour' => 'العبور', 'sadat-city' => 'مدينة السادات',
+            'mansoura' => 'المنصورة', 'tanta' => 'طنطا', 'zagazig' => 'الزقازيق', 'damanhour' => 'دمنهور',
+            'banha' => 'بنها', 'kafr-el-sheikh' => 'كفر الشيخ', 'shebin-el-kom' => 'شبين الكوم', 'damietta' => 'دمياط',
+            'port-said' => 'بورسعيد', 'ismailia' => 'الإسماعيلية', 'suez' => 'السويس', 'fayoum' => 'الفيوم',
+            'beni-suef' => 'بني سويف', 'minya' => 'المنيا', 'assiut' => 'أسيوط', 'sohag' => 'سوهاج',
+            'luxor' => 'الأقصر', 'aswan' => 'أسوان', 'hurghada' => 'الغردقة', 'sharm-el-sheikh' => 'شرم الشيخ',
+        ];
+        foreach ($cities as $slug => $name) {
+            if (! Location::where('slug', $slug)->orWhere(fn ($q) => $q->where('name', $name)->where('country_id', $egypt->id))->exists()) {
+                Location::create(['country_id' => $egypt->id, 'name' => $name, 'slug' => $slug]);
+            }
         }
 
         // أسعار مبدئية بالريال، أحمد بيغيرها من اللوحة

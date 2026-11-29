@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => 'الشركات اللي بتوظف في السعودية والخليج', 'description' => 'صفحات الشركات على وظفنا: كل شركة بوظائفها المفتوحة ونبذة عنها.', 'canonical' => route('companies.index'), 'noindex' => $companies->currentPage() > 1])
+@extends('layouts.app', ['title' => 'الشركات اللي بتوظف في السعودية والخليج ومصر', 'description' => 'صفحات الشركات على وظفنا: كل شركة بوظائفها المفتوحة ونبذة عنها.', 'canonical' => route('companies.index'), 'noindex' => $companies->currentPage() > 1])
 
 @section('content')
 <h1>الشركات</h1>

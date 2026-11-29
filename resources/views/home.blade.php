@@ -3,7 +3,7 @@
 @section('content')
 <section class="hero">
   <div class="wrap">
-    <h1>وظيفتك الجاية في السعودية والخليج</h1>
+    <h1>وظيفتك الجاية في السعودية والخليج ومصر</h1>
     <p class="muted">وظائف حقيقية من شركات موثّقة، بتتحدث كل يوم. دوّر بالمسمى أو الشركة وقدّم مجانًا.</p>
     <form class="search" action="{{ route('jobs.index') }}" method="get" role="search">
       <label for="q" class="muted" style="position:absolute;right:-9999px">ابحث عن وظيفة</label>
