@@ -176,4 +176,11 @@ class GrowthTest extends TestCase
         $this->actingAs($admin)->get('/admin/ads')->assertOk()->assertSee('2 مشاهدة');
         $this->actingAs($admin)->get('/admin/subscribers')->assertOk();
     }
+
+    public function test_staging_copy_is_not_indexed(): void
+    {
+        config(['wazafna.staging' => true]);
+        $this->get('/robots.txt')->assertSee("Disallow: /\n", false)->assertDontSee('Sitemap');
+        $this->get('/')->assertSee('noindex, follow', false);
+    }
 }

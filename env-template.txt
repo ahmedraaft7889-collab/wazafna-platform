@@ -1,0 +1,52 @@
+# ===== وظفنا: إعدادات الاستضافة =====
+# غيّر السطور اللي جنبها ← بس، والباقي سيبه زي ما هو.
+
+APP_NAME=وظفنا
+APP_ENV=production
+APP_KEY=
+APP_DEBUG=false
+# ← وقت التجربة new.wazafna.com، وبعد التحويل خليه https://wazafna.com
+APP_URL=https://new.wazafna.com
+APP_LOCALE=ar
+# ← true وقت التجربة (مايتفهرسش في جوجل). خليه false بعد التحويل لـ wazafna.com
+SITE_STAGING=true
+APP_FALLBACK_LOCALE=ar
+
+LOG_CHANNEL=daily
+LOG_LEVEL=warning
+
+# ← بيانات قاعدة البيانات اللي هتعملها من cPanel
+DB_CONNECTION=mysql
+DB_HOST=localhost
+DB_PORT=3306
+DB_DATABASE=CPANELUSER_wazafna
+DB_USERNAME=CPANELUSER_wazafna
+DB_PASSWORD=
+
+SESSION_DRIVER=database
+SESSION_LIFETIME=240
+CACHE_STORE=database
+QUEUE_CONNECTION=sync
+FILESYSTEM_DISK=local
+
+# ← إيميل الإرسال: اعمله من cPanel ← Email Accounts (مثلًا no-reply@wazafna.com)
+MAIL_MAILER=smtp
+MAIL_HOST=mail.wazafna.com
+MAIL_PORT=465
+MAIL_SCHEME=smtps
+MAIL_USERNAME=no-reply@wazafna.com
+MAIL_PASSWORD=
+MAIL_FROM_ADDRESS=no-reply@wazafna.com
+MAIL_FROM_NAME="وظفنا"
+# حد الإيميلات في الساعة لباقة Stellar Plus (اسأل دعم Namecheap لو مش متأكد)
+MAIL_PER_HOUR=100
+
+# الموقع القديم اللي هننقل منه المحتوى
+WP_SOURCE_URL=https://wazafna.com
+
+# الدفع: مصر بالمحفظة شغال، والخليج «قريبًا»
+PAYMENTS_GULF_ONLINE=false
+WALLET_NUMBER=01033714121
+MOYASAR_SECRET_KEY=
+
+# مفاتيح السوشيال بتتحط من لوحة التحكم ← السوشيال ← مفاتيح الشبكات (مش هنا)

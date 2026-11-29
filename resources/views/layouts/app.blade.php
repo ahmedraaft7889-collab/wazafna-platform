@@ -12,7 +12,7 @@
 <title>{{ $pageTitle }}</title>
 <meta name="description" content="{{ $pageDesc }}">
 <link rel="canonical" href="{{ $canonicalUrl }}">
-<meta name="robots" content="{{ ($noindex ?? false) ? 'noindex, follow' : 'index, follow, max-snippet:-1, max-image-preview:large' }}">
+<meta name="robots" content="{{ (($noindex ?? false) || config('wazafna.staging')) ? 'noindex, follow' : 'index, follow, max-snippet:-1, max-image-preview:large' }}">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:site_name" content="{{ $siteName }}">
 <meta property="og:type" content="{{ $ogType ?? 'website' }}">
