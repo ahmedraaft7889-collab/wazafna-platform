@@ -20,7 +20,7 @@ class AuthController extends Controller
 {
     public function showRegister(Request $request)
     {
-        return view('employer.register', ['countries' => Country::where('active', true)->orderBy('sort')->get(), 'plan' => $request->query('plan')]);
+        return view('employer.register', ['countries' => Country::orderBy('sort')->get(), 'plan' => $request->query('plan')]);
     }
 
     public function register(Request $request, Billing $billing)

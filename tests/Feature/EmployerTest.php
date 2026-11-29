@@ -117,7 +117,7 @@ class EmployerTest extends TestCase
 
     public function test_checkout_creates_moyasar_invoice_and_return_activates_plan(): void
     {
-        config(['services.moyasar.secret' => 'sk_test_x']);
+        config(['services.moyasar.secret' => 'sk_test_x', 'wazafna.payments.gulf_online' => true]);
         Http::fake([
             'api.moyasar.com/v1/invoices' => Http::response(['id' => 'inv-1', 'status' => 'initiated', 'url' => 'https://checkout.moyasar.com/invoices/inv-1', 'amount' => 49900, 'currency' => 'SAR'], 201),
             'api.moyasar.com/v1/invoices/inv-1' => Http::response(['id' => 'inv-1', 'status' => 'paid', 'amount' => 49900, 'currency' => 'SAR', 'payments' => []]),
@@ -141,7 +141,7 @@ class EmployerTest extends TestCase
 
     public function test_webhook_does_not_trust_payload_and_checks_amount(): void
     {
-        config(['services.moyasar.secret' => 'sk_test_x']);
+        config(['services.moyasar.secret' => 'sk_test_x', 'wazafna.payments.gulf_online' => true]);
         Http::fake(['api.moyasar.com/v1/invoices/inv-2' => Http::response(['id' => 'inv-2', 'status' => 'paid', 'amount' => 100, 'currency' => 'SAR'])]);
         $user = $this->employer();
         $payment = Payment::create(['company_id' => $user->company_id, 'plan_id' => Plan::where('slug', 'pro')->value('id'), 'amount' => 49900, 'provider_id' => 'inv-2']);
@@ -151,10 +151,12 @@ class EmployerTest extends TestCase
         $this->assertNull($user->company->activeSubscription());
     }
 
-    public function test_checkout_without_keys_explains_manual_activation(): void
+    public function test_gulf_checkout_says_coming_soon_while_disabled(): void
     {
-        config(['services.moyasar.secret' => null]);
-        $this->actingAs($this->employer())->from('/employer/billing')->post('/employer/billing/basic')
+        config(['services.moyasar.secret' => 'sk_test_x', 'wazafna.payments.gulf_online' => false]);
+        $user = $this->employer();
+        $this->actingAs($user)->get('/employer/billing')->assertSee('الدفع أونلاين قريبًا')->assertDontSee('/employer/billing/pro"', false);
+        $this->actingAs($user)->from('/employer/billing')->post('/employer/billing/basic')
             ->assertRedirect('/employer/billing')->assertSessionHas('bad');
         $this->assertSame(0, Payment::count());
     }
@@ -182,5 +184,66 @@ class EmployerTest extends TestCase
             $this->actingAs($user)->get($url)->assertOk()->assertSee('noindex', false);
         }
         $this->get('/robots.txt')->assertSee('Disallow: /employer/');
+    }
+
+    private function egyptian(): User
+    {
+        $company = Company::create(['name' => 'شركة القاهرة', 'slug' => 'cairo-co', 'country_id' => Country::where('code', 'EG')->value('id')]);
+
+        return User::factory()->create(['role' => 'company', 'company_id' => $company->id]);
+    }
+
+    public function test_egyptian_company_pays_by_wallet_and_admin_approves(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $user = $this->egyptian();
+        $this->actingAs($user)->get('/employer/billing')->assertSee('1,199')->assertSee('جنيه');
+        $this->actingAs($user)->post('/employer/billing/pro')->assertRedirect('/employer/billing/pro/wallet');
+        $this->actingAs($user)->get('/employer/billing/pro/wallet')->assertOk()->assertSee('01033714121');
+
+        $this->actingAs($user)->post('/employer/billing/pro/wallet', [
+            'payer' => '01012345678',
+            'receipt' => \Illuminate\Http\UploadedFile::fake()->image('r.png', 400, 800),
+        ])->assertRedirect('/employer/billing');
+
+        $payment = Payment::first();
+        $this->assertSame(['review', 'EGP', 119900, 'wallet'], [$payment->status, $payment->currency, $payment->amount, $payment->provider]);
+        \Illuminate\Support\Facades\Storage::disk('local')->assertExists($payment->receipt);
+        $this->assertSame('free', app(Billing::class)->current($user->company)->plan->slug);
+
+        // تاني تحويل وهو لسه بيتراجع: مرفوض
+        $this->actingAs($user)->post('/employer/billing/pro/wallet', ['payer' => '01012345678', 'receipt' => \Illuminate\Http\UploadedFile::fake()->image('r.png')])
+            ->assertSessionHas('bad');
+
+        // الإيصال مش متاح غير للمدير
+        $this->actingAs($user)->get("/admin/billing/payments/{$payment->id}/receipt")->assertForbidden();
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->get('/admin/billing')->assertSee('شركة القاهرة')->assertSee('01012345678');
+        $this->actingAs($admin)->get("/admin/billing/payments/{$payment->id}/receipt")->assertOk();
+
+        $this->actingAs($admin)->post("/admin/billing/payments/{$payment->id}/review", ['decision' => 'approve']);
+        $this->assertSame('paid', $payment->fresh()->status);
+        $this->assertSame('pro', $user->company->activeSubscription()->plan->slug);
+        $this->actingAs($admin)->post("/admin/billing/payments/{$payment->id}/review", ['decision' => 'approve'])->assertNotFound();
+    }
+
+    public function test_admin_can_reject_wallet_transfer_with_reason(): void
+    {
+        $user = $this->egyptian();
+        $payment = Payment::create(['company_id' => $user->company_id, 'plan_id' => Plan::where('slug', 'basic')->value('id'), 'amount' => 49900,
+            'currency' => 'EGP', 'provider' => 'wallet', 'status' => 'review', 'payer' => '01012345678']);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->post("/admin/billing/payments/{$payment->id}/review", ['decision' => 'reject', 'note' => 'المبلغ ماوصلش']);
+        $this->assertSame('failed', $payment->fresh()->status);
+        $this->actingAs($user)->get('/employer/billing')->assertSee('المبلغ ماوصلش');
+        $this->assertNotSame('basic', $user->company->activeSubscription()?->plan->slug);
+    }
+
+    public function test_wallet_rejects_bad_number_and_gulf_companies(): void
+    {
+        $user = $this->egyptian();
+        $this->actingAs($user)->post('/employer/billing/pro/wallet', ['payer' => '12345', 'receipt' => \Illuminate\Http\UploadedFile::fake()->image('r.png')])
+            ->assertSessionHasErrors('payer');
+        $this->actingAs($this->employer())->get('/employer/billing/pro/wallet')->assertNotFound();
     }
 }

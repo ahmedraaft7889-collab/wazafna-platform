@@ -42,6 +42,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('ads', Admin\AdSlotController::class)->only(['index', 'edit', 'update'])->parameters(['ads' => 'ad']);
             Route::resource('plans', Admin\PlanController::class)->only(['index', 'edit', 'update']);
             Route::get('billing', [Admin\BillingController::class, 'index'])->name('billing.index');
+            Route::get('billing/payments/{payment}/receipt', [Admin\BillingController::class, 'receipt'])->name('billing.receipt');
+            Route::post('billing/payments/{payment}/review', [Admin\BillingController::class, 'review'])->name('billing.review');
             Route::post('billing/payments/{payment}/refresh', [Admin\BillingController::class, 'refresh'])->name('billing.refresh');
             Route::post('companies/{company}/plan', [Admin\BillingController::class, 'assign'])->name('companies.plan');
             Route::resource('users', Admin\UserController::class)->only(['index', 'store', 'update', 'destroy']);

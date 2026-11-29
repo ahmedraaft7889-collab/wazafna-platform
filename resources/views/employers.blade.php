@@ -26,10 +26,11 @@
     <div class="card plan {{ $p->slug === 'pro' ? 'hl' : '' }}">
       <h3>{{ $p->name }} @if($p->slug === 'pro')<span class="tag">الأكثر طلبًا</span>@endif</h3>
       <div class="price">{{ $p->price ? number_format($p->price) : 'مجانًا' }}@if($p->price) <small class="muted" style="font-size:15px">ريال / {{ $p->period === 'year' ? 'سنة' : 'شهر' }}</small>@endif</div>
+      @if($p->price_egp)<div class="muted small">لمصر: {{ number_format($p->price_egp) }} جنيه</div>@endif
       <ul>@foreach((array) $p->features as $f)<li>{{ $f }}</li>@endforeach</ul>
       <a class="btn {{ $p->price ? '' : 'ghost' }}" href="{{ route('employer.register', ['plan' => $p->slug]) }}">{{ $p->price ? 'ابدأ بالباقة دي' : 'ابدأ مجانًا' }}</a>
     </div>
   @endforeach
 </div>
-<p class="small muted">الأسعار بالريال السعودي وشاملة الضريبة. الدفع بمدى أو فيزا أو Apple Pay أو STC Pay.</p>
+<p class="small muted">مصر: الدفع بتحويل على المحفظة أو إنستاباي. الخليج: الدفع أونلاين قريبًا، والباقة المجانية شغالة دلوقتي.</p>
 @endsection

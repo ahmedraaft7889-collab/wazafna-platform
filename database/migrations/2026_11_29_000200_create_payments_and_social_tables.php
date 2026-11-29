@@ -16,9 +16,13 @@ return new class extends Migration
             $t->foreignId('subscription_id')->nullable()->constrained()->nullOnDelete();
             $t->unsignedInteger('amount');               // بالهللة (أصغر وحدة)
             $t->string('currency', 3)->default('SAR');
-            $t->string('provider', 20)->default('moyasar');
+            $t->string('provider', 20)->default('moyasar');   // moyasar|wallet|manual
             $t->string('provider_id')->nullable()->unique(); // رقم الفاتورة عند Moyasar
-            $t->string('status', 12)->default('initiated')->index(); // initiated|paid|failed|expired
+            $t->string('status', 12)->default('initiated')->index(); // initiated|review|paid|failed|expired
+            $t->string('payer', 30)->nullable();             // رقم المحفظة اللي حوّل منها
+            $t->string('receipt')->nullable();                // صورة إيصال التحويل (disk local)
+            $t->string('note', 500)->nullable();              // سبب الرفض مثلًا
+            $t->foreignId('reviewed_by')->nullable()->constrained('users')->nullOnDelete();
             $t->string('pay_url', 500)->nullable();
             $t->json('meta')->nullable();
             $t->timestamp('paid_at')->nullable();
@@ -45,10 +49,14 @@ return new class extends Migration
         Schema::table('companies', function (Blueprint $t) {
             $t->string('status', 12)->default('active')->after('verified'); // active|blocked
         });
+        Schema::table('plans', function (Blueprint $t) {
+            $t->unsignedInteger('price_egp')->default(0)->after('currency'); // سعر الشركات المصرية بالجنيه
+        });
     }
 
     public function down(): void
     {
+        Schema::table('plans', fn (Blueprint $t) => $t->dropColumn('price_egp'));
         Schema::table('companies', fn (Blueprint $t) => $t->dropColumn('status'));
         Schema::table('job_listings', function (Blueprint $t) {
             $t->dropConstrainedForeignId('subscription_id');

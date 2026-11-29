@@ -11,7 +11,7 @@ class CompanyController extends Controller
 {
     public function edit(Request $request)
     {
-        return view('employer.company', ['company' => $request->user()->company, 'countries' => Country::where('active', true)->orderBy('sort')->get()]);
+        return view('employer.company', ['company' => $request->user()->company, 'countries' => Country::orderBy('sort')->get()]);
     }
 
     public function update(Request $request)

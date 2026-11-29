@@ -20,9 +20,10 @@ class BillingController extends Controller
             'payments' => Payment::with(['company', 'plan'])->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))
                 ->latest()->paginate(30)->withQueryString(),
             'revenue' => [
-                'month' => Payment::where('status', 'paid')->where('paid_at', '>=', now()->startOfMonth())->sum('amount') / 100,
-                'total' => Payment::where('status', 'paid')->sum('amount') / 100,
+                'month_sar' => Payment::where('status', 'paid')->where('currency', 'SAR')->where('paid_at', '>=', now()->startOfMonth())->sum('amount') / 100,
+                'month_egp' => Payment::where('status', 'paid')->where('currency', 'EGP')->where('paid_at', '>=', now()->startOfMonth())->sum('amount') / 100,
             ],
+            'review' => Payment::with(['company', 'plan', 'user'])->where('status', 'review')->oldest()->get(),
             'active' => Subscription::with(['company', 'plan'])->where('status', 'active')->where('ends_at', '>', now())
                 ->whereHas('plan', fn ($q) => $q->where('price', '>', 0))->orderBy('ends_at')->get(),
         ]);
@@ -38,6 +39,30 @@ class BillingController extends Controller
         }
 
         return back()->with('ok', 'حالة الدفعة دلوقتي: '.(Payment::STATUSES[$payment->fresh()->status] ?? $payment->status));
+    }
+
+    /** صورة إيصال المحفظة (مش متاحة للعامة) */
+    public function receipt(Payment $payment)
+    {
+        abort_unless($payment->receipt && \Illuminate\Support\Facades\Storage::disk('local')->exists($payment->receipt), 404);
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->response($payment->receipt);
+    }
+
+    /** موافقة أو رفض تحويل المحفظة */
+    public function review(Request $request, Payment $payment, Billing $billing)
+    {
+        abort_unless($payment->status === 'review', 404);
+        $data = $request->validate(['decision' => 'required|in:approve,reject', 'note' => 'nullable|string|max:500']);
+        $payment->update(['reviewed_by' => $request->user()->id, 'note' => $data['note'] ?? null]);
+        if ($data['decision'] === 'approve') {
+            $billing->markPaid($payment);
+
+            return back()->with('ok', "اتفعّلت باقة {$payment->plan->name} لـ {$payment->company->name}.");
+        }
+        $payment->update(['status' => 'failed']);
+
+        return back()->with('ok', 'اترفض التحويل.');
     }
 
     /** تفعيل باقة يدوي (تحويل بنكي مثلًا) */

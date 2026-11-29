@@ -29,6 +29,8 @@ Route::prefix('employer')->name('employer.')->group(function () {
         Route::put('company', [Employer\CompanyController::class, 'update'])->name('company.update');
         Route::get('billing', [Employer\BillingController::class, 'index'])->name('billing');
         Route::post('billing/{plan:slug}', [Employer\BillingController::class, 'checkout'])->middleware('throttle:10,10')->name('checkout');
+        Route::get('billing/{plan:slug}/wallet', [Employer\BillingController::class, 'wallet'])->name('wallet');
+        Route::post('billing/{plan:slug}/wallet', [Employer\BillingController::class, 'walletSubmit'])->middleware('throttle:10,60')->name('wallet.submit');
         Route::get('payments/{payment}/return', [Employer\BillingController::class, 'return'])->name('payments.return');
     });
 });

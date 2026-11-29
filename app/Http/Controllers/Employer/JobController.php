@@ -88,8 +88,8 @@ class JobController extends Controller
         return view('employer.job-form', [
             'job' => $job, 'sub' => $sub,
             'categories' => Category::orderBy('name')->get(['id', 'name']),
-            'locations' => Location::with('country:id,name')->whereHas('country', fn ($q) => $q->where('active', true))->orderBy('name')->get(),
-            'countries' => Country::where('active', true)->orderBy('sort')->get(['id', 'name']),
+            'locations' => Location::with('country:id,name')->orderBy('name')->get(),
+            'countries' => Country::orderBy('sort')->get(['id', 'name']),
         ]);
     }
 

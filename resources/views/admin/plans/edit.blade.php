@@ -4,7 +4,8 @@
   @csrf @method('put')
   <div class="row">
     @include('admin.partials.input', ['name' => 'name', 'label' => 'الاسم', 'value' => $plan->name, 'required' => true])
-    @include('admin.partials.input', ['name' => 'price', 'label' => 'السعر', 'type' => 'number', 'value' => $plan->price])
+    @include('admin.partials.input', ['name' => 'price', 'label' => 'السعر (الخليج)', 'type' => 'number', 'value' => $plan->price])
+    @include('admin.partials.input', ['name' => 'price_egp', 'label' => 'السعر لمصر (جنيه)', 'type' => 'number', 'value' => $plan->price_egp])
     @include('admin.partials.input', ['name' => 'currency', 'label' => 'العملة', 'value' => $plan->currency, 'ltr' => true])
     @include('admin.partials.input', ['name' => 'period', 'label' => 'كل', 'type' => 'select', 'options' => ['month' => 'شهر', 'year' => 'سنة'], 'value' => $plan->period])
     @include('admin.partials.input', ['name' => 'job_limit', 'label' => 'عدد الوظائف', 'type' => 'number', 'value' => $plan->job_limit])

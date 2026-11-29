@@ -1,11 +1,32 @@
 @extends('admin.layout', ['title' => 'المدفوعات والاشتراكات'])
 @section('content')
 <div class="stats">
-  <div class="stat"><b>{{ number_format($revenue['month']) }}</b>ريال الشهر ده</div>
-  <div class="stat"><b>{{ number_format($revenue['total']) }}</b>ريال من الأول</div>
+  <div class="stat"><b>{{ number_format($revenue['month_egp']) }}</b>جنيه الشهر ده (مصر)</div>
+  <div class="stat"><b>{{ number_format($revenue['month_sar']) }}</b>ريال الشهر ده (الخليج)</div>
+  <div class="stat"><b>{{ $review->count() }}</b>تحويل مستني مراجعة</div>
   <div class="stat"><b>{{ $active->count() }}</b>اشتراك مدفوع شغال</div>
 </div>
-@if(!config('services.moyasar.secret'))<div class="flash bad">الدفع أونلاين مقفول: حط MOYASAR_SECRET_KEY في ملف .env. لحد ما يتحط تقدر تفعّل الباقات يدوي من صفحة الشركة.</div>@endif
+@if(!config('wazafna.payments.gulf_online'))<div class="flash">الدفع أونلاين للخليج مقفول (الشركات بتشوف "قريبًا"). لتشغيله: PAYMENTS_GULF_ONLINE=true و MOYASAR_SECRET_KEY في .env.</div>@endif
+@if($review->isNotEmpty())
+<div class="card">
+  <h2>تحويلات المحفظة اللي مستنية مراجعة</h2>
+  <p class="muted small" style="margin-top:-6px">قارن الإيصال باللي وصل على محفظة {{ config('wazafna.payments.wallet_number') }} قبل ما توافق.</p>
+  @foreach($review as $p)
+    <div style="border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:160px 1fr;gap:14px;align-items:start">
+      <a href="{{ route('admin.billing.receipt', $p) }}" target="_blank" rel="noopener"><img src="{{ route('admin.billing.receipt', $p) }}" alt="إيصال تحويل {{ $p->company?->name }}" style="width:160px;max-height:220px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#f8fafc"></a>
+      <div>
+        <b><a href="{{ route('admin.companies.edit', $p->company_id) }}">{{ $p->company?->name }}</a></b> · باقة {{ $p->plan?->name }} · <b>{{ $p->amountLabel() }}</b>
+        <div class="small muted">من محفظة <span dir="ltr">{{ $p->payer }}</span> · {{ $p->created_at->diffForHumans() }} · {{ $p->user?->email }}</div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <form method="post" action="{{ route('admin.billing.review', $p) }}" data-confirm="هتفعّل باقة {{ $p->plan?->name }} لـ {{ $p->company?->name }}؟ اتأكدت إن {{ $p->amountLabel() }} وصلوا؟">@csrf<input type="hidden" name="decision" value="approve"><button class="btn">وصل، فعّل الباقة</button></form>
+          <form method="post" action="{{ route('admin.billing.review', $p) }}" style="display:flex;gap:6px">@csrf<input type="hidden" name="decision" value="reject">
+            <input type="text" name="note" placeholder="سبب الرفض (بيظهر للشركة)" aria-label="سبب الرفض" style="min-width:220px"><button class="btn danger">رفض</button></form>
+        </div>
+      </div>
+    </div>
+  @endforeach
+</div>
+@endif
 <div class="card">
   <h2>الاشتراكات المدفوعة الشغالة</h2>
   <div class="tbl"><table>
@@ -28,7 +49,7 @@
       <td class="muted small">{{ $p->id }}</td>
       <td><a href="{{ route('admin.companies.edit', $p->company_id) }}">{{ $p->company?->name }}</a></td>
       <td>{{ $p->plan?->name }}</td><td>{{ $p->amountLabel() }}</td>
-      <td><span class="badge {{ ['paid' => 'good', 'initiated' => 'warn'][$p->status] ?? 'bad' }}">{{ \App\Models\Payment::STATUSES[$p->status] ?? $p->status }}</span></td>
+      <td><span class="badge {{ ['paid' => 'good', 'initiated' => 'warn', 'review' => 'warn'][$p->status] ?? 'bad' }}">{{ \App\Models\Payment::STATUSES[$p->status] ?? $p->status }}</span></td>
       <td class="small muted">{{ $p->created_at->format('Y-m-d H:i') }}</td>
       <td>@if($p->status === 'initiated' && $p->provider_id)<form method="post" action="{{ route('admin.billing.refresh', $p) }}">@csrf<button class="btn ghost sm">اسأل Moyasar</button></form>@endif</td>
     </tr>

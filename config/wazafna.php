@@ -17,6 +17,12 @@ return [
         'pinterest' => env('SOCIAL_PINTEREST'),
     ],
 
+    // الدفع: مصر بتحويل على المحفظة (موافقة يدوية)، والخليج أونلاين بـ Moyasar لما يتفعّل
+    'payments' => [
+        'gulf_online' => (bool) env('PAYMENTS_GULF_ONLINE', false),
+        'wallet_number' => env('WALLET_NUMBER', '01033714121'),
+    ],
+
     'adsense_client' => env('ADSENSE_CLIENT'),     // ca-pub-xxxx
     'ga4_id' => env('GA4_ID'),                     // G-XXXX
     'per_page' => 20,

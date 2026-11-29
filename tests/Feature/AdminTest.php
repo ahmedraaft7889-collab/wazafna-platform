@@ -187,7 +187,7 @@ class AdminTest extends TestCase
         $plan = Plan::where('slug', 'basic')->first();
         $this->actingAs($admin)->get('/admin/plans')->assertOk()->assertSee($plan->name);
         $this->actingAs($admin)->put("/admin/plans/{$plan->id}", [
-            'name' => 'أساسية', 'price' => 249, 'currency' => 'SAR', 'period' => 'month', 'job_limit' => 20,
+            'name' => 'أساسية', 'price' => 249, 'price_egp' => 599, 'currency' => 'SAR', 'period' => 'month', 'job_limit' => 20,
             'job_duration_days' => 45, 'featured_limit' => 2, 'features' => "ميزة 1\nميزة 2", 'sort' => 1, 'active' => 1,
         ])->assertRedirect('/admin/plans');
         $this->assertSame(249, $plan->fresh()->price);

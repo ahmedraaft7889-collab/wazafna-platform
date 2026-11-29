@@ -23,5 +23,11 @@ class Company extends Model
             ->where('ends_at', '>', now())->latest('ends_at')->first();
     }
 
+    /** الشركات المصرية بتدفع بالجنيه على المحفظة */
+    public function isEgyptian(): bool
+    {
+        return $this->country?->code === 'EG';
+    }
+
     public function url(): string { return route('companies.show', $this->slug); }
 }
