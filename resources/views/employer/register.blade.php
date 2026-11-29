@@ -6,7 +6,7 @@
   <h1>سجّل شركتك مجانًا</h1>
   <p class="muted">وظيفتين مجانًا كل شهر، وتقدر ترقّي الباقة في أي وقت.</p>
   <input type="hidden" name="plan" value="{{ $plan }}">
-  <div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+  <div class="sr" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
   <div class="row">
     @include('admin.partials.input', ['name' => 'company', 'label' => 'اسم الشركة', 'value' => '', 'required' => true, 'attrs' => 'autocomplete="organization"'])
     @include('admin.partials.input', ['name' => 'name', 'label' => 'اسمك', 'value' => '', 'required' => true, 'attrs' => 'autocomplete="name"'])

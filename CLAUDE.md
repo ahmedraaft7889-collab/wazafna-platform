@@ -1,6 +1,6 @@
 # وظفنا (wazafna-platform)
 
-منصة وظائف عربية (السعودية والخليج، ومصر لاحقًا) بديلة لموقع الووردبريس wazafna.com.
+منصة وظائف عربية (السعودية والخليج ومصر) بديلة لموقع الووردبريس wazafna.com.
 Claude هو اللي بيطوّر ويصون الكود. صاحب المشروع: أحمد (بيتكلم مصري، والرد عليه بالمصري).
 
 ## التقنيات
@@ -18,6 +18,9 @@ Claude هو اللي بيطوّر ويصون الكود. صاحب المشروع
 - حسابات الشركات `/employer` (routes/employer.php، role=company). الرصيد بيتخصم من `App\Services\Billing::consume()`. الدفع Moyasar: مابنصدقش المتصفح ولا الـ webhook، دايمًا `Settle` بيسأل الـ API.
 - السوشيال: `App\Services\Social\Poster` من الـ cron (`wazafna:social-post`). الوظايف اللي ليها `wp_id` (منقولة) مابتتنشرش.
 - مفاتيح السوشيال بتتحط من `/admin/social/settings` (جدول `settings` متشفّر بـ APP_KEY، `App\Support\Settings`) وبتغلب على `.env`. لو APP_KEY اتغير لازم تتحط تاني.
+- التنبيهات والنشرة: جدول `subscribers` (تأكيد بالإيميل، إلغاء بضغطة بـ List-Unsubscribe). الإرسال من الـ cron (`wazafna:send-alerts` كل ساعة، `wazafna:send-newsletter` كل 10 دقايق) في حدود `MAIL_PER_HOUR` عن طريق `App\Support\MailBudget`.
+- الإعلانات: المشاهدات والضغطات بتتعد بـ sendBeacon على `/ad-event` (جدول `ad_stats` يوم بيوم)، والتقرير في `/admin/ads/report`.
+- الـ honeypot والعناصر المخفية: استخدم class `sr`، مش `left:-9999px` (في RTL بيعمل سكرول أفقي).
 - `preg_split` على نص عربي لازم يبقى بـ `/u` (من غيرها بيكسر الحروف).
 - الكاش: خزّن مصفوفات عادية مش Models (Laravel 13 بيمنع unserialize للكلاسات).
 

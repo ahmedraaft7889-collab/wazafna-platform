@@ -32,6 +32,7 @@ class JobController extends Controller
             'noindex' => $q !== '' || $jobs->currentPage() > 1,
             'canonical' => route('jobs.index'),
             'crumbs' => [['الرئيسية', url('/')], ['الوظائف', route('jobs.index')]],
+            'alertFor' => ['label' => 'الوظايف الجديدة'],
         ]);
     }
 
@@ -56,6 +57,7 @@ class JobController extends Controller
             'crumbs' => [['الرئيسية', url('/')], ['الوظائف', route('jobs.index')], ["وظائف {$name}", route('jobs.place', $place)]],
             'fields' => Category::whereHas('jobs', fn ($w) => $this->scopePlace($w->open(), $location, $country))->get(),
             'place' => $place,
+            'alertFor' => ['location_id' => $location?->id, 'country_id' => $country->id, 'label' => "وظائف {$name} الجديدة"],
         ]);
     }
 
@@ -80,6 +82,7 @@ class JobController extends Controller
             'canonical' => route('jobs.place.field', [$place, $field]),
             'crumbs' => [['الرئيسية', url('/')], ["وظائف {$name}", route('jobs.place', $place)],
                 [$category->name, route('jobs.place.field', [$place, $field])]],
+            'alertFor' => ['location_id' => $location?->id, 'country_id' => $country->id, 'category_id' => $category->id, 'label' => "وظائف {$category->name} في {$name}"],
         ]);
     }
 
@@ -99,6 +102,7 @@ class JobController extends Controller
             'noindex' => $jobs->total() === 0 || $jobs->currentPage() > 1,
             'canonical' => route('jobs.field', $field),
             'crumbs' => [['الرئيسية', url('/')], ['الوظائف', route('jobs.index')], ["وظائف {$category->name}", route('jobs.field', $field)]],
+            'alertFor' => ['category_id' => $category->id, 'label' => "وظائف {$category->name} الجديدة"],
         ]);
     }
 

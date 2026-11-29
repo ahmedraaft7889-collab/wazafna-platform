@@ -15,7 +15,8 @@
 @endif
 
 @if($jobs->isEmpty())
-  <div class="card"><p>مفيش وظائف متاحة هنا دلوقتي. شوف <a href="{{ route('jobs.index') }}">أحدث الوظائف</a>.</p></div>
+  <div class="card"><p>مفيش وظائف متاحة هنا دلوقتي. شوف <a href="{{ route('jobs.index') }}">أحدث الوظائف</a>، أو اشترك وهنبعتلك أول ما تنزل وظيفة.</p></div>
+  @include('partials.alert-box', ['alertFor' => $alertFor ?? []])
 @else
   <div class="grid g2">
     @foreach($jobs as $i => $job)
@@ -23,6 +24,7 @@
       @if($i === 5) <div style="grid-column:1/-1">@include('partials.ad', ['key' => 'list_inline'])</div> @endif
     @endforeach
   </div>
+  @include('partials.alert-box', ['alertFor' => $alertFor ?? []])
   @if($jobs->hasPages())
     <nav class="pager" aria-label="الصفحات">
       @if($jobs->previousPageUrl())<a href="{{ $jobs->previousPageUrl() }}" rel="prev">السابق</a>@endif

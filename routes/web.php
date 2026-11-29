@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AdStatController;
+use App\Http\Controllers\AlertController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\FallbackController;
@@ -25,6 +27,18 @@ Route::get('/companies/{slug}', [CompanyController::class, 'show'])->where('slug
 
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('blog.show');
+
+// تنبيهات الوظايف والنشرة البريدية
+Route::get('/alerts', [AlertController::class, 'create'])->name('alerts.create');
+Route::post('/alerts', [AlertController::class, 'store'])->name('alerts.store');
+Route::get('/alerts/confirm/{token}', [AlertController::class, 'confirm'])->where('token', '[A-Za-z0-9]+')->name('alerts.confirm');
+Route::get('/alerts/manage/{token}', [AlertController::class, 'edit'])->where('token', '[A-Za-z0-9]+')->name('alerts.edit');
+Route::put('/alerts/manage/{token}', [AlertController::class, 'update'])->where('token', '[A-Za-z0-9]+')->name('alerts.update');
+Route::get('/alerts/unsubscribe/{token}', [AlertController::class, 'unsubscribePage'])->where('token', '[A-Za-z0-9]+')->name('alerts.unsubscribe');
+Route::post('/alerts/unsubscribe/{token}', [AlertController::class, 'unsubscribe'])->where('token', '[A-Za-z0-9]+')->name('alerts.unsubscribe.do');
+
+// عدّاد مشاهدات وضغطات الإعلانات (sendBeacon من المتصفح)
+Route::post('/ad-event', AdStatController::class)->middleware('throttle:120,1')->name('ads.event');
 
 // السيو والذكاء الاصطناعي
 Route::get('/robots.txt', [SeoFilesController::class, 'robots']);

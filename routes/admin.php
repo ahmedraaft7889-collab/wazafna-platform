@@ -38,10 +38,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // المدير بس
         Route::middleware('admin')->group(function () {
+            Route::resource('subscribers', Admin\SubscriberController::class)->only(['index', 'destroy']);
+            Route::resource('newsletters', Admin\NewsletterController::class)->except('show');
+            Route::post('newsletters/{newsletter}/test', [Admin\NewsletterController::class, 'test'])->name('newsletters.test');
+            Route::post('newsletters/{newsletter}/send', [Admin\NewsletterController::class, 'send'])->name('newsletters.send');
+            Route::post('newsletters/{newsletter}/cancel', [Admin\NewsletterController::class, 'cancel'])->name('newsletters.cancel');
             Route::get('social/settings', [Admin\SocialSettingsController::class, 'edit'])->name('social.settings');
             Route::put('social/settings', [Admin\SocialSettingsController::class, 'update'])->name('social.settings.update');
             Route::post('social/settings/check/{network}', [Admin\SocialSettingsController::class, 'check'])->whereIn('network', ['telegram', 'facebook'])->name('social.settings.check');
             Route::resource('redirects', Admin\RedirectController::class)->only(['index', 'store', 'destroy']);
+            Route::get('ads/report', [Admin\AdSlotController::class, 'report'])->name('ads.report');
             Route::resource('ads', Admin\AdSlotController::class)->only(['index', 'edit', 'update'])->parameters(['ads' => 'ad']);
             Route::resource('plans', Admin\PlanController::class)->only(['index', 'edit', 'update']);
             Route::get('billing', [Admin\BillingController::class, 'index'])->name('billing.index');

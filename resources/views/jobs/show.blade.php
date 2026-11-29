@@ -67,6 +67,11 @@
   </aside>
 </div>
 
+@include('partials.alert-box', ['alertFor' => [
+  'category_id' => $job->category_id, 'location_id' => $job->location_id, 'country_id' => $job->country_id,
+  'label' => 'وظائف'.($job->category ? ' '.$job->category->name : '').(($job->location ?? $job->country) ? ' في '.($job->location?->name ?? $job->country->name) : ' زي دي'),
+]])
+
 @if($similar->isNotEmpty())
   <h2>وظائف مشابهة</h2>
   <div class="grid g2">@foreach($similar as $s) @include('partials.job-card', ['job' => $s]) @endforeach</div>

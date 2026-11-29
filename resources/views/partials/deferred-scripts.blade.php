@@ -12,3 +12,12 @@ document.querySelectorAll('ins.adsbygoogle').forEach(function(){(window.adsbygoo
 ['scroll','pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,load,{once:true,passive:true})});setTimeout(load,3500);})();
 </script>
 @endif
+@if(\App\Models\AdSlot::$rendered)
+{{-- عدّاد الإعلانات: ظهور = نص المكان على الأقل ظهر في الشاشة، وضغطة = ضغط على إعلان مباشر --}}
+<script>
+(function(){if(!navigator.sendBeacon||!('IntersectionObserver' in window))return;var u='{{ route('ads.event', [], false) }}';
+function send(k,t){var f=new FormData();f.append('k',k);f.append('t',t);navigator.sendBeacon(u,f)}
+var seen={},io=new IntersectionObserver(function(es){es.forEach(function(e){var k=e.target.dataset.slot;if(e.isIntersecting&&!seen[k]){seen[k]=1;io.unobserve(e.target);send(k,'i')}})},{threshold:.5});
+document.querySelectorAll('[data-slot]').forEach(function(el){io.observe(el);if(el.hasAttribute('data-click'))el.addEventListener('click',function(){send(el.dataset.slot,'c')},{once:true})});})();
+</script>
+@endif
