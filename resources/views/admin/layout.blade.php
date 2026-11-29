@@ -70,8 +70,13 @@ input[dir=ltr]{text-align:left}
       <div class="grp">الإدارة</div>
       <a class="{{ $is('admin.billing.*') }}" href="{{ route('admin.billing.index') }}">المدفوعات</a>
       <a class="{{ $is('admin.redirects.*') }}" href="{{ route('admin.redirects.index') }}">التحويلات 301</a>
-      <a class="{{ $is('admin.ads.*') }}" href="{{ route('admin.ads.index') }}">أماكن الإعلانات</a>
+      <a class="{{ request()->routeIs('admin.ads.index', 'admin.ads.edit') ? 'item on' : 'item' }}" href="{{ route('admin.ads.index') }}">أماكن الإعلانات</a>
       <a class="{{ $is('admin.plans.*') }}" href="{{ route('admin.plans.index') }}">الباقات</a>
+      <div class="grp">التسويق</div>
+      <a class="{{ $is('admin.subscribers.*') }}" href="{{ route('admin.subscribers.index') }}">المشتركين</a>
+      <a class="{{ $is('admin.newsletters.*') }}" href="{{ route('admin.newsletters.index') }}">النشرة البريدية</a>
+      <a class="{{ $is('admin.ads.report') }}" href="{{ route('admin.ads.report') }}">تقارير الإعلانات</a>
+      <div class="grp">&nbsp;</div>
       <a class="{{ $is('admin.users.*') }}" href="{{ route('admin.users.index') }}">الفريق</a>
     @endif
     <div class="grp">&nbsp;</div>

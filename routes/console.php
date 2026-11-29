@@ -9,3 +9,7 @@ Artisan::command('inspire', function () {
 
 // النشر التلقائي على السوشيال (cron على Namecheap: php artisan schedule:run كل دقيقة)
 \Illuminate\Support\Facades\Schedule::command('wazafna:social-post')->everyFiveMinutes()->withoutOverlapping(10);
+
+// تنبيهات الوظايف والنشرة البريدية (بيتقسموا على الساعات حسب MAIL_PER_HOUR)
+\Illuminate\Support\Facades\Schedule::command('wazafna:send-newsletter')->everyTenMinutes()->withoutOverlapping(30);
+\Illuminate\Support\Facades\Schedule::command('wazafna:send-alerts')->hourlyAt(7)->between('7:00', '22:00')->timezone('Asia/Riyadh')->withoutOverlapping(50);

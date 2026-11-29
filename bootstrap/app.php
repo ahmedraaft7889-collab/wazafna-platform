@@ -20,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn (Request $r) => $r->is('employer*') ? '/employer/login' : '/admin/login');
         $middleware->redirectUsersTo(fn (Request $r) => $r->user()?->isStaff() ? '/admin' : ($r->user()?->isEmployer() ? '/employer' : '/'));
         // Moyasar بيبعت الإشعار من برا، من غير CSRF
-        $middleware->preventRequestForgery(except: ['webhooks/*']);
+        $middleware->preventRequestForgery(except: ['webhooks/*', 'alerts/unsubscribe/*', 'ad-event']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

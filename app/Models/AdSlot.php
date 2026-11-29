@@ -15,6 +15,19 @@ class AdSlot extends Model
         static::saved(fn () => Cache::forget('ad_slots'));
     }
 
+    /** اتعرض في الصفحة الحالية؟ (عشان سكربت العدّاد يتحط مرة واحدة بس) */
+    public static bool $rendered = false;
+
+    public function stats()
+    {
+        return $this->hasMany(AdStat::class);
+    }
+
+    public static function liveId(string $key): ?int
+    {
+        return self::live($key)?->id;
+    }
+
     public static function live(string $key): ?self
     {
         // بنخزن مصفوفات عادية مش Models (Laravel بيمنع فك تخزين الكلاسات في الكاش)

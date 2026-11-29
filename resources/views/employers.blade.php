@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => 'انشر وظيفة في السعودية والخليج | باقات الشركات', 'description' => 'انشر وظايف شركتك على وظفنا ووصل لآلاف الباحثين عن عمل في السعودية والخليج. وظيفتين مجانًا كل شهر، وظهور في Google for Jobs ونشر تلقائي على السوشيال.'])
+@extends('layouts.app', ['title' => 'انشر وظيفة في السعودية والخليج ومصر | باقات الشركات', 'description' => 'انشر وظايف شركتك على وظفنا ووصل لآلاف الباحثين عن عمل في السعودية والخليج ومصر. وظيفتين مجانًا كل شهر، وظهور في Google for Jobs ونشر تلقائي على السوشيال.'])
 @push('head')
 <style>
 .plans{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.plan{display:flex;flex-direction:column}.plan.hl{border:2px solid var(--blue)}

@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => 'مقالات التوظيف والسيرة الذاتية', 'description' => 'نصايح السيرة الذاتية والمقابلات وقوانين العمل في السعودية والخليج.', 'canonical' => route('blog.index'), 'noindex' => $posts->currentPage() > 1])
+@extends('layouts.app', ['title' => 'مقالات التوظيف والسيرة الذاتية', 'description' => 'نصايح السيرة الذاتية والمقابلات وقوانين العمل في السعودية والخليج ومصر.', 'canonical' => route('blog.index'), 'noindex' => $posts->currentPage() > 1])
 
 @section('content')
 <h1>المقالات</h1>

@@ -3,10 +3,10 @@
 @section('content')
 <section class="hero">
   <div class="wrap">
-    <h1>وظيفتك الجاية في السعودية والخليج</h1>
+    <h1>وظيفتك الجاية في السعودية والخليج ومصر</h1>
     <p class="muted">وظائف حقيقية من شركات موثّقة، بتتحدث كل يوم. دوّر بالمسمى أو الشركة وقدّم مجانًا.</p>
     <form class="search" action="{{ route('jobs.index') }}" method="get" role="search">
-      <label for="q" class="muted" style="position:absolute;right:-9999px">ابحث عن وظيفة</label>
+      <label for="q" class="sr">ابحث عن وظيفة</label>
       <input id="q" name="q" type="search" placeholder="مثلًا: محاسب، معلمة، أرامكو" autocomplete="off">
       <button class="btn" type="submit">ابحث</button>
     </form>
@@ -25,6 +25,8 @@
 <h2>أحدث الوظائف</h2>
 <div class="grid g2">@foreach($latest as $job) @include('partials.job-card') @endforeach</div>
 <p style="text-align:center;margin-top:16px"><a class="btn ghost" href="{{ route('jobs.index') }}">كل الوظائف</a></p>
+
+@include('partials.alert-box', ['alertFor' => ['label' => 'الوظايف الجديدة']])
 
 @include('partials.ad', ['key' => 'home_middle'])
 

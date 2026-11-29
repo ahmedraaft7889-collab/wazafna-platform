@@ -65,6 +65,8 @@ h1{font-size:28px;line-height:1.4;margin:0 0 12px}h2{font-size:21px;margin:28px 
 .facts div{background:var(--bg);border-radius:10px;padding:10px}.facts small{display:block;color:var(--muted);font-size:13px}.facts b{font-size:15px}
 .apply-bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:none;gap:8px;z-index:15}
 @media(max-width:900px){.apply-bar{display:flex}.apply-bar .btn{flex:1}h1{font-size:23px}.hero h1{font-size:25px}header.top .wrap{flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:8px;gap:8px 12px}.logo{flex:1}nav.main{order:3;flex-basis:100%;overflow-x:auto;white-space:nowrap;gap:16px;font-size:15px;padding-bottom:2px}}
+.form label{display:block;font-weight:600;margin:12px 0 4px}.form input[type=email],.form select{width:100%;font:inherit;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff}.form .chk{display:flex;gap:8px;align-items:center;font-weight:400}.err{color:#b91c1c;font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.alert-box{scroll-margin-top:120px;margin:20px 0;background:var(--blue-50);border-color:#c7dcf7}
 .ad{margin:16px 0;display:flex;justify-content:center;align-items:center;overflow:hidden}
 .pager{display:flex;gap:6px;justify-content:center;margin-top:24px}.pager a,.pager span{padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
 footer{background:var(--navy);color:#cbd5e1;padding:32px 0;font-size:14px}footer a{color:#e2e8f0}footer .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px}footer h4{color:#fff;margin:0 0 8px}
@@ -79,6 +81,7 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin:4px 0}
     <nav class="main" aria-label="القائمة الرئيسية">
       <a href="{{ route('jobs.index') }}">الوظائف</a>
       <a href="{{ route('jobs.place', 'saudi-arabia') }}">وظائف السعودية</a>
+      <a href="{{ route('jobs.place', 'egypt') }}">وظائف مصر</a>
       <a href="{{ route('companies.index') }}">الشركات</a>
       <a href="{{ route('blog.index') }}">المقالات</a>
     </nav>
@@ -111,6 +114,7 @@ footer ul{list-style:none;padding:0;margin:0}footer li{margin:4px 0}
       <li><a href="{{ route('jobs.index') }}">أحدث الوظائف</a></li>
       <li><a href="{{ route('companies.index') }}">الشركات</a></li>
       <li><a href="{{ route('blog.index') }}">المقالات</a></li>
+      <li><a href="{{ route('alerts.create') }}">تنبيهات الوظائف بالإيميل</a></li>
       <li><a href="{{ route('employers') }}">للشركات: انشر وظيفة</a></li>
       <li><a href="{{ route('employer.login') }}">دخول الشركات</a></li>
     </ul></div>
