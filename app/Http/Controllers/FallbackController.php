@@ -16,6 +16,11 @@ class FallbackController extends Controller
     {
         $path = Redirect::normalize($request->getPathInfo());
 
+        // خرايط الووردبريس القديمة (Rank Math) اللي متسجلة في سيرش كونسول
+        if (preg_match('/^(sitemap_index|[a-z_]+-sitemap\d*)\.xml$/', $path)) {
+            return redirect('/sitemap.xml', 301);
+        }
+
         if ($to = config("wazafna.legacy_pages.{$path}")) {
             return redirect($to, 301);
         }

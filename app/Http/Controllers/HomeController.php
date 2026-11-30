@@ -12,8 +12,12 @@ use App\Support\Seo;
 
 class HomeController extends Controller
 {
-    public function __invoke()
+    public function __invoke(\Illuminate\Http\Request $request)
     {
+        // بحث الووردبريس القديم /?s=... (وجوجل عنده روابط ليه)
+        if ($request->filled('s')) {
+            return redirect()->route('jobs.index', ['q' => (string) $request->input('s')], 301);
+        }
         $with = ['company', 'location', 'country', 'category'];
         $countries = Country::where('active', true)->withCount(['jobs' => fn ($q) => $q->open()])->orderBy('sort')->get();
         // الدولة اللي فيها أكتر وظايف هي اللي بنعرض مدنها وصورتها في الهيرو

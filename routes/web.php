@@ -67,6 +67,8 @@ Route::post('/ad-event', AdStatController::class)->middleware('throttle:120,1')-
 // السيو والذكاء الاصطناعي
 Route::get('/robots.txt', [SeoFilesController::class, 'robots']);
 Route::get('/llms.txt', [SeoFilesController::class, 'llms']);
+Route::get('/ads.txt', [SeoFilesController::class, 'ads']);
+Route::get('/feed', [SeoFilesController::class, 'feed']);
 Route::get('/sitemap.xml', [SeoFilesController::class, 'index']);
 Route::get('/sitemap-{section}.xml', [SeoFilesController::class, 'section'])->where('section', '[a-z]+');
 

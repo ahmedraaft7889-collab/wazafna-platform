@@ -21,7 +21,7 @@ return [
         'meetings-employer' => '/employer', 'meetings-candidate' => '/account', 'user-dashboard' => '/account', 'profile' => '/account',
         'my-resume' => '/account', 'my-applied' => '/account', 'shortlist-jobs' => '/account', 'following-employers' => '/account',
         'messages' => '/account', 'change-password' => '/account', 'delete-profile' => '/contact', 'candidate-alerts' => '/alerts',
-        'alerts-jobs' => '/alerts', 'candidates' => '/jobs', 'employers-2' => '/companies', 'cart' => '/employers',
+        'alerts-jobs' => '/alerts', 'candidates' => '/jobs', 'employers-2' => '/companies', 'cart' => '/employers', 'my-account' => '/account',
         'jobs-government' => '/field/government', 'jobs-teachers-saudi-arabia' => '/jobs/saudi-arabia/education',
         'jobs-aviation-qatar' => '/jobs/qatar/aviation', 'jobs-hospitality-kuwait' => '/jobs/kuwait/hospitality',
         'jobs-it-doha' => '/jobs/doha/it', 'jobs-engineering-dubai' => '/jobs/dubai/engineering',

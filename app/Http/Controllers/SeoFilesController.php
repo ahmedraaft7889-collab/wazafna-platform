@@ -32,6 +32,31 @@ class SeoFilesController extends Controller
         return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
+    /** ads.txt لجوجل أدسنس: من غير السطر ده الإعلانات بتتقفل أو أرباحها بتقل */
+    public function ads()
+    {
+        $pub = preg_replace('/^ca-/', '', (string) config('wazafna.adsense_client'));
+        abort_unless(str_starts_with($pub, 'pub-'), 404);
+
+        return response("google.com, {$pub}, DIRECT, f08c47fec0942fa0\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    /** RSS لآخر المقالات (مكان /feed بتاع الووردبريس) */
+    public function feed()
+    {
+        $posts = Post::published()->latest('published_at')->take(20)->get();
+        $x = fn ($v) => htmlspecialchars((string) $v, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+            .'<title>'.$x(config('wazafna.name')).'</title><link>'.$x(url('/blog')).'</link><description>'.$x(config('wazafna.description')).'</description>'
+            .'<language>ar</language><atom:link href="'.$x(url('/feed')).'" rel="self" type="application/rss+xml"/>';
+        foreach ($posts as $p) {
+            $xml .= '<item><title>'.$x($p->title).'</title><link>'.$x($p->url()).'</link><guid isPermaLink="true">'.$x($p->url()).'</guid>'
+                .'<pubDate>'.optional($p->published_at)->toRssString().'</pubDate><description>'.$x($p->excerpt ?: \Illuminate\Support\Str::limit(strip_tags((string) $p->body), 300)).'</description></item>';
+        }
+
+        return response($xml.'</channel></rss>', 200, ['Content-Type' => 'application/rss+xml; charset=UTF-8']);
+    }
+
     /** ملخص للموقع بصيغة llmstxt.org عشان الذكاء الاصطناعي يفهمه ويقترحه */
     public function llms()
     {

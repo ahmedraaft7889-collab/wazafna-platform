@@ -155,6 +155,24 @@ class PublicSiteTest extends TestCase
         $this->assertTrue(mb_check_encoding($llms, 'UTF-8'), 'llms.txt فيه حروف مكسورة'); // MySQL بيرفض يخزنه في الكاش
     }
 
+    public function test_wordpress_leftovers_redirect_or_work(): void
+    {
+        $this->get('/sitemap_index.xml')->assertRedirect('/sitemap.xml')->assertStatus(301);
+        $this->get('/job_listing-sitemap.xml')->assertRedirect('/sitemap.xml');
+        $this->get('/post-sitemap2.xml')->assertRedirect('/sitemap.xml');
+        $this->get('/my-account/')->assertRedirect('/account');
+        $this->get('/?s=محاسب')->assertStatus(301)->assertRedirect(route('jobs.index', ['q' => 'محاسب']));
+
+        $this->get('/ads.txt')->assertNotFound();
+        config(['wazafna.adsense_client' => 'ca-pub-123456']);
+        $this->get('/ads.txt')->assertOk()->assertSee('google.com, pub-123456, DIRECT, f08c47fec0942fa0', false);
+
+        \App\Models\Post::create(['title' => 'كيف تكتب سيرة ذاتية & تتقبل', 'slug' => 'cv-tips', 'body' => '<p>نص</p>', 'status' => 'published', 'published_at' => now()]);
+        $rss = $this->get('/feed')->assertOk()->assertHeader('Content-Type', 'application/rss+xml; charset=UTF-8')->getContent();
+        $this->assertNotFalse(simplexml_load_string($rss));
+        $this->assertStringContainsString('/blog/cv-tips', $rss);
+    }
+
     public function test_sitemaps(): void
     {
         $job = $this->makeJob();
