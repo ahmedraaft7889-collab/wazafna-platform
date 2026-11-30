@@ -1,0 +1,107 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class GoogleReportsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function admin(string $role = 'admin'): User
+    {
+        return User::create(['name' => 'A', 'email' => $role.'@x.test', 'password' => 'secret-pass-1', 'role' => $role]);
+    }
+
+    private function keyJson(): string
+    {
+        $pk = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        openssl_pkey_export($pk, $pem);
+
+        return json_encode(['type' => 'service_account', 'client_email' => 'reader@wazafna.iam.gserviceaccount.com', 'private_key' => $pem]);
+    }
+
+    private function fakeGoogle(): void
+    {
+        Http::fake([
+            'oauth2.googleapis.com/token' => Http::response(['access_token' => 'tok-1', 'expires_in' => 3600]),
+            'www.googleapis.com/webmasters/*' => function ($req) {
+                $dims = $req['dimensions'] ?? [];
+                $row = fn ($k, $c) => ['keys' => $k, 'clicks' => $c, 'impressions' => $c * 20, 'ctr' => 0.05, 'position' => 7.3];
+
+                return Http::response(['rows' => match ($dims[0] ?? null) {
+                    null => [['clicks' => 120, 'impressions' => 2400, 'ctr' => 0.05, 'position' => 8.2]],
+                    'date' => [$row([now('Asia/Riyadh')->subDay()->toDateString()], 9)],
+                    'query' => [$row(['وظائف الرياض'], 40)],
+                    'page' => [$row(['https://wazafna.com/jobs/riyadh/arabic-teacher-1'], 30)],
+                    'country' => [$row(['sau'], 80)],
+                    'device' => [$row(['MOBILE'], 90), $row(['DESKTOP'], 30)],
+                }]);
+            },
+            'analyticsdata.googleapis.com/*:runRealtimeReport' => Http::response(['rows' => [['dimensionValues' => [], 'metricValues' => [['value' => '7']]]]]),
+            'analyticsdata.googleapis.com/*' => function ($req) {
+                $dims = array_column($req['dimensions'] ?? [], 'name');
+                $metrics = array_column($req['metrics'] ?? [], 'name');
+                $vals = fn () => array_map(fn () => ['value' => '50'], $metrics);
+
+                return Http::response(['rows' => [[
+                    'dimensionValues' => array_map(fn ($d) => ['value' => match ($d) {
+                        'date' => now('Asia/Riyadh')->format('Ymd'), 'sessionDefaultChannelGroup' => 'Organic Search',
+                        'countryId' => 'EG', 'country' => 'Egypt', 'deviceCategory' => 'mobile', 'pagePath' => '/jobs',
+                        'pageTitle' => 'كل الوظائف | وظفنا', default => 'google',
+                    }], $dims),
+                    'metricValues' => $vals(),
+                ]]]);
+            },
+        ]);
+    }
+
+    public function test_pages_show_connect_prompt_before_setup_and_are_admin_only(): void
+    {
+        $this->actingAs($this->admin())->get('/admin/search-console')->assertOk()->assertSee('لسه ماربطناش');
+        $this->get('/admin/analytics')->assertOk()->assertSee('اربط جوجل');
+        $this->actingAs($this->admin('editor'))->get('/admin/analytics')->assertForbidden();
+    }
+
+    public function test_saving_key_syncs_reports_and_pages_show_numbers(): void
+    {
+        $this->fakeGoogle();
+        $key = $this->keyJson();
+        $this->actingAs($this->admin())->put('/admin/google/settings', ['key' => $key, 'site' => 'sc-domain:wazafna.com', 'property' => '558117515'])
+            ->assertSessionHasNoErrors()->assertSessionHas('ok');
+
+        $this->assertNotSame($key, DB::table('settings')->where('key', 'google_key')->value('value')); // متشفّر
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'sites/sc-domain%3Awazafna.com/searchAnalytics/query'));
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'properties/558117515:runReport'));
+
+        $this->get('/admin/search-console')->assertOk()->assertSee('وظائف الرياض')->assertSee('السعودية')->assertSee('موبايل')->assertSee('120');
+        $this->get('/admin/analytics')->assertOk()->assertSee('بحث جوجل وغيره')->assertSee('مصر')->assertSee('كل الوظائف')->assertSee('على الموقع دلوقتي');
+        $page = $this->get('/admin/google/settings')->assertOk()->assertSee('reader@wazafna.iam.gserviceaccount.com');
+        $page->assertDontSee('PRIVATE KEY');
+    }
+
+    public function test_bad_key_is_rejected_and_google_errors_are_explained(): void
+    {
+        $this->actingAs($this->admin())->put('/admin/google/settings', ['key' => '{"hello":1}', 'site' => 'x', 'property' => 'G-123'])
+            ->assertSessionHasErrors(['key', 'property']);
+
+        Http::fake([
+            'oauth2.googleapis.com/token' => Http::response(['access_token' => 't', 'expires_in' => 3600]),
+            '*' => Http::response(['error' => ['message' => 'User does not have sufficient permission']], 403),
+        ]);
+        $this->put('/admin/google/settings', ['key' => $this->keyJson(), 'site' => 'sc-domain:wazafna.com', 'property' => '558117515'])
+            ->assertSessionHas('err');
+        $this->get('/admin/search-console')->assertOk()->assertSee('مالوش صلاحية على Search Console');
+    }
+
+    public function test_sync_command_does_nothing_without_key(): void
+    {
+        Http::fake();
+        $this->artisan('wazafna:google-sync')->assertSuccessful();
+        Http::assertNothingSent();
+    }
+}

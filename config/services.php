@@ -51,4 +51,12 @@ return [
     'pinterest' => ['token' => env('PINTEREST_TOKEN'), 'board' => env('PINTEREST_BOARD_ID')],
     'whatsapp' => ['channel_url' => env('SOCIAL_WHATSAPP', 'https://whatsapp.com/channel/0029VbEaLtvGpLHIpfvbF52R')],
 
+
+    // تقارير اللوحة: حساب خدمة جوجل (قراءة بس). المفتاح بيتحط من /admin/google/settings
+    'google' => [
+        'key' => env('GOOGLE_SERVICE_KEY'),
+        'gsc_site' => env('GSC_SITE', 'sc-domain:wazafna.com'),
+        'ga4_property' => env('GA4_PROPERTY', '558117515'),
+    ],
+
 ];

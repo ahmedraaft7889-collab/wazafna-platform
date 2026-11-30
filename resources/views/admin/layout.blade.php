@@ -17,7 +17,7 @@
   $isPath = fn ($p) => request()->is($p) ? 'item on' : 'item';
   $pending = \App\Models\JobListing::where('status', 'pending')->count();
   // صفحات العرض بتتحدث لوحدها؛ صفحات الإضافة والتعديل والإعدادات لأ (عشان ماتمسحش اللي بتكتبه)
-  $live = request()->isMethod('GET') && ! request()->routeIs('*.create', '*.edit', 'admin.mail.settings', 'admin.social.settings', 'admin.billing.receipt');
+  $live = request()->isMethod('GET') && ! request()->routeIs('*.create', '*.edit', 'admin.mail.settings', 'admin.social.settings', 'admin.google.settings', 'admin.billing.receipt');
 @endphp
 <div class="shell">
   <input type="checkbox" id="nav-t" class="nav-t" aria-hidden="true" tabindex="-1">
@@ -36,6 +36,9 @@
       <a class="{{ $isPath('admin/terms/categories*') }}" href="{{ route('admin.terms.index', 'categories') }}"><i class="i i-tag"></i>التخصصات</a>
       <a class="{{ $isPath('admin/terms/post-categories*') }}" href="{{ route('admin.terms.index', 'post-categories') }}"><i class="i i-folder"></i>أقسام المقالات</a>
       @if($me->isAdmin())
+        <div class="grp">التقارير</div>
+        <a class="{{ $is('admin.google.gsc') }}" href="{{ route('admin.google.gsc') }}"><i class="i i-search"></i>سيرش كونسول</a>
+        <a class="{{ $is('admin.google.ga') }}" href="{{ route('admin.google.ga') }}"><i class="i i-chart"></i>أناليتكس</a>
         <div class="grp">الفلوس والإعلانات</div>
         <a class="{{ $is('admin.billing.*', 'admin.companies.plan') }}" href="{{ route('admin.billing.index') }}"><i class="i i-card"></i>المدفوعات</a>
         <a class="{{ $is('admin.plans.*') }}" href="{{ route('admin.plans.index') }}"><i class="i i-package"></i>الباقات</a>
@@ -48,6 +51,7 @@
         <a class="{{ $is('admin.redirects.*') }}" href="{{ route('admin.redirects.index') }}"><i class="i i-redirect"></i>التحويلات 301</a>
         <a class="{{ $is('admin.mail.*') }}" href="{{ route('admin.mail.settings') }}"><i class="i i-mail"></i>إعدادات الإيميل</a>
         <a class="{{ $is('admin.social.settings*') }}" href="{{ route('admin.social.settings') }}"><i class="i i-share"></i>مفاتيح السوشيال</a>
+        <a class="{{ $is('admin.google.settings*') }}" href="{{ route('admin.google.settings') }}"><i class="i i-external"></i>ربط جوجل</a>
         <a class="{{ $is('admin.users.*') }}" href="{{ route('admin.users.index') }}"><i class="i i-team"></i>الفريق</a>
         <a class="{{ $is('admin.activity.*') }}" href="{{ route('admin.activity.index') }}"><i class="i i-activity"></i>سجل النشاط</a>
       @endif
