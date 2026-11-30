@@ -142,7 +142,9 @@ class Reports
         self::store('ga.referrers', self::ga(['sessionSource'], ['sessions'], limit: 10, orderMetric: 'sessions'));
         self::store('ga.pages', self::ga(['pagePath', 'pageTitle'], ['screenPageViews', 'activeUsers'], limit: 30, orderMetric: 'screenPageViews'));
         self::store('ga.countries', self::ga(['countryId', 'country'], ['activeUsers'], limit: 10, orderMetric: 'activeUsers'));
-        self::store('ga.cities', \App\Support\Geo::points(self::ga(['city', 'countryId'], ['activeUsers'], limit: 250, orderMetric: 'activeUsers')));
+        $cities = self::ga(['city', 'countryId'], ['activeUsers'], limit: 250, orderMetric: 'activeUsers');
+        \App\Support\Geo::resolveMissing($cities);
+        self::store('ga.cities', \App\Support\Geo::points($cities));
         self::store('ga.devices', self::ga(['deviceCategory'], ['activeUsers'], limit: 5, orderMetric: 'activeUsers'));
     }
 
