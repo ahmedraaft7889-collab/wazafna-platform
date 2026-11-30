@@ -14,6 +14,13 @@
   $tg = config('wazafna.social.telegram');
 @endphp
 
+@if($heroImg)
+@push('head')
+{{-- صورة الهيرو خلفية في CSS فالمتصفح بيكتشفها متأخر، فبنحمّلها بدري --}}
+<link rel="preload" as="image" href="{{ $heroImg }}" type="image/avif" fetchpriority="high">
+@endpush
+@endif
+
 @section('content')
 <section class="hero{{ $heroImg ? ' has-img' : '' }}" @if($heroImg) style="--bg:url('{{ $heroImg }}')" @endif>
   <div class="wrap hero-g">
