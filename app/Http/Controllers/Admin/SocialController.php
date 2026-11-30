@@ -14,7 +14,7 @@ class SocialController extends Controller
     {
         $whatsapp = SocialPost::with(['job.company', 'job.location', 'job.country', 'job.category'])
             ->where('network', 'whatsapp')->where('status', 'pending')->latest('id')->take(30)->get()
-            ->filter(fn ($p) => $p->job)->map(fn ($p) => ['post' => $p, 'text' => (new Message($p->job))->text()]);
+            ->filter(fn ($p) => $p->job)->map(fn ($p) => ['post' => $p, 'text' => \App\Services\Social\Telegram::text($p->job, new Message($p->job), 'whatsapp')]);
 
         return view('admin.social.index', [
             'networks' => collect($poster->networks())->map(fn ($n, $k) => [
