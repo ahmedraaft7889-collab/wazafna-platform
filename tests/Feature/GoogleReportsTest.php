@@ -118,8 +118,36 @@ class GoogleReportsTest extends TestCase
         $this->assertTrue($events->contains(fn ($c) => str_contains($c, '--only=gsc')));
     }
 
+    private function seedPlaces(): void
+    {
+        DB::table('geo_places')->insert([
+            ['key' => 'SA|riyadh', 'lat' => 24.688, 'lon' => 46.722, 'src' => 'gn'],
+            ['key' => 'SA|jeddah', 'lat' => 21.49, 'lon' => 39.186, 'src' => 'gn'],
+            ['key' => 'SA|khobar', 'lat' => 26.279, 'lon' => 50.208, 'src' => 'gn'],
+        ]);
+    }
+
+    public function test_unknown_cities_are_looked_up_once_on_openstreetmap(): void
+    {
+        $this->seedPlaces();
+        Http::fake(['nominatim.openstreetmap.org/*' => Http::sequence()
+            ->push([['lat' => '26.4207', 'lon' => '50.0888']])   // Qurayyat Al Ulya
+            ->push([])->push([])]);                              // Nowhere: city ثم q
+        $rows = [['d' => ['Riyadh', 'SA'], 'm' => [5]], ['d' => ['Qurayyat Al Ulya', 'SA'], 'm' => [2]], ['d' => ['Nowhere', 'SA'], 'm' => [1]], ['d' => ['(not set)', 'SA'], 'm' => [4]]];
+        $this->assertSame(1, \App\Support\Geo::resolveMissing($rows));
+        Http::assertSentCount(3);   // الرياض معروفة و(not set) مابنسألش عنها
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'countrycodes=sa') && $r->hasHeader('User-Agent'));
+        $this->assertTrue(\App\Support\Geo::locate('Qurayyat Al Ulya', 'SA')[2]);
+        $this->assertSame(['key' => 'SA|nowhere', 'lat' => null], (array) DB::table('geo_places')->where('key', 'SA|nowhere')->first(['key', 'lat']));
+
+        // المرة الجاية مابنسألش تاني عن اللي اتحفظ (لقيناه أو لأ)
+        \App\Support\Geo::resolveMissing($rows);
+        Http::assertSentCount(3);
+    }
+
     public function test_geo_locates_google_city_names_and_merges_points(): void
     {
+        $this->seedPlaces();
         $this->assertSame([24.688, 46.722, true], \App\Support\Geo::locate('Riyadh', 'SA'));
         $this->assertTrue(\App\Support\Geo::locate('Al Khobar', 'SA')[2]);
         $this->assertFalse(\App\Support\Geo::locate('(not set)', 'SA')[2]);   // مركز السعودية

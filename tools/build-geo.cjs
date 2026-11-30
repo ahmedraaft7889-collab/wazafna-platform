@@ -84,19 +84,20 @@ for (const f of fc.features) {
 fs.writeFileSync(path.join(ROOT, 'public/assets/world-map.svg'),
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><!-- Natural Earth via world-atlas; tools/build-geo.cjs -->${paths.join('')}</svg>`);
 
-// المدن: كل مدينة 50 ألف+ في العالم، و10 آلاف+ في الدول العربية
-const ARAB = new Set(['SA', 'EG', 'AE', 'KW', 'QA', 'BH', 'OM', 'JO', 'IQ', 'LB', 'SY', 'PS', 'YE', 'SD', 'LY', 'TN', 'DZ', 'MA']);
-const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/^(al|el|ad|ar|as|at|az|ash)[\s-]+/, '').replace(/[^a-z]/g, '');
+// المدن: كل مدن GeoNames (1000+ ساكن) ← database/data/geo-cities.csv.gz، بتدخل جدول geo_places بالـ migration
+const zlib = require('zlib');
+const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/^(al|el|ad|ar|as|at|az|ash)[\s-]+/, '').replace(/[^a-z0-9]/g, '');
 const out = {}, pop = {};
 for (const c of cities) {
-  if (c.population < (ARAB.has(c.country) ? 10000 : 50000)) continue;
   const [lon, lat] = c.loc.coordinates;
   for (const n of [c.name, ...(c.altName ? c.altName.split(',') : [])]) {
     const key = c.country + '|' + norm(n);
-    if (norm(n) && (pop[key] ?? -1) < c.population) { out[key] = [+lat.toFixed(3), +lon.toFixed(3)]; pop[key] = c.population; }
+    if (norm(n) && key.length <= 80 && (pop[key] ?? -1) < c.population) { out[key] = lat.toFixed(3) + ',' + lon.toFixed(3); pop[key] = c.population; }
   }
 }
-const php = (v) => JSON.stringify(v).replace(/\[/g, '[').replace(/"([A-Z]{2}\|[a-z]+)":/g, "'$1'=>").replace(/"([A-Z]{2})":/g, "'$1'=>").replace(/\{/g, '[').replace(/\}/g, ']');
+fs.mkdirSync(path.join(ROOT, 'database/data'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'database/data/geo-cities.csv.gz'), zlib.gzipSync(Object.keys(out).map((k) => k + ',' + out[k]).join('\n'), { level: 9 }));
+const php = (v) => JSON.stringify(v).replace(/"([A-Z]{2})":/g, "'$1'=>").replace(/\{/g, '[').replace(/\}/g, ']');
 fs.writeFileSync(path.join(ROOT, 'app/Support/geo-data.php'),
-  `<?php\n// اتولّد من tools/build-geo.cjs (GeoNames CC BY 4.0 + Natural Earth). ماتعدلوش بإيدك.\nreturn ['countries' => ${php(countries)}, 'cities' => ${php(out)}];\n`);
-console.log('paths', paths.length, 'svg KB', Math.round(fs.statSync(path.join(ROOT, 'public/assets/world-map.svg')).size / 1024), 'cities', Object.keys(out).length, 'H', H);
+  `<?php\n// اتولّد من tools/build-geo.cjs (Natural Earth). ماتعدلوش بإيدك.\nreturn ['countries' => ${php(countries)}];\n`);
+console.log('paths', paths.length, 'cities', Object.keys(out).length);

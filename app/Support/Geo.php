@@ -2,7 +2,11 @@
 
 namespace App\Support;
 
-/** إحداثيات المدن والدول لخريطة الزوار (الداتا في geo-data.php من tools/build-geo.cjs) */
+/**
+ * إحداثيات المدن والدول لخريطة الزوار.
+ * الدول من geo-data.php، والمدن من جدول geo_places (GeoNames)، واللي مش موجود بندوّر عليه
+ * في OpenStreetMap وقت المزامنة بس، والنتيجة بتتحفظ (حتى لو مالقيناهاش، عشان مانسألش كل شوية).
+ */
 class Geo
 {
     private static ?array $data = null;
@@ -13,7 +17,9 @@ class Geo
         'SA|hail' => 'SA|hail', 'SA|alkharj' => 'SA|kharj', 'SA|makkah' => 'SA|mecca', 'SA|madinah' => 'SA|medina',
         'SA|almadinahalmunawwarah' => 'SA|medina', 'SA|dhahran' => 'SA|dhahran', 'SA|jubail' => 'SA|jubayl',
         'SA|qatif' => 'SA|qatif', 'SA|unaizah' => 'SA|unayzah', 'EG|6thofoctobercity' => 'EG|sittaoctober',
-        'EG|giza' => 'EG|giza', 'KW|kuwaitcity' => 'KW|kuwaitcity', 'AE|dubai' => 'AE|dubai',
+        'SA|buraidah' => 'SA|buraydah', 'SA|sakaka' => 'SA|sakakah', 'EG|mansoura' => 'EG|mansurah',
+        'EG|faiyum' => 'EG|fayyum', 'EG|fayoum' => 'EG|fayyum', 'EG|benisuef' => 'EG|banisuwayf', 'EG|qena' => 'EG|qina',
+        'EG|shibinelkom' => 'EG|shibinalkawm', 'EG|kafrelsheikh' => 'EG|kafrashshaykh', 'EG|bilbeis' => 'EG|bilbays',
     ];
 
     /** أسماء عربي لأشهر المدن */
@@ -29,6 +35,65 @@ class Geo
         'doha' => 'الدوحة', 'manama' => 'المنامة', 'muscat' => 'مسقط', 'amman' => 'عمّان', 'baghdad' => 'بغداد', 'beirut' => 'بيروت',
         'khartoum' => 'الخرطوم', 'casablanca' => 'الدار البيضاء', 'algiers' => 'الجزائر', 'tunis' => 'تونس', 'sanaa' => 'صنعاء',
     ];
+
+    /** @var array<string, array|false> */
+    private static array $memo = [];
+
+    private static function place(string $key): ?array
+    {
+        if (! array_key_exists($key, self::$memo)) {
+            $r = \Illuminate\Support\Facades\DB::table('geo_places')->where('key', $key)->first();
+            self::$memo[$key] = $r && $r->lat !== null ? [(float) $r->lat, (float) $r->lon] : false;
+        }
+
+        return self::$memo[$key] ?: null;
+    }
+
+    /**
+     * المدن اللي جوجل عارفها واحنا لأ: بنسأل عنها OpenStreetMap (Nominatim) واحدة كل ثانية،
+     * لحد $max مدينة في المرة. اللي مالقيناهاش بنستناها 30 يوم قبل ما نسأل تاني.
+     */
+    public static function resolveMissing(array $rows, int $max = 15): int
+    {
+        $found = 0;
+        foreach ($rows as $r) {
+            [$city, $cc] = [trim($r['d'][0] ?? ''), strtoupper(trim($r['d'][1] ?? ''))];
+            if ($max <= 0) break;
+            if ($city === '' || $city === '(not set)' || strlen($cc) !== 2 || self::locate($city, $cc)[2] ?? false) continue;
+            $key = $cc.'|'.self::norm($city);
+            if (strlen($key) > 80) continue;
+            $old = \Illuminate\Support\Facades\DB::table('geo_places')->where('key', $key)->first();
+            if ($old && $old->lat === null && $old->updated_at > now()->subDays(30)) continue;
+
+            $max--;
+            $hit = null;
+            try {
+                $res = \Illuminate\Support\Facades\Http::withHeaders(['User-Agent' => 'WazafnaAdminMap/1.0 (+https://wazafna.com)'])
+                    ->timeout(8)->get('https://nominatim.openstreetmap.org/search', [
+                        'city' => $city, 'countrycodes' => strtolower($cc), 'format' => 'jsonv2', 'limit' => 1,
+                    ]);
+                $hit = $res->successful() ? ($res->json()[0] ?? null) : false;
+                if (! $res->successful()) $hit = false;
+                if ($hit === null) {  // ساعات جوجل بيسمّي المنطقة مش المدينة
+                    $res = \Illuminate\Support\Facades\Http::withHeaders(['User-Agent' => 'WazafnaAdminMap/1.0 (+https://wazafna.com)'])
+                        ->timeout(8)->get('https://nominatim.openstreetmap.org/search', ['q' => $city, 'countrycodes' => strtolower($cc), 'format' => 'jsonv2', 'limit' => 1]);
+                    $hit = $res->successful() ? ($res->json()[0] ?? null) : false;
+                }
+            } catch (\Throwable) {
+                $hit = false;
+            }
+            if ($hit === false) break;   // الخدمة مش متاحة دلوقتي: نجرّب المرة الجاية من غير ما نسجّل "مالقيناش"
+            \Illuminate\Support\Facades\DB::table('geo_places')->updateOrInsert(['key' => $key], [
+                'lat' => $hit ? round((float) $hit['lat'], 3) : null, 'lon' => $hit ? round((float) $hit['lon'], 3) : null,
+                'src' => 'osm', 'updated_at' => now(),
+            ]);
+            unset(self::$memo[$key]);
+            if ($hit) $found++;
+            if ($max > 0 && ! app()->runningUnitTests()) usleep(1100000);  // سياسة Nominatim: طلب في الثانية
+        }
+
+        return $found;
+    }
 
     private static function data(): array
     {
@@ -49,7 +114,7 @@ class Geo
         $country = strtoupper(trim($country));
         $key = $country.'|'.self::norm($city);
         if ($city !== '' && $city !== '(not set)') {
-            $hit = self::data()['cities'][$key] ?? self::data()['cities'][self::ALIASES[$key] ?? ''] ?? null;
+            $hit = self::place($key) ?? (isset(self::ALIASES[$key]) ? self::place(self::ALIASES[$key]) : null);
             if ($hit) return [...$hit, true];
         }
         $c = self::data()['countries'][$country] ?? null;
