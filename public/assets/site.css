@@ -215,7 +215,12 @@ a.cobox{display:flex;flex-direction:column;gap:12px;transition:border-color .15s
  .jhead .logo-box{width:56px;height:56px}.facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.facts div{padding:10px}.btn.btn-sm-hide{display:none}
 }
 /* صفحة الوظائف: هيدر وفلاتر */
-.lh{background:linear-gradient(135deg,#fff 0,var(--brand-50) 100%);border:1px solid var(--brand-100);border-radius:20px;padding:24px 28px 20px;margin-bottom:20px}
+.lh{background:radial-gradient(120% 140% at 0 0,#1D6FE0 0,rgba(29,111,224,0) 55%),linear-gradient(135deg,var(--navy) 0,#123A7A 100%);color:#C9D5EA;border-radius:20px;padding:24px 28px 20px;margin-bottom:20px}
+.lh .crumbs,.lh .crumbs a{color:#A9BCDB}.lh .crumbs a:hover{color:#fff}.lh .crumbs span+span:before{color:#6F88B3}
+.lh h1{color:#fff}.lh h1 em{color:#7CB8FF!important}.lh-m{color:#C9D5EA!important}.lh-m b{color:#fff!important}.lh-m .dot{background:#6F88B3!important}
+.lh .cchips a{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#E6EEFA}.lh .cchips a:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32);color:#fff}.lh .cchips .cc{background:rgba(255,255,255,.14);color:#fff}.lh .cchips small{color:#A9BCDB}
+.lh .cchips a[aria-current]{background:#fff;border-color:#fff;color:var(--navy)}.lh .cchips a[aria-current] .cc{background:var(--brand);color:#fff}.lh .cchips a[aria-current] small{color:var(--muted)}
+.lh .hsearch.in{border-color:transparent}
 .lh .crumbs{margin-bottom:10px}.lh h1{font-size:30px;margin:0 0 6px}.lh h1 em{font-style:normal;color:var(--brand)}
 .lh-m{margin:0 0 16px;color:var(--muted);font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.lh-m b{color:var(--ink)}
 .lh-m .dot{width:4px;height:4px;border-radius:50%;background:#A3B0C2}
