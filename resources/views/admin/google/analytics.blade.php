@@ -160,4 +160,25 @@
   </div>
 </div>
 @endif
+@if($ready && $ai !== null)
+<section class="card">
+  <div class="card-h"><h2>زيارات من الذكاء الاصطناعي</h2><span class="muted small">ChatGPT وPerplexity وGemini وCopilot وغيرهم · آخر 28 يوم</span></div>
+  @if($ai['total'])
+    <div class="chart-sum"><div><b>{{ number_format($ai['total']) }}</b><span>زيارة</span></div></div>
+    <div class="dash">
+      <div><ul class="tasks">
+        @php $aiMax = max(1, max($ai['tools'])); @endphp
+        @foreach($ai['tools'] as $name => $n)
+          <li><div class="t-body"><div>{{ $name }}</div><div class="meter"><i class="ok" style="width:{{ round($n / $aiMax * 100) }}%"></i></div></div><span class="t-n">{{ number_format($n) }}</span></li>
+        @endforeach
+      </ul></div>
+      <div><ol class="rank">
+        @foreach($ai['pages'] as $page => $n)<li><a href="{{ url($page) }}" target="_blank" rel="noopener" dir="ltr" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ urldecode($page) }}</a><span class="v">{{ number_format($n) }}</span></li>@endforeach
+      </ol></div>
+    </div>
+  @else
+    <p class="muted" style="margin:0">لسه مفيش زيارات جاية من أدوات الذكاء الاصطناعي. الرقم ده هيبدأ يظهر لما ChatGPT وغيره يبدأوا يقترحوا وظفنا في إجاباتهم.</p>
+  @endif
+</section>
+@endif
 @endsection

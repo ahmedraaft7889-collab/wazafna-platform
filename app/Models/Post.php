@@ -20,4 +20,13 @@ class Post extends Model
     }
 
     public function url(): string { return route('blog.show', $this->slug); }
+
+    protected static function booted(): void
+    {
+        static::saved(function (self $p) {
+            if ($p->published_at && $p->published_at <= now() && ($p->status ?? 'published') === 'published') {
+                \App\Support\IndexNow::queue($p->url());
+            }
+        });
+    }
 }

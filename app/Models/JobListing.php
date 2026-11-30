@@ -43,6 +43,12 @@ class JobListing extends Model
     protected static function booted(): void
     {
         // التخصص الأساسي لازم يبقى دايمًا ضمن التخصصات
+        // IndexNow: أي وظيفة منشورة اتحفظت تتبلّغ لـ Bing
+        static::saved(function (self $job) {
+            if (($job->status ?? 'published') === 'published' && $job->published_at && $job->published_at <= now()) {
+                \App\Support\IndexNow::queue($job->url());
+            }
+        });
         static::saved(function (self $job) {
             $changed = $job->wasChanged('category_id');
             if (! $changed && ! $job->wasRecentlyCreated) return;

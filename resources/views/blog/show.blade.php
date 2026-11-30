@@ -5,8 +5,10 @@
   'ogType' => 'article',
   'ogImage' => $post->cover,
   'schema' => $schema,
+  'markdown' => route('blog.md', $post->slug),
 ])
 
+@php($updated = $post->updated_at && $post->published_at && $post->updated_at->gt($post->published_at->copy()->addDay()) && $post->updated_at->gt($post->created_at->copy()->addDay()) ? $post->updated_at : null)
 @php($mins = max(1, (int) ceil(count(preg_split('/\s+/u', trim(strip_tags((string) $post->body)))) / 200)))
 @section('content')
 <div class="layout art-l">
@@ -14,8 +16,9 @@
     <header class="art-h">
       @if($post->category)<a class="tag" href="{{ route('blog.index', ['cat' => $post->category->slug]) }}">{{ $post->category->name }}</a>@endif
       <h1>{{ $post->title }}</h1>
-      <div class="meta"><span><i class="ic i-cal"></i><time datetime="{{ $post->published_at?->toIso8601String() }}">{{ $post->published_at?->locale('ar')->translatedFormat('j F Y') }}</time></span><span><i class="ic i-clock"></i>{{ $mins }} {{ $mins > 2 ? 'دقايق' : 'دقيقة' }} قراءة</span></div>
+      <div class="meta"><span><i class="ic i-cal"></i><time datetime="{{ $post->published_at?->toIso8601String() }}">{{ $post->published_at?->locale('ar')->translatedFormat('j F Y') }}</time></span>@if($updated)<span>آخر تحديث: <time datetime="{{ $updated->toIso8601String() }}">{{ $updated->locale('ar')->translatedFormat('j F Y') }}</time></span>@endif<span><i class="ic i-clock"></i>{{ $mins }} {{ $mins > 2 ? 'دقايق' : 'دقيقة' }} قراءة</span></div>
     </header>
+    @if($post->excerpt)<div class="tldr"><b>الخلاصة</b><p>{{ strip_tags($post->excerpt) }}</p></div>@endif
     @if($post->cover)<img class="art-c" src="{{ $post->cover }}" alt="{{ $post->title }}" width="1200" height="630" fetchpriority="high">@endif
     @include('partials.ad', ['key' => 'post_top'])
     @if($toc)

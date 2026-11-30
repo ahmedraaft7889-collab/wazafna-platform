@@ -52,6 +52,7 @@ return [
     ],
 
     'adsense_client' => env('ADSENSE_CLIENT'),     // ca-pub-xxxx
+    'indexnow_key' => env('INDEXNOW_KEY'),         // فاضي = مفتاح ثابت من APP_KEY
     'ga4_id' => env('GA4_ID'),                     // G-XXXX
     'per_page' => 20,
 ];

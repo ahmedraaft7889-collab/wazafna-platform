@@ -13,6 +13,7 @@
 <title>{{ $pageTitle }}</title>
 <meta name="description" content="{{ $pageDesc }}">
 <link rel="canonical" href="{{ $canonicalUrl }}">
+@isset($markdown)<link rel="alternate" type="text/markdown" href="{{ $markdown }}">@endisset
 <meta name="robots" content="{{ (($noindex ?? false) || config('wazafna.staging')) ? 'noindex, follow' : 'index, follow, max-snippet:-1, max-image-preview:large' }}">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:site_name" content="{{ $siteName }}">
@@ -84,6 +85,7 @@
       <li><a href="{{ route('jobs.index') }}">أحدث الوظائف</a></li>
       <li><a href="{{ route('companies.index') }}">الشركات</a></li>
       <li><a href="{{ route('blog.index') }}">المقالات</a></li>
+      <li><a href="{{ route('stats') }}">أرقام سوق العمل</a></li>
       <li><a href="{{ route('alerts.create') }}">تنبيهات الوظائف بالإيميل</a></li>
       <li><a href="{{ route('employers') }}">للشركات: الباقات والأسعار</a></li>
       <li><a href="{{ route('register', ['type' => 'company']) }}">سجّل شركتك</a></li>
