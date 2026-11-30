@@ -18,7 +18,10 @@
     </header>
     @if($post->cover)<img class="art-c" src="{{ $post->cover }}" alt="{{ $post->title }}" width="1200" height="630" fetchpriority="high">@endif
     @include('partials.ad', ['key' => 'post_top'])
-    @php($parts = \App\Support\AdSplit::half(\App\Support\Prose::clean($post->body, $post->title)))
+    @if($toc)
+    <nav class="toc" aria-label="محتويات المقال"><details open><summary>محتويات المقال</summary><ol>@foreach($toc as [$id, $t])<li><a href="#{{ $id }}">{{ $t }}</a></li>@endforeach</ol></details></nav>
+    @endif
+    @php($parts = \App\Support\AdSplit::half($body))
     <div class="prose">{!! $parts[0] !!}</div>
     @if($parts[1] !== '')@include('partials.ad', ['key' => 'post_middle'])<div class="prose">{!! $parts[1] !!}</div>@endif
     @include('partials.ad', ['key' => 'post_bottom'])

@@ -155,6 +155,17 @@ class Seo
         ]);
     }
 
+    /** FAQPage من قسم الأسئلة الشائعة في المقال (لو موجود) */
+    public static function faq(array $qa): ?array
+    {
+        if (count($qa) < 2) return null;
+
+        return ['@type' => 'FAQPage', 'mainEntity' => array_map(fn ($x) => [
+            '@type' => 'Question', 'name' => $x['q'],
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $x['a']],
+        ], $qa)];
+    }
+
     public static function company(Company $c): array
     {
         return array_filter([

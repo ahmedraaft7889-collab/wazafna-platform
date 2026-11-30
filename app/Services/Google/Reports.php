@@ -57,12 +57,13 @@ class Reports
 
     /* ---------------- Search Console ---------------- */
 
-    public static function gsc(array $dims, string $start, string $end, int $limit = 25): array
+    public static function gsc(array $dims, string $start, string $end, int $limit = 25, array $filters = []): array
     {
         $site = rawurlencode((string) config('services.google.gsc_site'));
         $res = GoogleApi::post("https://www.googleapis.com/webmasters/v3/sites/{$site}/searchAnalytics/query", array_filter([
             'startDate' => $start, 'endDate' => $end, 'dimensions' => $dims ?: null,
             'rowLimit' => $limit, 'dataState' => 'all',
+            'dimensionFilterGroups' => $filters ? [['filters' => $filters]] : null,
         ]));
 
         return array_map(fn ($r) => [

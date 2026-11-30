@@ -161,6 +161,18 @@ class SeoAnalyzer
                 ! empty($in['expires_at']) ? 'تاريخ الانتهاء محدد.' : 'مفيش تاريخ انتهاء، هنعتبرها 30 يوم من النشر.', 3);
         }
 
+        if ($type === 'post' && $wordCount >= 600) {
+            $faq = \App\Support\Prose::faq($html);
+            $this->add('faq', count($faq) >= 2 ? self::GOOD : self::WARN,
+                count($faq) >= 2 ? 'فيه قسم أسئلة شائعة ('.count($faq).' سؤال)، هيظهر في جوجل كـ FAQ.' :
+                'ضيف قسم «الأسئلة الشائعة» في آخر المقال: عنوان H2 وتحته كل سؤال H3 وبعده الإجابة. بياخد مساحة أكبر في جوجل (شوف الأسئلة المقترحة تحت).', 4);
+        }
+
+        $broken = $this->brokenLinks($html);
+        if ($broken) {
+            $this->add('broken_links', self::BAD, count($broken).' رابط مكسور في المحتوى: '.implode('، ', array_slice($broken, 0, 3)).'. صلّحه أو امسحه.', 5);
+        }
+
         if ($type === 'post') {
             $this->add('cover', ! empty($in['cover']) ? self::GOOD : self::WARN,
                 ! empty($in['cover']) ? 'فيه صورة بارزة.' : 'حط صورة بارزة للمقال (بتظهر في جوجل والسوشيال).', 3);
@@ -179,6 +191,16 @@ class SeoAnalyzer
                 'images' => $images, 'headings' => $h2Count,
             ],
         ];
+    }
+
+    /** الروابط اللي فحص اللينكات لقاها مكسورة (جدول link_checks) */
+    private function brokenLinks(string $html): array
+    {
+        $urls = array_values(array_unique(array_filter(array_map([\App\Support\LinkChecker::class, 'absolute'], $this->hrefs($html)))));
+        if (! $urls) return [];
+
+        return \Illuminate\Support\Facades\DB::table('link_checks')->whereIn('hash', array_map('md5', $urls))->where('broken', true)->pluck('url')
+            ->map(fn ($u) => urldecode(preg_replace('#^https?://(www\.)?#', '', $u)))->all();
     }
 
     /** اقتراحات روابط داخلية من الكلمة المفتاحية والعنوان */
@@ -250,10 +272,39 @@ class SeoAnalyzer
         return $w;
     }
 
-    /** نسخة مقارنة: موحّدة ومن غير "ال" في أول كل كلمة */
+    /** جموع التكسير الشائعة في الوظايف ← المفرد (بعد التوحيد) */
+    private const LEMMAS = [
+        'وظايف' => 'وظيفه', 'وظيفه' => 'وظيفه', 'رواتب' => 'راتب', 'شركات' => 'شركه', 'اعمال' => 'عمل',
+        'مدن' => 'مدينه', 'دول' => 'دوله', 'مهن' => 'مهنه', 'فرص' => 'فرصه', 'شروط' => 'شرط', 'طرق' => 'طريقه',
+        'مستندات' => 'مستند', 'اوراق' => 'ورقه', 'عقود' => 'عقد', 'اجازات' => 'اجازه', 'مكافات' => 'مكافاه',
+        'موظفين' => 'موظف', 'موظفون' => 'موظف', 'موظفات' => 'موظف', 'عمال' => 'عامل', 'مدرسين' => 'مدرس',
+    ];
+
+    /** صيغ الكلمة الواحدة تتحسب كلمة واحدة: وظائف = وظايف = وظيفة، مهندسين = مهندس */
+    private function lemma(string $w): string
+    {
+        $w = $this->stripAl($w);
+        if (isset(self::LEMMAS[$w])) return self::LEMMAS[$w];
+        if (mb_strlen($w) >= 6) {
+            foreach (['ين', 'ون', 'ات'] as $suf) {
+                if (str_ends_with($w, $suf)) return mb_substr($w, 0, -2);
+            }
+        }
+        if (mb_strlen($w) >= 5 && str_ends_with($w, 'ه')) return mb_substr($w, 0, -1);
+
+        return $w;
+    }
+
+    /** نسخة مقارنة: موحّدة ومن غير "ال" وكل كلمة على صيغتها الأساسية */
     private function canon(string $s): string
     {
-        return ' '.implode(' ', array_map(fn ($w) => $this->stripAl($w), $this->words($this->normalize($s)))).' ';
+        return ' '.implode(' ', array_map(fn ($w) => $this->lemma($w), $this->words($this->normalize($s)))).' ';
+    }
+
+    /** للاستخدام برا المحلل: الجملة موجودة في نص/HTML بعد توحيد الصيغ؟ */
+    public function contains(string $html, string $needle): bool
+    {
+        return $this->has($this->plainText($html), $needle);
     }
 
     private function has(string $haystack, string $needle): bool

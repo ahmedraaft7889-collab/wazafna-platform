@@ -92,6 +92,7 @@
       sync();
     }
     this.link = link;
+    this.insert = function (html) { restore(); document.execCommand('insertHTML', false, html); sync(); };
 
     box.querySelector('.editor-bar').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
@@ -188,6 +189,31 @@
         return '<li class="' + (l.linked ? 'done' : '') + '"><span class="badge">' + esc(l.type) + '</span><span><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.title) + '</a></span>' +
           (l.linked ? '<span class="badge good">مربوط</span>' : '<button type="button" class="btn ghost sm" data-link="' + i + '">اربط</button>') + '</li>';
       }).join('') : '<li class="muted small">مفيش اقتراحات لسه. اكتب الكلمة المفتاحية.</li>';
+      var ins = d.insights || {}, box = $('[data-insights]');
+      if (box) {
+        var q = ins.queries || [], t = ins.terms || [], qs = ins.questions || [], h = '';
+        if (q.length) {
+          h += '<h3>بتظهر في جوجل بالكلمات دي</h3><p class="muted small">من سيرش كونسول آخر 28 يوم. اللي مش موجودة في المحتوى ضيفها في عنوان فرعي أو فقرة.</p><ul class="ins">' + q.slice(0, 12).map(function (x) {
+            return '<li class="' + (x.in ? 'ok' : 'miss') + '"><span>' + esc(x.q) + '</span><span class="muted small">' + x.impr + ' ظهور · ترتيب ' + x.pos + '</span>' + (x.in ? '' : '<span class="badge warn">مش موجودة</span>') + '</li>';
+          }).join('') + '</ul>';
+        }
+        if (t.length) {
+          h += '<h3>كلمات قريبة الناس بتدور بيها</h3><p class="muted small">من اقتراحات جوجل للكلمة المفتاحية. اذكر اللي يناسب المقالة بشكل طبيعي.</p><div class="chips">' + t.map(function (x) {
+            return '<span class="chip ' + (x.in ? 'ok' : '') + '">' + (x.in ? '✓ ' : '') + esc(x.t) + '</span>';
+          }).join('') + '</div>';
+        }
+        if (qs.length) {
+          h += '<h3>أسئلة الناس بتسألها</h3><p class="muted small">دوس على السؤال يتحط في المحتوى كعنوان H3 تكتب تحته الإجابة. حطهم تحت عنوان «الأسئلة الشائعة».</p><ul class="ins">' + qs.map(function (x, i) {
+            return '<li><span>' + esc(x) + '</span><button type="button" class="btn ghost sm" data-q="' + i + '">ضيف</button></li>';
+          }).join('') + '</ul>';
+        }
+        box.innerHTML = h || '<p class="muted small">اكتب الكلمة المفتاحية علشان تظهر الكلمات القريبة والأسئلة. كلمات سيرش كونسول بتظهر للصفحات المنشورة بس.</p>';
+        box.onclick = function (e) {
+          var b = e.target.closest('[data-q]'), ed = activeEditor || editors[0]; if (!b || !ed) return;
+          ed.insert('<h3>' + esc(qs[+b.dataset.q]) + '</h3><p>الإجابة…</p>');
+          b.textContent = 'اتضاف ✓'; b.disabled = true;
+        };
+      }
       $('[data-links]').onclick = function (e) {
         var b = e.target.closest('[data-link]'); if (!b) return;
         var l = links[+b.dataset.link], ed = activeEditor || editors[0]; if (!ed) return;

@@ -28,7 +28,33 @@ class SeoController extends Controller
             isset($in['id']) ? (int) $in['id'] : null, $in['type'],
         );
 
+        $result['insights'] = $this->insights($seo, $in);
+
         return response()->json($result);
+    }
+
+    /** كلمات سيرش كونسول للصفحة + الكلمات والأسئلة القريبة، ومين فيهم موجود في المحتوى */
+    private function insights(SeoAnalyzer $seo, array $in): array
+    {
+        $html = (string) ($in['content'] ?? '');
+        $all = $html.' <p>'.e((string) ($in['title'] ?? '')).'</p>';
+        $url = null;
+        if (! empty($in['id'])) {
+            $model = match ($in['type']) {
+                'post' => \App\Models\Post::find($in['id']), 'job' => \App\Models\JobListing::find($in['id']),
+                'page' => \App\Models\Page::find($in['id']), default => null,
+            };
+            $url = $model?->url();
+        }
+        $queries = array_map(fn ($q) => $q + ['in' => $seo->contains($all, $q['q'])],
+            $url ? \App\Services\Seo\Insights::queries($url) : []);
+        $rel = \App\Services\Seo\Insights::related((string) ($in['focus_keyword'] ?? ''));
+
+        return [
+            'queries' => $queries,
+            'terms' => array_map(fn ($t) => ['t' => $t, 'in' => $seo->contains($all, $t)], $rel['terms']),
+            'questions' => $rel['questions'],
+        ];
     }
 
     /** يقترح رابط إنجليزي قصير من العنوان العربي */

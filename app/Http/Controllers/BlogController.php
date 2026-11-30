@@ -35,9 +35,11 @@ class BlogController extends Controller
             ->latest('published_at')->take(4)->get();
         $crumbs = [['الرئيسية', url('/')], ['المقالات', route('blog.index')], [$post->title, $post->url()]];
 
+        [$body, $toc] = \App\Support\Prose::toc(\App\Support\Prose::clean($post->body, $post->title));
+
         return view('blog.show', [
-            'post' => $post, 'related' => $related, 'crumbs' => $crumbs,
-            'schema' => Seo::graph(Seo::organization(), Seo::breadcrumbs($crumbs), Seo::article($post)),
+            'post' => $post, 'related' => $related, 'crumbs' => $crumbs, 'body' => $body, 'toc' => $toc,
+            'schema' => Seo::graph(Seo::organization(), Seo::breadcrumbs($crumbs), Seo::article($post), Seo::faq(\App\Support\Prose::faq($body)) ?? []),
         ]);
     }
 }
