@@ -62,6 +62,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('billing/payments/{payment}/refresh', [Admin\BillingController::class, 'refresh'])->name('billing.refresh');
             Route::post('companies/{company}/plan', [Admin\BillingController::class, 'assign'])->name('companies.plan');
             Route::resource('users', Admin\UserController::class)->only(['index', 'store', 'update', 'destroy']);
+            // سيرش كونسول وأناليتكس
+            Route::get('search-console', [Admin\GoogleController::class, 'searchConsole'])->name('google.gsc');
+            Route::get('analytics', [Admin\GoogleController::class, 'analytics'])->name('google.ga');
+            Route::post('google/refresh', [Admin\GoogleController::class, 'refresh'])->middleware('throttle:6,10')->name('google.refresh');
+            Route::get('google/settings', [Admin\GoogleController::class, 'edit'])->name('google.settings');
+            Route::put('google/settings', [Admin\GoogleController::class, 'update'])->name('google.settings.update');
             // سجل النشاط: عرض بس، مفيش مسح ولا تعديل
             Route::get('activity', [Admin\ActivityController::class, 'index'])->name('activity.index');
             Route::get('activity/{visit}', [Admin\ActivityController::class, 'show'])->whereNumber('visit')->name('activity.show');

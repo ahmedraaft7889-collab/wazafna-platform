@@ -20,6 +20,7 @@ Claude هو اللي بيطوّر ويصون الكود. صاحب المشروع
 - السوشيال: `App\Services\Social\Poster` من الـ cron (`wazafna:social-post`). الوظايف اللي ليها `wp_id` (منقولة) مابتتنشرش.
 - مفاتيح السوشيال بتتحط من `/admin/social/settings` (جدول `settings` متشفّر بـ APP_KEY، `App\Support\Settings`) وبتغلب على `.env`. لو APP_KEY اتغير لازم تتحط تاني.
 - التنبيهات والنشرة: جدول `subscribers` (تأكيد بالإيميل، إلغاء بضغطة بـ List-Unsubscribe). الإرسال من الـ cron (`wazafna:send-alerts` كل ساعة، `wazafna:send-newsletter` كل 10 دقايق) في حدود `MAIL_PER_HOUR` عن طريق `App\Support\MailBudget`.
+- سيرش كونسول وأناليتكس في اللوحة (`/admin/search-console`, `/admin/analytics`): حساب خدمة جوجل (قراءة بس) مفتاحه من `/admin/google/settings` (متشفّر في `settings`). `wazafna:google-sync` كل ساعة بيخزّن في جدول `google_reports`، والصفحات بتقرا منه بس. «الزوار دلوقتي» بيتسحب وقت الفتح بكاش دقيقة.
 - الإعلانات: المشاهدات والضغطات بتتعد بـ sendBeacon على `/ad-event` (جدول `ad_stats` يوم بيوم)، والتقرير في `/admin/ads/report`.
 - الـ honeypot والعناصر المخفية: استخدم class `sr`، مش `left:-9999px` (في RTL بيعمل سكرول أفقي).
 - `preg_split` على نص عربي لازم يبقى بـ `/u` (من غيرها بيكسر الحروف).
