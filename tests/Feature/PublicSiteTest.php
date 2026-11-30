@@ -214,11 +214,12 @@ class PublicSiteTest extends TestCase
         $this->get('/register-company/')->assertStatus(301)->assertRedirect('/register?type=company');
 
         // شركة ليها نبذة ومفيهاش وظايف مفتوحة: في السايت ماب. وشركة فاضية: noindex
-        $about = Company::create(['slug' => 'air-arabia', 'name' => 'العربية للطيران', 'about' => '<p>شركة طيران اقتصادي.</p>']);
+        $about = Company::create(['slug' => 'air-arabia', 'name' => 'العربية للطيران', 'about' => "<h2>نبذة عن العربية للطيران</h2>\n<p>شركة طيران اقتصادي.</p>"]);
         $empty = Company::create(['slug' => 'empty-co', 'name' => 'شركة فاضية']);
         $this->get('/sitemap-companies.xml')->assertSee($about->url())->assertDontSee($empty->url());
         $this->get($empty->url())->assertSee('noindex', false);
         $this->get($about->url())->assertDontSee('noindex', false);
+        $this->assertSame(1, substr_count($this->get($about->url())->getContent(), 'عن العربية للطيران</h2>'), 'عنوان النبذة مكرر');
     }
 
     public function test_sitemaps(): void

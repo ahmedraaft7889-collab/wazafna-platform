@@ -27,7 +27,7 @@
 <div class="layout co-l">
   <div>
     @if($company->about)
-      <section class="card"><h2 class="ch">عن {{ $company->name }}</h2><div class="prose">{!! $company->about !!}</div></section>
+      <section class="card"><h2 class="ch">عن {{ $company->name }}</h2><div class="prose">{!! \App\Support\Prose::clean(preg_replace('#^\s*<h[1-3][^>]*>\s*(نبذة\s+)?عن\s[^<]*</h[1-3]>#u', '', (string) $company->about), $company->name) !!}</div></section>
     @endif
     <section id="jobs" class="sec" style="margin-top:24px">
       <div class="sec-h"><h2>وظايف {{ $company->name }} المتاحة</h2></div>
