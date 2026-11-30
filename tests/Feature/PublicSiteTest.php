@@ -53,7 +53,8 @@ class PublicSiteTest extends TestCase
         $graph = collect(json_decode($m[1], true)['@graph']);
         $org = $graph->firstWhere('@type', 'Organization');
         $site = $graph->firstWhere('@type', 'WebSite');
-        $this->assertContains('وظفنا دوت كوم', $org['alternateName']);
+        $this->assertContains('موقع وظفنا', $org['alternateName']);
+        $this->assertNotContains('وظفنا دوت كوم', $org['alternateName']);   // ده موقع تاني مش بتاعنا
         $this->assertContains('Wazafna.com', $site['alternateName']);
         $this->assertSame('ImageObject', $org['logo']['@type']);
         $this->assertNotEmpty($org['sameAs']);

@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 class Seo
 {
     /** اسم الموقع في نتايج جوجل بيتاخد من WebSite.name، والباقي بدائل */
-    public const ALT_NAMES = ['Wazafna', 'وظفنا دوت كوم', 'Wazafna.com', 'wazafna.com', 'موقع وظفنا'];
+    public const ALT_NAMES = ['Wazafna', 'Wazafna.com', 'wazafna.com', 'موقع وظفنا'];
 
     public static function organization(): array
     {
