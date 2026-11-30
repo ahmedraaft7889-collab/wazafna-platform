@@ -16,6 +16,8 @@
   $is = fn (...$p) => request()->routeIs(...$p) ? 'item on' : 'item';
   $isPath = fn ($p) => request()->is($p) ? 'item on' : 'item';
   $pending = \App\Models\JobListing::where('status', 'pending')->count();
+  // صفحات العرض بتتحدث لوحدها؛ صفحات الإضافة والتعديل والإعدادات لأ (عشان ماتمسحش اللي بتكتبه)
+  $live = request()->isMethod('GET') && ! request()->routeIs('*.create', '*.edit', 'admin.mail.settings', 'admin.social.settings', 'admin.billing.receipt');
 @endphp
 <div class="shell">
   <input type="checkbox" id="nav-t" class="nav-t" aria-hidden="true" tabindex="-1">
@@ -24,7 +26,7 @@
     <nav>
       <a class="{{ $is('admin.dashboard') }}" href="{{ route('admin.dashboard') }}"><i class="i i-home"></i>الرئيسية</a>
       <div class="grp">المحتوى</div>
-      <a class="{{ $is('admin.jobs.*') }}" href="{{ route('admin.jobs.index') }}"><i class="i i-jobs"></i>الوظائف @if($pending)<span class="count" title="مستنية مراجعة">{{ $pending }}</span>@endif</a>
+      <a class="{{ $is('admin.jobs.*') }}" href="{{ route('admin.jobs.index') }}"><i class="i i-jobs"></i>الوظائف @if($pending)<span class="count" title="مستنية مراجعة" data-live-count>{{ $pending }}</span>@endif</a>
       <a class="{{ $is('admin.posts.*') }}" href="{{ route('admin.posts.index') }}"><i class="i i-posts"></i>المقالات</a>
       <a class="{{ $is('admin.pages.*') }}" href="{{ route('admin.pages.index') }}"><i class="i i-pages"></i>الصفحات</a>
       <a class="{{ $is('admin.companies.*') }}" href="{{ route('admin.companies.index') }}"><i class="i i-company"></i>الشركات</a>
@@ -62,6 +64,7 @@
       <label for="nav-t" class="icon-btn burger" aria-label="افتح القايمة"><i class="i i-menu"></i></label>
       <div class="ttl"><h1>{{ $title ?? 'لوحة التحكم' }}</h1>@hasSection('subtitle')<div class="sub">@yield('subtitle')</div>@endif</div>
       <div class="acts">
+        @if($live)<span class="live-dot" title="الصفحة بتتحدث لوحدها" aria-live="polite"><i></i>مباشر</span>@endif
         <form class="qs" method="get" action="{{ route('admin.jobs.index') }}" role="search"><i class="i i-search"></i><input type="search" name="q" placeholder="دوّر في الوظائف" aria-label="دوّر في الوظائف"></form>
         @yield('actions')
         <a class="icon-btn" href="{{ url('/') }}" target="_blank" rel="noopener" title="فتح الموقع" aria-label="فتح الموقع"><i class="i i-external"></i></a>
@@ -70,26 +73,66 @@
     <main>
       @if(session('ok'))<div class="flash" role="status"><i class="i i-check"></i>{{ session('ok') }}</div>@endif
       @if($errors->any())<div class="flash bad" role="alert"><i class="i i-alert"></i>فيه {{ $errors->count() }} خانة محتاجة تتظبط. شوف الرسايل الحمرا تحت.</div>@endif
+      <div id="live-main" @if($live) data-auto @endif>
       @yield('content')
+      </div>
     </main>
   </div>
 </div>
 @stack('scripts')
 <script>
-/* سجل النشاط: نبضة كل دقيقة والتاب ظاهر (عشان مدة القعدة)، وتحديث لايف لأي جزء عليه data-live */
+/* نبضة كل دقيقة والتاب ظاهر (عشان مدة القعدة في سجل النشاط)، وتحديث لحظي لصفحات العرض */
 (function () {
   var t = (document.querySelector('meta[name=csrf-token]') || {}).content;
   function ping() { if (document.visibilityState === 'visible') fetch('{{ route('admin.activity.ping') }}', { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': t } }).catch(function () {}); }
   setInterval(ping, 60000);
-  document.addEventListener('visibilitychange', ping);
-  var live = document.querySelector('[data-live]');
-  if (live) setInterval(function () {
-    if (document.visibilityState !== 'visible') return;
-    fetch(location.href, { credentials: 'same-origin', headers: { 'X-Admin-Live': '1' } }).then(function (r) { return r.ok ? r.text() : null; }).then(function (h) {
-      var n = h && new DOMParser().parseFromString(h, 'text/html').querySelector('[data-live]');
-      if (n) live.innerHTML = n.innerHTML;
-    }).catch(function () {});
-  }, 15000);
+
+  var box = document.getElementById('live-main');
+  if (!box || !box.hasAttribute('data-auto')) { document.addEventListener('visibilitychange', ping); return; }
+  var busy = false, last = null, NUM = '.k-n,.stat b,.t-n,.chart-sum b,td,.badge';
+
+  // لو بتكتب في خانة أو غيّرت فلتر ومادوستش، مانغيرش الصفحة تحتك
+  function editing() {
+    var a = document.activeElement;
+    if (a && box.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+    return Array.prototype.some.call(box.querySelectorAll('input,textarea,select'), function (f) {
+      if (f.type === 'hidden') return false;
+      if (f.tagName === 'SELECT') return Array.prototype.some.call(f.options, function (o) { return o.selected !== o.defaultSelected; });
+      if (f.type === 'checkbox' || f.type === 'radio') return f.checked !== f.defaultChecked;
+      return f.value !== f.defaultValue;
+    });
+  }
+
+  function refresh() {
+    if (busy || document.visibilityState !== 'visible' || editing()) return;
+    busy = true;
+    fetch(location.href, { credentials: 'same-origin', headers: { 'X-Admin-Live': '1' } })
+      .then(function (r) { return r.ok && !r.redirected ? r.text() : null; })
+      .then(function (h) {
+        if (!h || editing()) return;
+        var doc = new DOMParser().parseFromString(h, 'text/html');
+        var n = doc.getElementById('live-main');
+        if (!n) return;
+        var html = n.innerHTML;
+        if (last === null) last = box.innerHTML;
+        if (html !== last) {
+          var before = Array.prototype.map.call(box.querySelectorAll(NUM), function (e) { return e.textContent; });
+          box.innerHTML = html; last = html;
+          Array.prototype.forEach.call(box.querySelectorAll(NUM), function (e, i) {
+            if (before[i] !== undefined && before[i] !== e.textContent) { e.classList.add('bump'); setTimeout(function () { e.classList.remove('bump'); }, 1600); }
+          });
+        }
+        var c = doc.querySelector('[data-live-count]'), old = document.querySelector('[data-live-count]');
+        var link = document.querySelector('.side a[href$="/admin/jobs"]');
+        if (old && c) old.textContent = c.textContent;
+        else if (old && !c) old.remove();
+        else if (!old && c && link) link.appendChild(document.importNode(c, true));
+      })
+      .catch(function () {})
+      .then(function () { busy = false; });
+  }
+  setInterval(refresh, 8000);
+  document.addEventListener('visibilitychange', function () { ping(); refresh(); });
 })();
 </script>
 </body>
