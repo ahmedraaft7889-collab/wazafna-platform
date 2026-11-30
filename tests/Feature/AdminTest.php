@@ -49,7 +49,7 @@ class AdminTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin', 'password' => 'secret-pass-123']);
         $this->post('/admin/login', ['email' => $admin->email, 'password' => 'secret-pass-123'])->assertRedirect('/admin');
-        $this->get('/admin')->assertOk()->assertSee('شغل السيو اللي مستنيك');
+        $this->get('/admin')->assertOk()->assertSee('شغل السيو المستني');
     }
 
     public function test_login_is_rate_limited(): void

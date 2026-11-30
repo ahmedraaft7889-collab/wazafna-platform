@@ -16,7 +16,7 @@
   <h2>فاتحين اللوحة دلوقتي</h2>
   @foreach($live as $v)
     <div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)">
-      <span class="badge good">● متصل</span>
+      <span class="badge good">متصل</span>
       <b>{{ $v->user_name }}</b>
       <span class="muted small">من {{ $t($v->started_at)->format('g:i a') }} ({{ $v->duration() }}) · {{ $v->device() }} · <span dir="ltr">{{ $v->ip }}</span></span>
       <a class="small" href="{{ route('admin.activity.show', $v) }}" style="margin-inline-start:auto">الحركات ({{ $v->actions_count }})</a>
@@ -58,7 +58,7 @@
         <td><b>{{ $v->user_name }}</b><br><span class="muted small" dir="ltr">{{ $v->user_email }}</span></td>
         <td class="small" style="white-space:nowrap">{{ $t($v->started_at)->format('Y-m-d g:i a') }}@if($v->started_by !== 'login')<br><span class="muted">{{ $v->started_by === 'remember' ? 'دخول محفوظ' : 'رجع بعد سكون' }}</span>@endif</td>
         <td class="small" style="white-space:nowrap">
-          @if($v->isLive())<span class="badge good">● لسه فاتح</span>
+          @if($v->isLive())<span class="badge good">لسه فاتح</span>
           @else {{ $t($v->endedAt())->format('g:i a') }}<br><span class="muted">{{ $v->end_reason === 'logout' ? 'سجّل خروج' : 'قفل من غير خروج' }}</span>@endif
         </td>
         <td>{{ $v->duration() }}</td>

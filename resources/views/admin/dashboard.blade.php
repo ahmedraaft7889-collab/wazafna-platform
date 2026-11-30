@@ -1,46 +1,109 @@
 @extends('admin.layout', ['title' => 'الرئيسية'])
-@section('actions')<a class="btn" href="{{ route('admin.jobs.create') }}">+ وظيفة جديدة</a><a class="btn ghost" href="{{ route('admin.posts.create') }}">+ مقال</a>@endsection
+@php
+  $now = now('Asia/Riyadh');
+  $hi = $now->hour < 12 ? 'صباح الخير' : 'مساء الخير';
+  $max = max(1, $chart->max('n'));
+  $t = fn ($d) => $d?->copy()->timezone('Asia/Riyadh');
+@endphp
+@section('subtitle'){{ $now->translatedFormat('l j F Y') }}@endsection
+@section('actions')<a class="btn" href="{{ route('admin.jobs.create') }}"><i class="i i-plus"></i><span class="lbl">وظيفة جديدة</span></a><a class="btn ghost" href="{{ route('admin.posts.create') }}"><i class="i i-plus"></i><span class="lbl">مقال</span></a>@endsection
 @section('content')
-<div class="stats">
-  @foreach($stats as [$label, $n, $url])
-    @if($url)<a class="stat" href="{{ $url }}"><b>{{ number_format($n) }}</b>{{ $label }}</a>
-    @else<div class="stat"><b>{{ number_format($n) }}</b>{{ $label }}</div>@endif
+<div class="hello">
+  <div><h2>{{ $hi }} يا {{ explode(' ', auth()->user()->name)[0] }}</h2><p>ده ملخص وظفنا النهارده.</p></div>
+</div>
+
+<div class="kpis">
+  @foreach($kpis as [$label, $n, $url, $icon, $tone, $foot])
+    <{{ $url ? 'a' : 'div' }} class="kpi" @if($url) href="{{ $url }}" @endif>
+      <div class="k-top"><span class="k-ic {{ $tone && $n ? $tone : '' }}"><i class="i i-{{ $icon }}"></i></span>{{ $label }}</div>
+      <div class="k-n">{{ number_format($n) }}</div>
+      <div class="k-foot">{{ $foot }}</div>
+    </{{ $url ? 'a' : 'div' }}>
   @endforeach
 </div>
-<div class="row" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start">
-  <div class="card">
-    <h2>شغل السيو اللي مستنيك</h2>
-    <table>
-      @foreach($todo as [$label, $n, $url])
-        <tr><td>{{ $label }}</td><td style="width:80px"><span class="badge {{ $n ? 'warn' : 'good' }}">{{ number_format($n) }}</span></td><td style="width:70px">@if($n)<a href="{{ $url }}">ظبّطها</a>@endif</td></tr>
-      @endforeach
-      <tr><td>وظائف هتنتهي خلال 3 أيام</td><td><span class="badge">{{ $expiring }}</span></td><td></td></tr>
-    </table>
+
+<div class="dash">
+  <div>
+    <section class="card">
+      <div class="card-h"><h2>الوظايف المنشورة آخر 14 يوم</h2><a class="more" href="{{ route('admin.jobs.index') }}">كل الوظايف</a></div>
+      <div class="chart-sum">
+        <div><b>{{ number_format($week) }}</b><span>آخر 7 أيام</span></div>
+        <div><b>{{ number_format($prevWeek) }}</b><span>الأسبوع اللي قبله</span></div>
+        @if($prevWeek)<div><b style="color:{{ $week >= $prevWeek ? 'var(--green)' : 'var(--red)' }}">{{ $week >= $prevWeek ? '+' : '' }}{{ round(($week - $prevWeek) / $prevWeek * 100) }}%</b><span>الفرق</span></div>@endif
+      </div>
+      <div class="chart" role="img" aria-label="عدد الوظايف المنشورة كل يوم آخر 14 يوم">
+        @foreach($chart as $d)
+          <div class="bar {{ $loop->last ? 'today' : '' }}" tabindex="0"><span style="height:{{ max(1, round($d['n'] / $max * 100)) }}%"></span><em class="tip" style="font-style:normal">{{ $d['date']->translatedFormat('l j M') }}: {{ $d['n'] }} وظيفة</em></div>
+        @endforeach
+      </div>
+      <div class="chart-x" aria-hidden="true">@foreach($chart as $d)<span>{{ $loop->index % 2 === 1 || $loop->last ? $d['date']->format('j') : '' }}</span>@endforeach</div>
+      <table class="sr"><tr><th>اليوم</th><th>الوظايف</th></tr>@foreach($chart as $d)<tr><td>{{ $d['date']->format('Y-m-d') }}</td><td>{{ $d['n'] }}</td></tr>@endforeach</table>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>الأكتر مشاهدة</h2></div>
+      <ol class="rank">
+        @forelse($mostViewed as $j)
+          <li><a href="{{ route('admin.jobs.edit', $j) }}" title="{{ $j->title }}">{{ $j->title }}</a><span class="v"><i class="i i-eye"></i>{{ number_format($j->views) }}</span></li>
+        @empty
+          <li class="empty" style="display:block">لسه مفيش مشاهدات.</li>
+        @endforelse
+      </ol>
+    </section>
+
   </div>
-  <div class="card">
-    <h2>أكتر الوظائف مشاهدة</h2>
-    <table>
-      @forelse($mostViewed as $j)
-        <tr><td><a href="{{ route('admin.jobs.edit', $j) }}">{{ \Illuminate\Support\Str::limit($j->title, 60) }}</a></td><td class="muted">{{ number_format($j->views) }}</td></tr>
-      @empty <tr><td class="muted">لسه مفيش مشاهدات.</td></tr>
-      @endforelse
-    </table>
+
+  <div>
+    <section class="card">
+      <div class="card-h"><h2>شغل السيو المستني</h2></div>
+      <ul class="tasks">
+        @foreach($todo as [$label, $n, $url])
+          @php $total = str_contains($label, 'مقالات') ? $postsCount : $openCount; $done = $total ? round(($total - $n) / $total * 100) : 100; @endphp
+          <li>
+            <span class="t-ic {{ $n ? '' : 'ok' }}"><i class="i i-{{ $n ? 'alert' : 'check' }}"></i></span>
+            <div class="t-body"><div>@if($n)<a href="{{ $url }}" style="color:inherit">{{ $label }}</a>@else{{ $label }}@endif</div><div class="meter"><i class="{{ $n ? '' : 'ok' }}" style="width:{{ $done }}%"></i></div></div>
+            <span class="t-n">{{ number_format($n) }}</span>
+          </li>
+        @endforeach
+        <li><span class="t-ic {{ $expiring ? '' : 'ok' }}"><i class="i i-clock"></i></span><div class="t-body"><div>وظايف هتنتهي خلال 3 أيام</div></div><span class="t-n">{{ $expiring }}</span></li>
+      </ul>
+    </section>
+
+
+    @if(auth()->user()->isAdmin())
+    <section class="card">
+      <div class="card-h"><h2>الفريق</h2><a class="more" href="{{ route('admin.activity.index') }}">سجل النشاط</a></div>
+      <ul class="people">
+        @foreach($live as $v)
+          <li><span class="av live">{{ mb_substr($v->user_name, 0, 1) }}</span><div class="what"><b>{{ $v->user_name }}</b><span>فاتح اللوحة دلوقتي · {{ $v->duration() }}</span></div></li>
+        @endforeach
+        @forelse($recentActions as $a)
+          <li><span class="av">{{ mb_substr($a->user_name, 0, 1) }}</span><div class="what"><b>{{ $a->user_name }}</b><span>{{ $a->label }}@if($a->subject) · {{ $a->subject }}@endif</span></div><time datetime="{{ $a->created_at->toIso8601String() }}">{{ $t($a->created_at)->format('g:i a') }}</time></li>
+        @empty
+          @if($live->isEmpty())<li class="empty" style="display:block">لسه مفيش نشاط متسجل.</li>@endif
+        @endforelse
+      </ul>
+    </section>
+    @endif
+
+    @if($topRedirects->isNotEmpty())
+    <section class="card">
+      <div class="card-h"><h2>روابط قديمة اتحوّلت مؤخرًا</h2></div>
+      <ol class="rank">@foreach($topRedirects as $r)<li><a dir="ltr" style="text-align:left" href="{{ route('admin.redirects.index', ['q' => $r->from_path]) }}">/{{ $r->from_path }}</a><span class="v">{{ $r->hits }} مرة</span></li>@endforeach</ol>
+    </section>
+    @endif
   </div>
 </div>
-<div class="card">
-  <h2>آخر الوظائف</h2>
-  <div class="tbl"><table>
-    <tr><th>الوظيفة</th><th>الشركة</th><th>المكان</th><th>الحالة</th><th>اتضافت</th></tr>
-    @foreach($latest as $j)
-      <tr><td><a href="{{ route('admin.jobs.edit', $j) }}">{{ \Illuminate\Support\Str::limit($j->title, 70) }}</a></td><td>{{ $j->company?->name }}</td><td>{{ $j->placeLabel() }}</td>
-      <td><span class="badge {{ $j->status }}">{{ ['published' => 'منشورة', 'draft' => 'مسودة', 'pending' => 'مراجعة'][$j->status] ?? $j->status }}</span></td><td class="muted small">{{ $j->created_at?->diffForHumans() }}</td></tr>
-    @endforeach
-  </table></div>
-</div>
-@if($topRedirects->isNotEmpty())
-<div class="card">
-  <h2>آخر روابط قديمة اتحوّلت</h2>
-  <table>@foreach($topRedirects as $r)<tr><td dir="ltr" class="small" style="text-align:left">/{{ $r->from_path }}</td><td class="muted small">{{ $r->hits }} مرة</td></tr>@endforeach</table>
-</div>
-@endif
+    <section class="card">
+      <div class="card-h"><h2>آخر الوظائف</h2><a class="more" href="{{ route('admin.jobs.index') }}">عرض الكل</a></div>
+      <div class="tbl"><table>
+        <tr><th>الوظيفة</th><th>الشركة</th><th>المكان</th><th>الحالة</th><th>اتضافت</th></tr>
+        @forelse($latest as $j)
+          <tr><td><a href="{{ route('admin.jobs.edit', $j) }}">{{ \Illuminate\Support\Str::limit($j->title, 60) }}</a></td><td class="small">{{ $j->company?->name }}</td><td class="small">{{ $j->placeLabel() }}</td>
+          <td><span class="badge {{ $j->status }}">{{ ['published' => 'منشورة', 'draft' => 'مسودة', 'pending' => 'مراجعة'][$j->status] ?? $j->status }}</span></td><td class="muted small" style="white-space:nowrap">{{ $j->created_at?->diffForHumans() }}</td></tr>
+        @empty
+          <tr><td colspan="5" class="empty">لسه مفيش وظايف. <a href="{{ route('admin.jobs.create') }}">ضيف أول وظيفة</a></td></tr>
+        @endforelse
+      </table></div>
+    </section>
 @endsection

@@ -3,29 +3,47 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
 <title>دخول لوحة التحكم | {{ config('wazafna.name') }}</title>
+<link rel="stylesheet" href="{{ asset('assets/admin.css') }}?v={{ @filemtime(public_path('assets/admin.css')) }}">
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f1f5f9;font-family:system-ui,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;color:#0f172a}
-form{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:28px;width:min(380px,92vw)}
-h1{font-size:22px;margin:0 0 18px}h1 span{color:#105DC7}label{display:block;font-weight:600;margin:12px 0 4px;font-size:14px}
-input[type=email],input[type=password]{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #cbd5e1;border-radius:8px;text-align:left}
-button{margin-top:18px;width:100%;background:#105DC7;color:#fff;border:0;border-radius:8px;padding:11px;font:inherit;font-weight:700;cursor:pointer}
-.err{color:#b91c1c;font-size:14px;margin-top:8px}.rem{display:flex;gap:6px;align-items:center;font-weight:400;margin-top:12px}
+.auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.auth-art{background:var(--navy);color:#c3cde3;padding:48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.auth-art:after{content:"";position:absolute;inset-inline-end:-160px;bottom:-160px;width:420px;height:420px;border-radius:50%;border:56px solid rgba(60,154,233,.10)}
+.auth-art .brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:20px}
+.auth-art .brand img{width:40px;height:40px;border-radius:12px;background:#fff;padding:5px}
+.auth-art h2{color:#fff;font-size:30px;margin:0 0 10px;letter-spacing:-.01em;max-width:420px}
+.auth-art p{margin:0;max-width:400px;line-height:1.8}
+.auth-art small{color:#6b7ca3}
+.auth-form{display:grid;place-items:center;padding:32px 20px;background:var(--bg)}
+.auth-form form{width:min(400px,100%);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:32px;box-shadow:var(--sh)}
+.auth-form h1{font-size:22px;margin:0 0 4px}
+.auth-form .lead{color:var(--muted);margin:0 0 24px}
+.auth-form .btn{width:100%;min-height:44px;margin-top:8px}
+.auth-form .rem{display:flex;gap:8px;align-items:center;font-weight:600;margin:4px 0 12px}
+.auth-form .forgot{display:block;text-align:center;margin-top:16px;font-size:13.5px;font-weight:600}
+@media(max-width:860px){.auth{grid-template-columns:1fr}.auth-art{display:none}}
 </style>
 </head>
 <body>
-<form method="post" action="{{ route('admin.login.post') }}">
-  @csrf
-  <img src="{{ asset('images/logo.webp') }}" width="162" height="40" alt="وظفنا" style="display:block;margin:0 0 10px">
-  <h1>لوحة التحكم</h1>
-  <label for="email">الإيميل</label>
-  <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" dir="ltr">
-  <label for="password">كلمة المرور</label>
-  <input id="password" type="password" name="password" required autocomplete="current-password" dir="ltr">
-  <label class="rem"><input type="checkbox" name="remember" value="1"> افتكرني</label>
-  @error('email')<div class="err" role="alert">{{ $message }}</div>@enderror
-  @if(session('ok'))<div style="color:#0E7A3E;font-size:14px;margin-top:8px" role="status">{{ session('ok') }}</div>@endif
-  <button type="submit">دخول</button>
-  <a href="{{ route('password.request') }}" style="display:block;text-align:center;margin-top:14px;font-size:14px;color:#105DC7">نسيت كلمة المرور؟</a>
-</form>
+<div class="auth">
+  <div class="auth-art">
+    <div class="brand"><img src="{{ asset('images/icon-192.png') }}" alt="" width="40" height="40">وظفنا</div>
+    <div><h2>إدارة أكبر شبكة وظايف في الخليج</h2><p>الوظايف والمقالات والشركات والإعلانات والمدفوعات، كلها من مكان واحد.</p></div>
+    <small>كل دخول وكل حركة في اللوحة بتتسجل في سجل النشاط.</small>
+  </div>
+  <div class="auth-form">
+    <form method="post" action="{{ route('admin.login.post') }}">
+      @csrf
+      <h1>أهلًا بيك تاني</h1>
+      <p class="lead">سجّل دخولك للوحة التحكم</p>
+      <div class="field"><label for="email">الإيميل</label><input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" dir="ltr"></div>
+      <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" name="password" required autocomplete="current-password" dir="ltr"></div>
+      <label class="rem"><input type="checkbox" name="remember" value="1"> افتكرني على الجهاز ده</label>
+      @error('email')<div class="flash bad" role="alert" style="margin:0 0 12px">{{ $message }}</div>@enderror
+      @if(session('ok'))<div class="flash" role="status" style="margin:0 0 12px">{{ session('ok') }}</div>@endif
+      <button class="btn" type="submit">ادخل اللوحة</button>
+      <a class="forgot" href="{{ route('password.request') }}">نسيت كلمة المرور؟</a>
+    </form>
+  </div>
+</div>
 </body>
 </html>
