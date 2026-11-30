@@ -31,6 +31,7 @@
 <meta name="theme-color" content="#105DC7">
 @isset($schema)<script type="application/ld+json">{!! $schema !!}</script>@endisset
 <link rel="preload" href="{{ asset('fonts/plex-arabic-400.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ asset('fonts/plex-arabic-700.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ asset('assets/site.css') }}?v={{ filemtime(public_path('assets/site.css')) }}">
 @stack('head')
 </head>
