@@ -105,6 +105,20 @@
       if (sourceMode) return;
       restore();
       if (b.dataset.act === 'link') { link(); return; }
+      if (b.dataset.act === 'upload') {
+        var fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*';
+        fi.onchange = function () {
+          if (!fi.files[0]) return;
+          b.disabled = true; b.textContent = '⏳ بيترفع...';
+          upload(box.dataset.uploadUrl, fi.files[0], 1600).then(function (j) {
+            var alt = window.prompt('وصف الصورة (alt) — مهم للسيو:', '') || '';
+            area.focus(); restore();
+            document.execCommand('insertHTML', false, '<img src="' + j.url + '" alt="' + alt.replace(/"/g, '&quot;') + '" loading="lazy">');
+            sync();
+          }).catch(function (e) { window.alert(e.message); }).finally(function () { b.disabled = false; b.textContent = '⬆ ارفع صورة'; });
+        };
+        fi.click(); return;
+      }
       if (b.dataset.act === 'image') {
         var u = window.prompt('رابط الصورة:'); if (!u) return;
         var alt = window.prompt('وصف الصورة (alt) — مهم للسيو:', '') || '';
@@ -222,6 +236,25 @@
     window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
     document.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); editors.forEach(function (x) { x.sync(); }); dirty = false; f.requestSubmit ? f.requestSubmit() : f.submit(); }
+    });
+  });
+
+  // ------------------------------------------------------------------ رفع الصور (بتتحول WebP على السيرفر)
+  function upload(url, file, max) {
+    var fd = new FormData(); fd.append('file', file); fd.append('max', max || 1600);
+    return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf }, body: fd })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j.errors && j.errors.file && j.errors.file[0]) || j.message || 'الرفع فشل'); return j; }); });
+  }
+  document.querySelectorAll('input[data-upload]').forEach(function (inp) {
+    inp.addEventListener('change', function () {
+      if (!inp.files[0]) return;
+      var box = inp.closest('.field'), msg = box.querySelector('[data-upload-msg]');
+      msg.textContent = 'بيترفع...';
+      upload(inp.dataset.upload, inp.files[0], inp.dataset.max).then(function (j) {
+        var t = document.getElementById(inp.dataset.target); t.value = j.url; t.dispatchEvent(new Event('input', { bubbles: true }));
+        var p = box.querySelector('[data-preview]'); if (p) { p.src = j.url; p.hidden = false; }
+        msg.textContent = 'اترفعت (' + Math.round(j.size / 1024) + ' KB). متنساش تحفظ.';
+      }).catch(function (e) { msg.textContent = e.message; });
     });
   });
 

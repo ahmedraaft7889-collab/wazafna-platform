@@ -11,7 +11,7 @@
   </div>
   @include('admin.partials.input', ['name' => 'code', 'label' => 'كود AdSense', 'type' => 'textarea', 'rows' => 5, 'value' => $slot->code, 'attrs' => 'dir="ltr" spellcheck="false"', 'hint' => 'الصق كود الوحدة (ins) بس. السكريبت الأساسي بيتحمل لوحده.'])
   <div class="row">
-    @include('admin.partials.input', ['name' => 'image', 'label' => 'صورة الإعلان المباشر', 'value' => $slot->image, 'ltr' => true])
+    @include('admin.partials.input', ['name' => 'image', 'label' => 'صورة الإعلان المباشر', 'value' => $slot->image, 'ltr' => true, 'upload' => 1200])
     @include('admin.partials.input', ['name' => 'url', 'label' => 'رابط الإعلان المباشر', 'type' => 'url', 'value' => $slot->url, 'ltr' => true])
   </div>
   <label class="check"><input type="hidden" name="active" value="0"><input type="checkbox" name="active" value="1" @checked(old('active', $slot->active))> شغّال</label>

@@ -23,7 +23,7 @@
     </div>
     <div class="sticky">
       <div class="card">
-        @include('admin.partials.input', ['name' => 'logo', 'label' => 'اللوجو', 'value' => $company->logo, 'ltr' => true])
+        @include('admin.partials.input', ['name' => 'logo', 'label' => 'اللوجو', 'value' => $company->logo, 'ltr' => true, 'upload' => 400])
         <label class="check"><input type="hidden" name="verified" value="0"><input type="checkbox" name="verified" value="1" @checked(old('verified', $company->verified))> شركة موثقة (وظايفها بتتنشر من غير مراجعة)</label>
         @include('admin.partials.input', ['name' => 'status', 'label' => 'الحساب', 'type' => 'select', 'options' => ['active' => 'شغال', 'blocked' => 'موقوف'], 'value' => $company->status ?? 'active'])
         <button class="btn" style="width:100%;justify-content:center;margin-top:10px">احفظ</button>

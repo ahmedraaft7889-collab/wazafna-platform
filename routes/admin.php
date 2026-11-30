@@ -12,6 +12,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware(['auth', 'staff'])->group(function () {
         Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
+        Route::post('media', [Admin\MediaController::class, 'store'])->middleware('throttle:60,1')->name('media.store');
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
 
         // المحتوى (المدير والمحرر)

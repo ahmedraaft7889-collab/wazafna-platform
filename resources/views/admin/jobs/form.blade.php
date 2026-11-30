@@ -82,7 +82,7 @@
         @include('admin.partials.input', ['name' => 'published_at', 'label' => 'وقت النشر', 'type' => 'datetime-local', 'value' => $job->published_at, 'hint' => 'لو حطيت وقت في المستقبل هتتنشر لوحدها ساعتها'])
         <label class="check"><input type="hidden" name="featured" value="0"><input type="checkbox" name="featured" value="1" @checked(old('featured', $job->featured))> مميزة (تظهر في الأول)</label>
         <label class="check" style="margin-top:6px"><input type="hidden" name="urgent" value="0"><input type="checkbox" name="urgent" value="1" @checked(old('urgent', $job->urgent))> عاجلة</label>
-        @include('admin.partials.input', ['name' => 'image', 'label' => 'صورة (اختياري)', 'value' => $job->image, 'ltr' => true, 'hint' => 'لو فاضية بيتاخد لوجو الشركة'])
+        @include('admin.partials.input', ['name' => 'image', 'label' => 'صورة (اختياري)', 'value' => $job->image, 'ltr' => true, 'upload' => 1200, 'hint' => 'لو فاضية بيتاخد لوجو الشركة'])
         <button class="btn" style="width:100%;justify-content:center;margin-top:6px">{{ $job->exists ? 'احفظ التعديلات' : 'انشر الوظيفة' }}</button>
         <div class="hint" style="text-align:center">Ctrl+S للحفظ السريع</div>
       </div>

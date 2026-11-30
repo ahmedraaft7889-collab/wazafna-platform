@@ -1,6 +1,6 @@
 {{-- محرر عربي خفيف: contenteditable + شريط أدوات + عرض HTML. القيمة بتتزامن مع textarea مخفي --}}
 @php $eid = 'ed_'.$name; @endphp
-<div class="editor" data-editor>
+<div class="editor" data-editor data-upload-url="{{ route('admin.media.store') }}">
   <div class="editor-bar" role="toolbar" aria-label="أدوات التنسيق">
     <button type="button" data-cmd="formatBlock" data-arg="h2" title="عنوان فرعي H2">H2</button>
     <button type="button" data-cmd="formatBlock" data-arg="h3" title="عنوان أصغر H3">H3</button>
@@ -15,6 +15,7 @@
     <button type="button" data-act="link" title="رابط (Ctrl+K)">🔗 رابط</button>
     <button type="button" data-cmd="unlink" title="شيل الرابط">⛓ شيل</button>
     <button type="button" data-act="image" title="صورة من رابط">🖼 صورة</button>
+    <button type="button" data-act="upload" title="ارفع صورة من جهازك (بتتحول WebP)">⬆ ارفع صورة</button>
     <button type="button" data-cmd="removeFormat" title="امسح التنسيق">⌫ تنسيق</button>
     <span class="sep"></span>
     <button type="button" data-act="source" title="عرض وتعديل HTML">&lt;/&gt; HTML</button>
