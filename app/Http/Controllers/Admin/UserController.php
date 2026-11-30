@@ -32,6 +32,7 @@ class UserController extends Controller
     {
         $data = $request->validate(['role' => ['required', Rule::in(array_keys(User::ROLES))]]);
         abort_if($user->is($request->user()), 422, 'ماينفعش تغيّر صلاحيتك بنفسك.');
+        abort_if($user->isOwner(), 403, 'ده حساب صاحب الموقع، ماحدش يقدر يغيّر صلاحيته.');
         $user->update($data);
 
         return back()->with('ok', 'اتغيرت الصلاحية.');
@@ -40,6 +41,7 @@ class UserController extends Controller
     public function destroy(Request $request, User $user)
     {
         abort_if($user->is($request->user()), 422, 'ماينفعش تمسح حسابك.');
+        abort_if($user->isOwner(), 403, 'ده حساب صاحب الموقع، ماحدش يقدر يشيله من الفريق.');
         $user->update(['role' => 'seeker']);
 
         return back()->with('ok', 'اتشال من الفريق.');
