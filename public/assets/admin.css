@@ -289,3 +289,18 @@ a.kpi:hover{color:var(--ink);box-shadow:var(--sh);transform:translateY(-1px);bor
 @media(max-width:1000px){.geo-wrap{grid-template-columns:minmax(0,1fr)}.geo-list{max-height:330px}}
 @media(max-width:640px){.geo-map{height:320px}.geo-regions button{padding:4px 8px}}
 @media(prefers-reduced-motion:reduce){.geo-p .pulse{animation:none}}
+/* فرص الكلمات */
+.seg a{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted);padding:6px 12px;border-radius:7px;min-height:32px;text-decoration:none}
+.seg a[aria-current=page]{background:var(--surface);color:var(--ink);box-shadow:var(--sh-sm)}
+.seg a:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.seg a small{font-weight:700;color:var(--muted);font-size:11px}
+.kw-tabs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.kw-q{font-weight:700;color:var(--ink)}
+.kw-news{display:block;font-size:12px;color:var(--muted);margin-top:3px;max-width:520px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kw-geos{display:flex;gap:4px;flex-wrap:wrap}
+.kw-geos span{font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--sunken);color:var(--muted)}
+.kw-geos span.top{background:var(--blue-50);color:var(--blue)}
+.kw-do{display:flex;gap:6px;flex-wrap:wrap;align-items:center;white-space:nowrap}
+.kw-do .btn{min-height:30px;padding:4px 10px;font-size:12px}
+.kw-heat{display:inline-block;width:60px;height:6px;border-radius:3px;background:var(--sunken);vertical-align:middle;overflow:hidden}
+.kw-heat i{display:block;height:100%;background:var(--blue);border-radius:3px}

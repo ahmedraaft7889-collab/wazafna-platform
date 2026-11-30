@@ -39,6 +39,7 @@
         <div class="grp">التقارير</div>
         <a class="{{ $is('admin.google.gsc') }}" href="{{ route('admin.google.gsc') }}"><i class="i i-search"></i>سيرش كونسول</a>
         <a class="{{ $is('admin.google.ga') }}" href="{{ route('admin.google.ga') }}"><i class="i i-chart"></i>أناليتكس</a>
+        <a class="{{ $is('admin.keywords') }}" href="{{ route('admin.keywords') }}"><i class="i i-sparkles"></i>فرص الكلمات</a>
         <div class="grp">الفلوس والإعلانات</div>
         <a class="{{ $is('admin.billing.*', 'admin.companies.plan') }}" href="{{ route('admin.billing.index') }}"><i class="i i-card"></i>المدفوعات</a>
         <a class="{{ $is('admin.plans.*') }}" href="{{ route('admin.plans.index') }}"><i class="i i-package"></i>الباقات</a>

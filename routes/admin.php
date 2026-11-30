@@ -65,6 +65,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             // سيرش كونسول وأناليتكس
             Route::get('search-console', [Admin\GoogleController::class, 'searchConsole'])->name('google.gsc');
             Route::get('analytics', [Admin\GoogleController::class, 'analytics'])->name('google.ga');
+            Route::get('keywords', [Admin\KeywordsController::class, 'index'])->name('keywords');
+            Route::post('keywords/refresh', [Admin\KeywordsController::class, 'refresh'])->middleware('throttle:3,10')->name('keywords.refresh');
             Route::post('google/refresh', [Admin\GoogleController::class, 'refresh'])->middleware('throttle:6,10')->name('google.refresh');
             Route::get('google/settings', [Admin\GoogleController::class, 'edit'])->name('google.settings');
             Route::put('google/settings', [Admin\GoogleController::class, 'update'])->name('google.settings.update');
