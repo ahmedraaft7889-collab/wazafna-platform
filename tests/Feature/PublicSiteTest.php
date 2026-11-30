@@ -173,6 +173,19 @@ class PublicSiteTest extends TestCase
         $this->assertStringContainsString('/blog/cv-tips', $rss);
     }
 
+    public function test_search_console_404s_from_wordpress_redirect(): void
+    {
+        \App\Models\Redirect::add('job-location/kuwait-city', '/jobs/kuwait-city');
+        \App\Models\Redirect::add('job-location/abu-dhabi', '/jobs/abu-dhabi');
+
+        $this->get('/job-location/kuwait/kuwait-city/')->assertStatus(301)->assertRedirect('/jobs/kuwait-city');
+        $this->get('/job-location/abu-dhabi/feed/')->assertStatus(301)->assertRedirect('/jobs/abu-dhabi');
+        $this->get('/'.rawurlencode('منصة-وظائف-أبوظبي').'/')->assertStatus(301)->assertRedirect('/jobs/abu-dhabi');
+
+        $this->get('/job-location/uae/nowhere/')->assertNotFound();
+        $this->get('/nothing-here/feed/')->assertNotFound();
+    }
+
     public function test_sitemaps(): void
     {
         $job = $this->makeJob();
