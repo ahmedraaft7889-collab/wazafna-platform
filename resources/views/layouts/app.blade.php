@@ -85,6 +85,11 @@
       <li><a href="{{ route('register', ['type' => 'company']) }}">سجّل شركتك</a></li>
       <li><a href="{{ route('login') }}">تسجيل الدخول</a></li>
     </ul></div>
+    <div><h4>روابط مهمة</h4><ul>
+      <li><a href="{{ url('/about') }}">من نحن</a></li>
+      <li><a href="{{ url('/terms') }}">الشروط والأحكام</a></li>
+      <li><a href="{{ url('/privacy-policy') }}">سياسة الخصوصية</a></li>
+    </ul></div>
     <div><h4>تابعنا</h4><ul>
       @foreach(array_filter(config('wazafna.social')) as $net => $link)
         <li><a href="{{ $link }}" rel="noopener" target="_blank">{{ ['telegram'=>'تليجرام','whatsapp'=>'قناة واتساب','facebook'=>'فيسبوك','x'=>'X','linkedin'=>'لينكد إن','pinterest'=>'بنترست'][$net] ?? $net }}</a></li>

@@ -87,7 +87,7 @@ a.tag:hover{background:var(--brand-100)}
 .page-h{margin-bottom:20px}.page-h p{margin:0;color:var(--muted)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:0 0 20px;scrollbar-width:none}.chips a{flex:none;background:#fff;border:1px solid var(--line);color:var(--body);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}.chips a:hover{border-color:var(--brand);color:var(--brand)}
 footer{background:var(--navy);color:#AFC0DA;padding:48px 0 24px;font-size:15px}footer a{color:#DCE6F5}footer a:hover{color:#fff}
-footer .cols{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:32px}footer h4{color:#fff;margin:0 0 12px;font-size:16px}
+footer .cols{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:32px}footer h4{color:#fff;margin:0 0 12px;font-size:16px}
 footer ul{list-style:none;padding:0;margin:0}footer li{margin:6px 0}.f-brand p{margin:12px 0 0;max-width:320px}
 .f-bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:40px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);font-size:14px}
 /* الرئيسية */
