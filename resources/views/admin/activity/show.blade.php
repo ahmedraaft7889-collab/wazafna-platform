@@ -5,7 +5,7 @@
 <div data-live>
 <div class="stats">
   <div class="stat"><b style="font-size:18px">{{ $t($visit->started_at)->format('g:i a') }}</b>دخل يوم {{ $t($visit->started_at)->format('Y-m-d') }}</div>
-  <div class="stat"><b style="font-size:18px">@if($visit->isLive())● لسه فاتح @else {{ $t($visit->endedAt())->format('g:i a') }} @endif</b>{{ $visit->isLive() ? 'آخر نشاط '.$t($visit->last_seen_at)->format('g:i:s a') : ($visit->end_reason === 'logout' ? 'سجّل خروج' : 'قفل من غير خروج') }}</div>
+  <div class="stat"><b style="font-size:18px">@if($visit->isLive())لسه فاتح @else {{ $t($visit->endedAt())->format('g:i a') }} @endif</b>{{ $visit->isLive() ? 'آخر نشاط '.$t($visit->last_seen_at)->format('g:i:s a') : ($visit->end_reason === 'logout' ? 'سجّل خروج' : 'قفل من غير خروج') }}</div>
   <div class="stat"><b style="font-size:18px">{{ $visit->duration() }}</b>مدة القعدة</div>
   <div class="stat"><b>{{ $actions->count() }}</b>حركة</div>
 </div>
