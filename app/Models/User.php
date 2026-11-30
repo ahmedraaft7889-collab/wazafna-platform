@@ -32,6 +32,14 @@ class User extends Authenticatable
         \Illuminate\Support\Facades\Mail::to($this->email)->send(new \App\Mail\ResetPasswordMail($this->name, $url));
     }
 
+    /** صاحب الموقع (OWNER_EMAIL في .env) */
+    public function isOwner(): bool
+    {
+        $owner = config('wazafna.owner_email');
+
+        return $owner && strcasecmp((string) $this->email, (string) $owner) === 0;
+    }
+
     public function isStaff(): bool
     {
         return in_array($this->role, ['admin', 'editor'], true);
@@ -58,5 +66,24 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // حساب المالك يفضل مدير مهما حصل، ومابيتمسحش
+        static::saving(function (User $u) {
+            $owner = (string) config('wazafna.owner_email');
+            if ($owner === '') {
+                return;
+            }
+            // ماحدش يغيّر إيميل حساب المالك (عشان مايفقدش الحماية)
+            if ($u->exists && $u->isDirty('email') && strcasecmp((string) $u->getOriginal('email'), $owner) === 0) {
+                $u->email = $u->getOriginal('email');
+            }
+            if ($u->isOwner()) {
+                $u->role = 'admin';
+            }
+        });
+        static::deleting(fn (User $u) => ! $u->isOwner());
     }
 }

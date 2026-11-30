@@ -104,6 +104,30 @@ class AdminTest extends TestCase
         $this->actingAs($admin)->get('/admin/activity/'.$visit->id)->assertOk()->assertSee('أضاف مقال')->assertSee('مقال من سارة');
     }
 
+    public function test_owner_account_cannot_be_demoted_or_removed_by_other_admins(): void
+    {
+        config(['wazafna.owner_email' => 'owner@example.com']);
+        $owner = User::factory()->create(['role' => 'admin', 'email' => 'owner@example.com']);
+        $other = $this->staff();
+
+        $this->actingAs($other)->put('/admin/users/'.$owner->id, ['role' => 'editor'])->assertForbidden();
+        $this->actingAs($other)->delete('/admin/users/'.$owner->id)->assertForbidden();
+        $this->assertSame('admin', $owner->fresh()->role);
+        $this->actingAs($other)->get('/admin/users')->assertSee('صاحب الموقع');
+
+        // حتى من الكود: الصلاحية والإيميل مابيتغيروش والحساب مابيتمسحش
+        $owner->update(['role' => 'seeker', 'email' => 'x@example.com']);
+        $owner->delete();
+        $fresh = User::find($owner->id);
+        $this->assertSame('admin', $fresh->role);
+        $this->assertSame('owner@example.com', $fresh->email);
+
+        // المالك يقدر يشيل أي مدير تاني، وأي حد جديد مش بيبقى مدير لوحده
+        $this->actingAs($owner)->delete('/admin/users/'.$other->id)->assertRedirect();
+        $this->assertSame('seeker', $other->fresh()->role);
+        $this->assertSame('seeker', User::factory()->create(['role' => 'seeker'])->role);
+    }
+
     public function test_editor_cannot_reach_admin_only_sections(): void
     {
         $editor = $this->staff('editor');
