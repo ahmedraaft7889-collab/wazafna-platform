@@ -132,8 +132,11 @@ class JobController extends Controller
         $base = fn () => JobListing::open()
             ->when($location || $country, fn ($w) => $this->scopePlace($w, $location, $country))
             ->when($category, fn ($w) => $w->inCategory([$category->id]))
+            // البحث في العنوان والتخصص والشركة والوصف (وظايف المحاسبة مثلًا عناوينها "مدقق" أو "Controller")
             ->when($q !== '', fn ($w) => $w->where(fn ($s) => $s->where('title', 'like', "%{$q}%")
-                ->orWhereHas('company', fn ($c) => $c->where('name', 'like', "%{$q}%"))));
+                ->orWhereHas('categories', fn ($c) => $c->where('name', 'like', "%{$q}%"))
+                ->orWhereHas('company', fn ($c) => $c->where('name', 'like', "%{$q}%"))
+                ->orWhere('description', 'like', "%{$q}%")));
         $apply = fn ($w, ?string $except = null) => $w
             ->when($except !== 'field' && $fieldIds->isNotEmpty(), fn ($x) => $x->inCategory($fieldIds))
             ->when($except !== 'type' && $types, fn ($x) => $x->whereIn('employment_type', $types))
@@ -142,6 +145,8 @@ class JobController extends Controller
 
         $jobs = $apply($base())->with(self::WITH)
             ->when($sort === 'salary', fn ($x) => $x->orderByRaw('salary_max is null')->orderByDesc('salary_max'))
+            // اللي الكلمة في عنوانها الأول
+            ->when($q !== '', fn ($x) => $x->orderByRaw('title like ? desc', ["%{$q}%"]))
             ->orderByDesc('featured')->latest('published_at')
             ->paginate(config('wazafna.per_page'))->withQueryString();
 

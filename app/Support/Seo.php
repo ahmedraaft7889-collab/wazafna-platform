@@ -63,7 +63,8 @@ class Seo
             'description' => $job->description ?: e($job->title),
             'identifier' => ['@type' => 'PropertyValue', 'name' => config('wazafna.name'), 'value' => (string) $job->id],
             'datePosted' => $job->published_at?->toIso8601String(),
-            'validThrough' => $job->validThrough()?->toIso8601String(),
+            // تاريخ الإغلاق الحقيقي بس، مش الـ 30 يوم الافتراضية
+            'validThrough' => $job->expires_at?->toIso8601String(),
             'employmentType' => $job->employment_type ?: 'FULL_TIME',
             'url' => $job->url(),
             'directApply' => false,
@@ -99,7 +100,7 @@ class Seo
         if ($job->experience) {
             $data['experienceRequirements'] = $job->experience;
         }
-        return $data;
+        return array_filter($data, fn ($v) => $v !== null);
     }
 
     public static function article(Post $post): array

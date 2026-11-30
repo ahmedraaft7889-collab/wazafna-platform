@@ -72,13 +72,21 @@ class JobListing extends Model
 
     public function scopeOpen(Builder $q): Builder
     {
-        return $q->published()->where(fn ($w) => $w->whereNull('expires_at')->orWhere('expires_at', '>', now()));
+        // نفس قاعدة isExpired(): المكتوب، أو 30 يوم من النشر لو مفيش تاريخ
+        return $q->published()->where(fn ($w) => $w->where('expires_at', '>', now())
+            ->orWhere(fn ($x) => $x->whereNull('expires_at')->where('published_at', '>', now()->subDays(self::DEFAULT_DAYS))));
     }
 
     /** تاريخ الانتهاء الفعلي: المكتوب، أو 30 يوم من النشر */
     public function validThrough(): ?\Illuminate\Support\Carbon
     {
         return $this->expires_at ?? $this->published_at?->copy()->addDays(self::DEFAULT_DAYS);
+    }
+
+    /** "عاجل" بيفضل ظاهر أول 7 أيام بس من النشر */
+    public function isUrgent(): bool
+    {
+        return (bool) $this->urgent && $this->published_at?->gt(now()->subDays(7));
     }
 
     public function isExpired(): bool

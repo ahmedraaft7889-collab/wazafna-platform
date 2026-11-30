@@ -30,4 +30,11 @@ class Company extends Model
     }
 
     public function url(): string { return route('companies.show', $this->slug); }
+
+    /** صفحة الشركة تستاهل فهرسة: ليها نبذة أو نشرت وظايف قبل كده */
+    public function scopeIndexable(\Illuminate\Database\Eloquent\Builder $q): \Illuminate\Database\Eloquent\Builder
+    {
+        return $q->where(fn ($w) => $w->where(fn ($a) => $a->whereNotNull('about')->where('about', '!=', ''))
+            ->orWhereHas('jobs', fn ($j) => $j->published()));
+    }
 }

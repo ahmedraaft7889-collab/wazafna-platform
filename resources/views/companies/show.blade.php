@@ -4,6 +4,7 @@
   'canonical' => $company->url(),
   'ogImage' => $company->logo,
   'schema' => $schema,
+  'noindex' => $noindex ?? false,
 ])
 
 @section('content')

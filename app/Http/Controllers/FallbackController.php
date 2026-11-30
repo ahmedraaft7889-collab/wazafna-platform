@@ -53,6 +53,11 @@ class FallbackController extends Controller
             }
         }
 
+        // وسوم المقالات القديمة: مالهاش مقابل، أقرب حاجة ليها المدونة
+        if (preg_match('#^tag/[^/]+(/page/\d+)?$#u', $path)) {
+            return '/blog';
+        }
+
         if (preg_match('#^(job-location|job-category|job-type)/[^/]+/([^/]+)$#u', $path, $m)) {
             $child = Redirect::where('from_path', "{$m[1]}/{$m[2]}")->value('to_path');
             if ($child) {
