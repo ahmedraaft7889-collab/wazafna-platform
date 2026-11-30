@@ -33,7 +33,7 @@
     <div class="card promo dark"><b>بتدوّر على شغل؟</b><p>شوف أحدث الوظايف في السعودية والخليج ومصر، وقدّم مجانًا.</p><a class="btn block" href="{{ route('jobs.index') }}">تصفّح الوظايف</a></div>
     @if($related->isNotEmpty())
       <div class="card"><b class="side-h">مقالات ذات صلة</b><ul class="rel">
-        @foreach($related as $r)<li><a href="{{ $r->url() }}">@if($r->cover)<img src="{{ $r->cover }}" alt="" width="72" height="54" loading="lazy">@else<span class="ph"><i class="ic i-file"></i></span>@endif<span>{{ $r->title }}</span></a></li>@endforeach
+        @foreach($related as $r)<li><a href="{{ $r->url() }}">@if($r->cover)<img src="{{ $r->cover }}" alt="{{ $r->title }}" width="72" height="54" loading="lazy">@else<span class="ph"><i class="ic i-file"></i></span>@endif<span>{{ $r->title }}</span></a></li>@endforeach
       </ul></div>
     @endif
     @include('partials.ad', ['key' => 'post_sidebar'])

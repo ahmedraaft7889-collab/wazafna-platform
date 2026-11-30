@@ -41,7 +41,7 @@ class CompanyController extends Controller
 
         return view('companies.show', [
             'company' => $company, 'jobs' => $jobs, 'crumbs' => $crumbs, 'similar' => $similar,
-            'noindex' => ! Company::whereKey($company->id)->indexable()->exists(),
+            'noindex' => ! $company->isIndexable($jobs->count()),
             'cities' => $jobs->map(fn ($j) => $j->location?->name)->filter()->unique()->values(),
             'schema' => Seo::graph(Seo::breadcrumbs($crumbs), Seo::company($company)),
         ]);

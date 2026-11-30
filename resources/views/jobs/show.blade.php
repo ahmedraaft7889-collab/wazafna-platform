@@ -1,5 +1,5 @@
 @extends('layouts.app', [
-  'title' => $job->seo_title ?: $job->title,
+  'title' => $job->seo_title ?: \App\Support\Seo::shortTitle($job->title),
   'description' => $job->seo_description ?: \Illuminate\Support\Str::limit(strip_tags((string) $job->description), 160),
   'canonical' => $job->url(),
   'noindex' => $job->isExpired(),
@@ -90,7 +90,7 @@
     @if($job->company)
       <div class="card">
         <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">
-          @if($job->company->logo)<span class="logo-box" style="width:44px;height:44px"><img src="{{ $job->company->logo }}" alt="" width="44" height="44" loading="lazy"></span>@else<span class="logo-box mono" style="width:44px;height:44px;font-size:18px" aria-hidden="true">{{ mb_substr($job->company->name, 0, 1) }}</span>@endif
+          @if($job->company->logo)<span class="logo-box" style="width:44px;height:44px"><img src="{{ $job->company->logo }}" alt="شعار {{ $job->company->name }}" width="44" height="44" loading="lazy"></span>@else<span class="logo-box mono" style="width:44px;height:44px;font-size:18px" aria-hidden="true">{{ mb_substr($job->company->name, 0, 1) }}</span>@endif
           <h3 style="font-size:17px"><a href="{{ $job->company->url() }}" style="color:var(--ink)">{{ $job->company->name }}</a></h3>
         </div>
         @if($job->company->about)<p class="small muted" style="margin:0 0 10px">{{ \Illuminate\Support\Str::limit(strip_tags((string) $job->company->about), 140) }}</p>@endif

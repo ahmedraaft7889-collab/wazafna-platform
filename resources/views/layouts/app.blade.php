@@ -1,7 +1,7 @@
 @php
     $siteName = config('wazafna.name');
     $pageTitle = trim(($title ?? '') !== '' ? $title.' | '.$siteName : $siteName.' – '.config('wazafna.tagline'));
-    $pageDesc = \Illuminate\Support\Str::limit(strip_tags($description ?? config('wazafna.description')), 158, '');
+    $pageDesc = \App\Support\Seo::cutWords(html_entity_decode(strip_tags($description ?? config('wazafna.description'))), 155);
     $canonicalUrl = $canonical ?? url()->current();
 @endphp
 <!doctype html>
