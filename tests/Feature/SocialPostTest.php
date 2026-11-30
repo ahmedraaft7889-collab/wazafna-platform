@@ -39,7 +39,14 @@ class SocialPostTest extends TestCase
         $this->artisan('wazafna:social-post')->assertSuccessful();
 
         Http::assertSentCount(1);
-        Http::assertSent(fn ($r) => str_contains($r['text'], 'محاسب في الرياض') && str_contains($r['text'], '#وظائف_الرياض') && str_contains($r['text'], $new->url()));
+        Http::assertSent(fn ($r) => str_contains($r['text'], 'محاسب في الرياض') && str_contains($r['text'], '#وظائف_الرياض')
+            && str_contains($r['text'], '✨ وظيفة جديدة') && str_contains($r['text'], 'قدّم الآن قبل إغلاق التقديم')
+            && $r['reply_markup']['inline_keyboard'][0][0]['url'] === $new->url()
+            && str_starts_with($r['reply_markup']['inline_keyboard'][1][0]['url'], 'https://t.me/share/url?'));
+        $wa = \App\Services\Social\Telegram::text($new, new \App\Services\Social\Message($new), 'whatsapp');
+        $this->assertStringContainsString('*💼 ', $wa);
+        $this->assertStringContainsString($new->url(), $wa);
+        $this->assertStringNotContainsString('<b>', $wa);
         $this->assertSame('77', SocialPost::where('network', 'telegram')->value('external_id'));
         $this->assertSame(1, SocialPost::where('network', 'whatsapp')->where('status', 'pending')->count());
     }
