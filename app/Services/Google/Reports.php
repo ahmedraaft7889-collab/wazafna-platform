@@ -142,6 +142,7 @@ class Reports
         self::store('ga.referrers', self::ga(['sessionSource'], ['sessions'], limit: 10, orderMetric: 'sessions'));
         self::store('ga.pages', self::ga(['pagePath', 'pageTitle'], ['screenPageViews', 'activeUsers'], limit: 30, orderMetric: 'screenPageViews'));
         self::store('ga.countries', self::ga(['countryId', 'country'], ['activeUsers'], limit: 10, orderMetric: 'activeUsers'));
+        self::store('ga.cities', \App\Support\Geo::points(self::ga(['city', 'countryId'], ['activeUsers'], limit: 250, orderMetric: 'activeUsers')));
         self::store('ga.devices', self::ga(['deviceCategory'], ['activeUsers'], limit: 5, orderMetric: 'activeUsers'));
     }
 
@@ -172,6 +173,7 @@ class Reports
                     'countries' => $rt(['countryId', 'country'], 5),
                     'devices' => $rt(['deviceCategory'], 3),
                     'minutes' => self::realtimeMinutes(),
+                    'cities' => \App\Support\Geo::points($rt(['city', 'countryId'], 100)),
                 ];
             } catch (\Throwable) {
                 return ['failed' => true]; // بيتكاش برضه عشان مانضربش جوجل كل 8 ثواني

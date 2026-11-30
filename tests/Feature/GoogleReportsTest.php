@@ -89,6 +89,9 @@ class GoogleReportsTest extends TestCase
 
         $this->get('/admin/search-console')->assertOk()->assertSee('وظائف الرياض')->assertSee('السعودية')->assertSee('موبايل')->assertSee('120');
         $this->get('/admin/analytics')->assertOk()->assertSee('بحث جوجل وغيره')->assertSee('مصر')->assertSee('كل الوظائف')->assertSee('على الموقع دلوقتي')->assertSee('وظائف جدة الآن')->assertSee('الكويت');
+        $this->get('/admin/analytics')->assertSee('id="geo-map"', false)->assertSee('geo-data', false)->assertSee('admin-map.js', false);
+        $cities = \App\Services\Google\Reports::get('ga.cities');
+        $this->assertSame('EG', $cities[0]['cc']);   // المدينة مش معروفة ← مركز الدولة
         $page = $this->get('/admin/google/settings')->assertOk()->assertSee('reader@wazafna.iam.gserviceaccount.com');
         $page->assertDontSee('PRIVATE KEY');
     }
@@ -113,6 +116,22 @@ class GoogleReportsTest extends TestCase
         $this->assertCount(2, $events);
         $this->assertTrue($events->contains(fn ($c) => str_contains($c, '--only=ga')));
         $this->assertTrue($events->contains(fn ($c) => str_contains($c, '--only=gsc')));
+    }
+
+    public function test_geo_locates_google_city_names_and_merges_points(): void
+    {
+        $this->assertSame([24.688, 46.722, true], \App\Support\Geo::locate('Riyadh', 'SA'));
+        $this->assertTrue(\App\Support\Geo::locate('Al Khobar', 'SA')[2]);
+        $this->assertFalse(\App\Support\Geo::locate('(not set)', 'SA')[2]);   // مركز السعودية
+        $this->assertNull(\App\Support\Geo::locate('x', 'ZZ'));
+
+        $pts = \App\Support\Geo::points([
+            ['d' => ['Jeddah', 'SA'], 'm' => [5]], ['d' => ['Riyadh', 'SA'], 'm' => [9]],
+            ['d' => ['(not set)', 'SA'], 'm' => [2]], ['d' => ['Nowhere', 'SA'], 'm' => [1]],
+        ]);
+        $this->assertSame(['الرياض', 'جدة', ''], array_column($pts, 'city'));
+        $this->assertSame(3, $pts[2]['n']);   // اللي مالهمش مدينة اتجمعوا على الدولة
+        $this->assertSame('السعودية', $pts[0]['country']);
     }
 
     public function test_sync_command_does_nothing_without_key(): void
