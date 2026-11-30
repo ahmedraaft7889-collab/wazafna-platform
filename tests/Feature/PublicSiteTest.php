@@ -296,4 +296,11 @@ class PublicSiteTest extends TestCase
         \Illuminate\Support\Facades\Cache::forget('ad_slots');
         $this->get($job->url())->assertSee('data-slot="job_after_facts"', false)->assertSee('min-height:280px', false);
     }
+
+    public function test_adsense_account_meta_is_in_head_when_configured(): void
+    {
+        $this->get('/')->assertDontSee('google-adsense-account', false);
+        config(['wazafna.adsense_client' => 'ca-pub-4802229915398944']);
+        $this->get('/')->assertSee('<meta name="google-adsense-account" content="ca-pub-4802229915398944">', false);
+    }
 }
