@@ -12,6 +12,7 @@
   @if($ready)<form method="post" action="{{ route('admin.google.refresh') }}">@csrf<button class="btn ghost"><i class="i i-clock"></i><span class="lbl">حدّث من جوجل</span></button></form>@endif
   <a class="btn ghost" href="https://analytics.google.com/analytics/web/#/p{{ preg_replace('/\D/', '', config('services.google.ga4_property')) }}/reports/intelligenthome" target="_blank" rel="noopener"><i class="i i-external"></i><span class="lbl">افتح في جوجل</span></a>
 @endsection
+@push('scripts')<script src="{{ asset('assets/admin-map.js') }}?v={{ @filemtime(public_path('assets/admin-map.js')) }}"></script>@endpush
 @section('content')
 @include('admin.google._head', ['name' => 'أناليتكس', 'icon' => 'chart'])
 
@@ -35,6 +36,34 @@
     </div>
   @endforeach
 </div>
+
+@php
+  $geo = ['range' => $cities, 'live' => $realtime['cities'] ?? []];
+@endphp
+<section class="card geo-card">
+  <div class="card-h geo-h">
+    <h2>خريطة الزوار</h2>
+    <div class="seg" role="group" aria-label="الفترة">
+      <button type="button" data-geo-mode="range" aria-pressed="true">آخر 28 يوم</button>
+      <button type="button" data-geo-mode="live" aria-pressed="false"><span class="live-dot" style="padding:0;background:none"><i></i></span>دلوقتي</button>
+    </div>
+  </div>
+  <div class="geo-wrap">
+    <div>
+      <div class="geo-bar">
+        <span class="muted small" id="geo-sum"></span>
+        <span class="geo-regions"><button type="button" data-geo-region="gulf">الخليج</button><button type="button" data-geo-region="me">الشرق الأوسط</button><button type="button" data-geo-region="world">العالم</button></span>
+      </div>
+      <div id="geo-map" class="geo-map" data-live-keep data-src="{{ asset('assets/world-map.svg') }}?v={{ @filemtime(public_path('assets/world-map.svg')) }}"></div>
+      <div class="geo-legend muted small"><span><i class="lg-dot"></i>مدينة (الدايرة أكبر = زوار أكتر)</span><span><i class="lg-dot cc"></i>دولة ومدينتها مش معروفة</span><span>اسحب للتحريك، والعجلة أو الصباعين للتقريب</span></div>
+    </div>
+    <div class="geo-side">
+      <h3 class="small muted" style="margin:0 0 6px">أكتر الأماكن</h3>
+      <ol class="geo-list" id="geo-list"></ol>
+    </div>
+  </div>
+  <script type="application/json" id="geo-data">@json($geo)</script>
+</section>
 
 @if($realtime)
 @php $rtMax = max(1, max($realtime['minutes'] ?? [0])); @endphp

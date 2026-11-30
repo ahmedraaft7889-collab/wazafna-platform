@@ -34,6 +34,7 @@ class GoogleController extends Controller
             'sources' => Reports::get('ga.sources') ?? [], 'referrers' => Reports::get('ga.referrers') ?? [],
             'pages' => Reports::get('ga.pages') ?? [], 'countries' => Reports::get('ga.countries') ?? [],
             'devices' => Reports::get('ga.devices') ?? [], 'realtime' => Reports::realtime(),
+            'cities' => Reports::get('ga.cities') ?? [],
         ]);
     }
 

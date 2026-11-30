@@ -93,7 +93,7 @@
 
   var box = document.getElementById('live-main');
   if (!box || !box.hasAttribute('data-auto')) { document.addEventListener('visibilitychange', ping); return; }
-  var busy = false, last = null, NUM = '.k-n,.stat b,.t-n,.chart-sum b,td,.badge';
+  var busy = false, last = box.innerHTML, NUM = '.k-n,.stat b,.t-n,.chart-sum b,td,.badge';
 
   // لو بتكتب في خانة أو غيّرت فلتر ومادوستش، مانغيرش الصفحة تحتك
   function editing() {
@@ -118,10 +118,13 @@
         var n = doc.getElementById('live-main');
         if (!n) return;
         var html = n.innerHTML;
-        if (last === null) last = box.innerHTML;
         if (html !== last) {
           var before = Array.prototype.map.call(box.querySelectorAll(NUM), function (e) { return e.textContent; });
+          // العناصر اللي عليها data-live-keep (زي الخريطة) بتفضل زي ما هي بحالتها
+          var keep = Array.prototype.slice.call(box.querySelectorAll('[data-live-keep][id]'));
           box.innerHTML = html; last = html;
+          keep.forEach(function (k) { var n = document.getElementById(k.id); if (n) n.replaceWith(k); });
+          document.dispatchEvent(new CustomEvent('live:swap'));
           Array.prototype.forEach.call(box.querySelectorAll(NUM), function (e, i) {
             if (before[i] !== undefined && before[i] !== e.textContent) { e.classList.add('bump'); setTimeout(function () { e.classList.remove('bump'); }, 1600); }
           });
