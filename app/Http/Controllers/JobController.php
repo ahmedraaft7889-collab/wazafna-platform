@@ -17,15 +17,12 @@ class JobController extends Controller
     public function index(Request $request)
     {
         $q = trim((string) $request->query('q', ''));
-        $place = (string) $request->query('place', '');
-        if ($place !== '' && ! preg_match('/^[a-z0-9-]+$/', $place)) {
-            $place = '';
-        }
-        // اختيار مكان من غير كلمة بحث = صفحة المكان نفسها (رابط واحد للسيو)
-        if ($place !== '' && $q === '') {
-            return redirect()->route('jobs.place', $place);
-        }
+        $slug = fn ($k) => preg_match('/^[a-z0-9-]+$/', (string) $request->query($k, '')) ? (string) $request->query($k) : '';
+        // المدينة أدق من الدولة؛ و place متساب للروابط القديمة
+        $place = $slug('city') ?: $slug('place') ?: $slug('country');
         [$location, $country] = $place !== '' ? $this->resolvePlace($place) : [null, null];
+        $where = $location?->name ?? $country?->name;
+
         $jobs = JobListing::open()->with(self::WITH)
             ->when($place !== '', fn ($w) => $this->scopePlace($w, $location, $country))
             ->when($q !== '', fn ($w) => $w->where(fn ($s) => $s->where('title', 'like', "%{$q}%")
@@ -33,16 +30,24 @@ class JobController extends Controller
             ->orderByDesc('featured')->latest('published_at')
             ->paginate(config('wazafna.per_page'))->withQueryString();
 
+        $heading = match (true) {
+            $q !== '' => "نتائج البحث عن: {$q}".($where ? " في {$where}" : ''),
+            $where !== null => "وظائف {$where}",
+            default => 'أحدث الوظائف في السعودية والخليج ومصر',
+        };
+
         return view('jobs.index', [
             'jobs' => $jobs,
-            'heading' => $q !== '' ? "نتائج البحث عن: {$q}".($place !== '' ? ' في '.($location?->name ?? $country->name) : '') : 'أحدث الوظائف في السعودية والخليج ومصر',
+            'heading' => $heading,
             'intro' => null,
-            'seoTitle' => $q !== '' ? "وظائف {$q}" : 'أحدث الوظائف في السعودية والخليج ومصر اليوم',
+            'seoTitle' => $q !== '' ? "وظائف {$q}" : ($where ? "وظائف {$where}" : 'أحدث الوظائف في السعودية والخليج ومصر اليوم'),
             'seoDescription' => config('wazafna.description'),
             'noindex' => $q !== '' || $place !== '' || $jobs->currentPage() > 1,
-            'canonical' => route('jobs.index'),
+            // نتيجة البحث بالمكان بس ليها صفحة أصلية
+            'canonical' => $place !== '' && $q === '' ? route('jobs.place', $place) : route('jobs.index'),
             'crumbs' => [['الرئيسية', url('/')], ['الوظائف', route('jobs.index')]],
-            'alertFor' => ['label' => 'الوظايف الجديدة'],
+            'alertFor' => ['location_id' => $location?->id, 'country_id' => $country?->id, 'label' => $where ? "وظائف {$where} الجديدة" : 'الوظايف الجديدة'],
+            'sel' => ['country' => $country?->slug, 'city' => $location?->slug],
         ]);
     }
 
@@ -68,6 +73,7 @@ class JobController extends Controller
             'fields' => Category::whereHas('jobs', fn ($w) => $this->scopePlace($w->open(), $location, $country))->get(),
             'place' => $place,
             'alertFor' => ['location_id' => $location?->id, 'country_id' => $country->id, 'label' => "وظائف {$name} الجديدة"],
+            'sel' => ['country' => $country->slug, 'city' => $location?->slug],
         ]);
     }
 

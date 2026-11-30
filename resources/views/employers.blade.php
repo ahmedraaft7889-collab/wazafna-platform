@@ -11,8 +11,8 @@
   <div class="wrap">
     <h1>انشر وظيفتك ووصل لأفضل المرشحين في الخليج</h1>
     <p class="muted" style="font-size:18px">@if($jobs >= 50){{ number_format($jobs) }} وظيفة متاحة دلوقتي من {{ number_format($companies) }} شركة. @endif وظيفتين مجانًا كل شهر لأي شركة.</p>
-    <a class="btn" href="{{ route('employer.register') }}">سجّل شركتك مجانًا</a>
-    @auth @if(auth()->user()->isEmployer())<a class="btn ghost" href="{{ route('employer.dashboard') }}">لوحة شركتك</a>@endif @else<a class="btn ghost" href="{{ route('employer.login') }}">عندي حساب</a>@endauth
+    <a class="btn" href="{{ route('register', ['type' => 'company']) }}">سجّل شركتك مجانًا</a>
+    @auth @if(auth()->user()->isEmployer())<a class="btn ghost" href="{{ route('employer.dashboard') }}">لوحة شركتك</a>@endif @else<a class="btn ghost" href="{{ route('login') }}">عندي حساب</a>@endauth
   </div>
 </section>
 <div class="why">
@@ -28,7 +28,7 @@
       <div class="price">{{ $p->price ? number_format($p->price) : 'مجانًا' }}@if($p->price) <small class="muted" style="font-size:15px">ريال / {{ $p->period === 'year' ? 'سنة' : 'شهر' }}</small>@endif</div>
       @if($p->price_egp)<div class="muted small">لمصر: {{ number_format($p->price_egp) }} جنيه</div>@endif
       <ul>@foreach((array) $p->features as $f)<li>{{ $f }}</li>@endforeach</ul>
-      <a class="btn {{ $p->price ? '' : 'ghost' }}" href="{{ route('employer.register', ['plan' => $p->slug]) }}">{{ $p->price ? 'ابدأ بالباقة دي' : 'ابدأ مجانًا' }}</a>
+      <a class="btn {{ $p->price ? '' : 'ghost' }}" href="{{ route('register', ['type' => 'company', 'plan' => $p->slug]) }}">{{ $p->price ? 'ابدأ بالباقة دي' : 'ابدأ مجانًا' }}</a>
     </div>
   @endforeach
 </div>

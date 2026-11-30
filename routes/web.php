@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdStatController;
 use App\Http\Controllers\AlertController;
 use App\Http\Controllers\BlogController;
@@ -27,6 +28,18 @@ Route::get('/companies/{slug}', [CompanyController::class, 'show'])->where('slug
 
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('blog.show');
+
+// حسابات الموقع: باحث عن عمل أو شركة
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AccountController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AccountController::class, 'login'])->middleware('throttle:20,1')->name('login.post');
+    Route::get('/register', [AccountController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AccountController::class, 'register'])->middleware('throttle:10,1')->name('register.post');
+});
+Route::middleware('auth')->group(function () {
+    Route::get('/account', [AccountController::class, 'show'])->name('account');
+    Route::post('/logout', [AccountController::class, 'logout'])->name('logout');
+});
 
 // تنبيهات الوظايف والنشرة البريدية
 Route::get('/alerts', [AlertController::class, 'create'])->name('alerts.create');

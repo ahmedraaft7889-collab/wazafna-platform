@@ -21,15 +21,7 @@
       @if($todayCount)<span class="live"><i></i>+{{ number_format($todayCount) }} وظيفة جديدة النهارده</span>@endif
       <h1>وظيفتك الجاية في <em>السعودية والخليج ومصر</em></h1>
       <p>{{ number_format($openCount) }} وظيفة متاحة في {{ number_format($cityCount) }} مدينة، من شركات موثّقة وبتتحدث كل يوم.</p>
-      <form class="hsearch" action="{{ route('jobs.index') }}" method="get" role="search">
-        <div class="f"><label for="q">الوظيفة</label><span><i class="ic i-search"></i><input id="q" name="q" type="search" placeholder="المسمى الوظيفي أو الشركة" autocomplete="off" enterkeyhint="search"></span></div>
-        <div class="f"><label for="place">المكان</label><span><i class="ic i-pin"></i><select id="place" name="place">
-          <option value="">كل الدول</option>
-          @foreach($countries as $c)<option value="{{ $c->slug }}">{{ $c->name }}</option>@endforeach
-          @if($top && $cities->isNotEmpty())<optgroup label="مدن {{ $top->name }}">@foreach($cities as $city)<option value="{{ $city->slug }}">{{ $city->name }}</option>@endforeach</optgroup>@endif
-        </select></span></div>
-        <button class="btn lg" type="submit">ابحث عن وظيفة</button>
-      </form>
+      @include('partials.job-search')
       <div class="quick"><span>الأكثر بحثًا:</span>
         @foreach($fields->take(5) as $field)<a href="{{ $field->url() }}">{{ $field->name }}</a>@endforeach
       </div>
@@ -92,7 +84,7 @@
         @foreach($fields->take(6) as $field)<li><a href="{{ $field->url() }}"><i class="ic {{ $fieldIcon($field->name) }}"></i>{{ $field->name }}<small>{{ $field->jobs_count }}</small></a></li>@endforeach
       </ul></div>
       @endif
-      <div class="card promo dark"><b>بتدوّر على موظفين؟</b><p>انشر وظيفتك وتوصل لآلاف الباحثين في السعودية والخليج ومصر.</p><a class="btn block" href="{{ route('employers') }}">انشر وظيفة</a></div>
+      @guest<div class="card promo dark"><b>بتدوّر على موظفين؟</b><p>سجّل شركتك مجانًا وانشر وظايفك لآلاف الباحثين في السعودية والخليج ومصر.</p><a class="btn block" href="{{ route('register', ['type' => 'company']) }}">سجّل شركتك</a></div>@endguest
     </aside>
   </div>
 </section>
@@ -102,9 +94,9 @@
 @if($fields->isNotEmpty())
 <section class="sec">
   <div class="sec-h"><div><h2>تصفّح حسب التخصص</h2><p>اختار مجالك وشوف كل الوظايف المتاحة فيه</p></div></div>
-  <div class="grid g4 fields">
+  <div class="grid g3 fields">
     @foreach($fields as $field)
-      <a class="fcard t{{ $loop->index % 4 }}" href="{{ $field->url() }}"><span class="fi"><i class="ic {{ $fieldIcon($field->name) }}"></i></span><b>{{ $field->name }}</b><small>{{ $field->jobs_count }} وظيفة</small></a>
+      <a class="fcard t{{ $loop->index % 4 }}" href="{{ $field->url() }}"><span class="fi"><i class="ic {{ $fieldIcon($field->name) }}"></i></span><span><b>{{ $field->name }}</b><small>{{ $field->jobs_count }} وظيفة متاحة</small></span><i class="ic i-back"></i></a>
     @endforeach
   </div>
 </section>

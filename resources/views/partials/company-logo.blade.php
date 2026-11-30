@@ -1,0 +1,1 @@
+@if($c->logo)<span class="logo-box{{ $cls ?? '' }}"><img src="{{ $c->logo }}" alt="" width="64" height="64" loading="lazy" decoding="async"></span>@else<span class="logo-box mono{{ $cls ?? '' }}" aria-hidden="true">{{ mb_substr($c->name, 0, 1) }}</span>@endif

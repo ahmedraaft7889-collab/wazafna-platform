@@ -8,12 +8,7 @@
   <h1>{{ $heading }}</h1>
   <p>{{ number_format($jobs->total()) }} وظيفة متاحة</p>
 </div>
-<form class="search" action="{{ route('jobs.index') }}" method="get" role="search" style="margin-bottom:20px">
-  <i class="ic i-search"></i>
-  <label for="q" class="sr">ابحث عن وظيفة</label>
-  <input id="q" name="q" type="search" value="{{ request('q') }}" placeholder="المسمى الوظيفي أو اسم الشركة" autocomplete="off" enterkeyhint="search">
-  <button class="btn" type="submit">ابحث</button>
-</form>
+@include('partials.job-search', ['light' => true, 'sel' => ($sel ?? []) + ['q' => request('q')]])
 @if($intro)<div class="prose" style="margin-bottom:20px">{!! $intro !!}</div>@endif
 
 @if(!empty($fields) && isset($place))

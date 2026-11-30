@@ -46,13 +46,15 @@ class PublicSiteTest extends TestCase
         $this->get('/')->assertOk()->assertSee('وظيفة معلمة عربي في الرياض')->assertSee('lang="ar" dir="rtl"', false);
     }
 
-    public function test_home_search_by_place(): void
+    public function test_search_by_country_and_city_stays_on_jobs_page(): void
     {
         $this->makeJob();
-        $this->get('/jobs?place=riyadh')->assertRedirect(route('jobs.place', 'riyadh'));
-        $this->get('/jobs?q=معلمة&place=riyadh')->assertOk()->assertSee('وظيفة معلمة عربي في الرياض');
-        $this->get('/jobs?q=معلمة&place=egypt')->assertOk()->assertDontSee('وظيفة معلمة عربي في الرياض');
-        $this->get('/')->assertOk()->assertSee('اختار الدولة اللي تهمك')->assertSee('name="place"', false);
+        $this->get('/jobs?country=saudi-arabia')->assertOk()->assertSee('وظائف السعودية')->assertSee('وظيفة معلمة عربي في الرياض')
+            ->assertSee('<link rel="canonical" href="'.route('jobs.place', 'saudi-arabia').'"', false);
+        $this->get('/jobs?country=saudi-arabia&city=riyadh&q=معلمة')->assertOk()->assertSee('وظيفة معلمة عربي في الرياض');
+        $this->get('/jobs?q=معلمة&country=egypt')->assertOk()->assertDontSee('وظيفة معلمة عربي في الرياض');
+        $this->get('/')->assertOk()->assertSee('اختار الدولة اللي تهمك')->assertSee('name="country"', false)->assertSee('name="city"', false)
+            ->assertSee('data-c="saudi-arabia"', false);
     }
 
     public function test_job_page_has_short_url_and_full_job_posting_schema(): void

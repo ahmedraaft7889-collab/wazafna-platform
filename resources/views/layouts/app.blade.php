@@ -40,13 +40,17 @@
   <div class="wrap">
     <a class="logo" href="{{ url('/') }}"><img src="{{ asset('images/logo.webp') }}" width="153" height="38" alt="{{ $siteName }}"></a>
     <nav class="main" aria-label="القائمة الرئيسية">
-      @foreach([[route('jobs.index'), 'الوظائف', 'jobs.index'], [route('jobs.place', 'saudi-arabia'), 'وظائف السعودية', null], [route('jobs.place', 'egypt'), 'وظائف مصر', null], [route('companies.index'), 'الشركات', 'companies.*'], [route('blog.index'), 'المقالات', 'blog.*']] as [$href, $label, $rt])
+      @foreach([[url('/'), 'الرئيسية', 'home'], [route('jobs.index'), 'الوظائف', 'jobs.index'], [route('companies.index'), 'الشركات', 'companies.*'], [route('blog.index'), 'المقالات', 'blog.*'], [route('jobs.field', 'education'), 'وظائف التعليم', null], [route('jobs.field', 'government'), 'وظائف حكومية', null]] as [$href, $label, $rt])
         <a href="{{ $href }}" @if(($rt && request()->routeIs($rt)) || url()->current() === $href) aria-current="page" @endif>{{ $label }}</a>
       @endforeach
     </nav>
     <div class="acts">
-      <a class="btn line" href="{{ route('employer.login') }}">دخول الشركات</a>
-      <a class="btn" href="{{ route('employers') }}">انشر وظيفة</a>
+      @auth
+        <a class="btn ghost" href="{{ auth()->user()->isStaff() ? route('admin.dashboard') : route('account') }}"><i class="ic i-user"></i>{{ auth()->user()->isEmployer() ? 'لوحة الشركة' : (auth()->user()->isStaff() ? 'لوحة التحكم' : 'حسابي') }}</a>
+      @else
+        <a class="btn line" href="{{ route('login') }}">دخول</a>
+        <a class="btn" href="{{ route('register') }}">إنشاء حساب</a>
+      @endauth
     </div>
   </div>
 </header>
@@ -77,8 +81,9 @@
       <li><a href="{{ route('companies.index') }}">الشركات</a></li>
       <li><a href="{{ route('blog.index') }}">المقالات</a></li>
       <li><a href="{{ route('alerts.create') }}">تنبيهات الوظائف بالإيميل</a></li>
-      <li><a href="{{ route('employers') }}">للشركات: انشر وظيفة</a></li>
-      <li><a href="{{ route('employer.login') }}">دخول الشركات</a></li>
+      <li><a href="{{ route('employers') }}">للشركات: الباقات والأسعار</a></li>
+      <li><a href="{{ route('register', ['type' => 'company']) }}">سجّل شركتك</a></li>
+      <li><a href="{{ route('login') }}">تسجيل الدخول</a></li>
     </ul></div>
     <div><h4>تابعنا</h4><ul>
       @foreach(array_filter(config('wazafna.social')) as $net => $link)

@@ -59,6 +59,32 @@ class EmployerTest extends TestCase
         $this->get('/employer')->assertOk()->assertSee('مجانية');
     }
 
+    public function test_unified_register_creates_seeker_or_company(): void
+    {
+        $this->get('/register')->assertOk()->assertSee('باحث عن وظيفة')->assertSee('شركة');
+        $this->get('/employer/register?plan=pro')->assertRedirect(route('register', ['type' => 'company', 'plan' => 'pro']));
+
+        $this->post('/register', ['type' => 'seeker', 'name' => 'أحمد', 'email' => 'Seeker@Test.test', 'password' => 'strong-pass-1', 'password_confirmation' => 'strong-pass-1'])
+            ->assertRedirect('/account');
+        $seeker = User::where('email', 'seeker@test.test')->first();
+        $this->assertSame('seeker', $seeker->role);
+        $this->get('/account')->assertOk()->assertSee('أهلًا أحمد');
+        // الباحث عن عمل مايقدرش ينزّل وظايف
+        $this->get('/employer/jobs/create')->assertForbidden();
+        $this->post('/logout')->assertRedirect('/');
+
+        $this->post('/register', [
+            'type' => 'company', 'company' => 'مؤسسة النور', 'name' => 'منى', 'email' => 'hr@noor.test', 'phone' => '966500000009',
+            'country_id' => Country::where('code', 'SA')->value('id'), 'password' => 'strong-pass-1', 'password_confirmation' => 'strong-pass-1',
+        ])->assertRedirect('/employer');
+        $this->assertTrue(User::where('email', 'hr@noor.test')->first()->isEmployer());
+    }
+
+    public function test_one_login_page_routes_each_role(): void
+    {
+        $this->post('/login', ['email' => $this->employer()->email, 'password' => 'password'])->assertRedirect('/employer');
+    }
+
     public function test_honeypot_blocks_bots(): void
     {
         $this->post('/employer/register', ['company' => 'x', 'website' => 'spam'])->assertSessionHasErrors('website');
