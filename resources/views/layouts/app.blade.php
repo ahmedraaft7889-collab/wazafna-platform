@@ -9,6 +9,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+@if($adsClient = config('wazafna.adsense_client'))<meta name="google-adsense-account" content="{{ $adsClient }}">@endif
 <title>{{ $pageTitle }}</title>
 <meta name="description" content="{{ $pageDesc }}">
 <link rel="canonical" href="{{ $canonicalUrl }}">
