@@ -62,7 +62,29 @@ class DashboardController extends Controller
             'latest' => JobListing::with(['company', 'location', 'country'])->latest()->take(8)->get(),
             'expiring' => JobListing::open()->whereBetween('expires_at', [now(), now()->addDays(3)])->count(),
             'topRedirects' => Redirect::orderByDesc('last_hit_at')->whereNotNull('last_hit_at')->take(5)->get(),
+            'google' => auth()->user()->isAdmin() ? $this->google() : null,
             'mostViewed' => JobListing::open()->with(['location', 'country'])->orderByDesc('views')->take(5)->get(),
         ]);
+    }
+
+    /** ملخص جوجل من الجدول المتخزن (من غير أي طلب لجوجل وقت الفتح) */
+    private function google(): ?array
+    {
+        $ga = \App\Services\Google\Reports::get('ga.totals');
+        $gsc = \App\Services\Google\Reports::get('gsc.totals');
+        $kw = array_slice(\App\Services\Google\Reports::get('kw.gsc') ?? [], 0, 5);
+        if (! $ga && ! $gsc && ! $kw) return null;
+        $pct = fn ($a, $b) => $b ? (int) round(($a - $b) / $b * 100) : null;
+        $tiles = [];
+        if ($ga) {
+            $tiles[] = ['الزوار', $ga['now']['activeUsers'] ?? 0, $pct($ga['now']['activeUsers'] ?? 0, $ga['prev']['activeUsers'] ?? 0), route('admin.google.ga')];
+            $tiles[] = ['المشاهدات', $ga['now']['screenPageViews'] ?? 0, $pct($ga['now']['screenPageViews'] ?? 0, $ga['prev']['screenPageViews'] ?? 0), route('admin.google.ga')];
+        }
+        if ($gsc) {
+            $tiles[] = ['ضغطات جوجل', $gsc['now']['clicks'] ?? 0, $pct($gsc['now']['clicks'] ?? 0, $gsc['prev']['clicks'] ?? 0), route('admin.google.gsc')];
+            $tiles[] = ['ظهور في البحث', $gsc['now']['impr'] ?? 0, $pct($gsc['now']['impr'] ?? 0, $gsc['prev']['impr'] ?? 0), route('admin.google.gsc')];
+        }
+
+        return ['tiles' => $tiles, 'kw' => $kw];
     }
 }
