@@ -6,10 +6,10 @@
     @csrf
     <h1>أهلًا بيك تاني</h1>
     <p class="muted">ادخل بحسابك، سواء باحث عن وظيفة أو شركة.</p>
-    <label for="email">الإيميل</label>
+    <label for="email">البريد الإلكتروني</label>
     <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="username" dir="ltr" autofocus>
     @error('email')<p class="err" role="alert">{{ $message }}</p>@enderror
-    <label for="password">الباسورد</label>
+    <label for="password">كلمة المرور</label>
     <input id="password" type="password" name="password" required autocomplete="current-password" dir="ltr">
     <label class="chk"><input type="checkbox" name="remember" value="1"> افتكرني على الجهاز ده</label>
     <button class="btn lg block" type="submit">ادخل</button>

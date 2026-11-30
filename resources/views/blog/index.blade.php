@@ -1,10 +1,20 @@
-@extends('layouts.app', ['title' => $cat ? "مقالات {$cat->name}" : 'مقالات التوظيف والسيرة الذاتية', 'description' => 'نصايح السيرة الذاتية والمقابلات وقوانين العمل في السعودية والخليج ومصر.', 'canonical' => $cat ? route('blog.index', ['cat' => $cat->slug]) : route('blog.index'), 'noindex' => $posts->currentPage() > 1])
+@extends('layouts.app', ['title' => $cat ? "مقالات {$cat->name}" : 'مقالات التوظيف والسيرة الذاتية', 'description' => 'نصايح السيرة الذاتية والمقابلات وقوانين العمل في السعودية والخليج ومصر.', 'canonical' => $cat ? route('blog.index', ['cat' => $cat->slug]) : route('blog.index'), 'noindex' => $posts->currentPage() > 1 || $q !== ''])
 
 @section('content')
-<div class="page-h">
-  <h1>{{ $cat ? "مقالات {$cat->name}" : 'نصايح للباحثين عن عمل' }}</h1>
-  <p>إزاي تكتب CV يلفت النظر، تعدّي المقابلة، وتعرف حقوقك في الشغل.</p>
-</div>
+<section class="band-h">
+  <div>
+    <h1>{{ $q !== '' ? "نتائج البحث عن: {$q}" : ($cat ? "مقالات {$cat->name}" : 'نصايح للباحثين عن عمل') }}</h1>
+    <p>إزاي تكتب CV يلفت النظر، تعدّي المقابلة، وتعرف حقوقك في الشغل.</p>
+  </div>
+  <form class="search" action="{{ route('blog.index') }}" method="get" role="search">
+    <i class="ic i-search"></i>
+    <label for="bq" class="sr">ابحث في المقالات</label>
+    <input id="bq" name="q" type="search" value="{{ $q }}" placeholder="ابحث في المقالات، مثلًا: السيرة الذاتية" autocomplete="off" enterkeyhint="search">
+    @if($cat)<input type="hidden" name="cat" value="{{ $cat->slug }}">@endif
+    <button class="btn" type="submit">ابحث</button>
+  </form>
+</section>
+<div style="height:16px"></div>
 @if($cats->count() > 1)
   <nav class="chips" aria-label="أقسام المقالات">
     <a href="{{ route('blog.index') }}" @unless($cat) aria-current="page" @endunless>الكل</a>
@@ -13,14 +23,14 @@
 @endif
 
 @if($posts->isEmpty())
-  <div class="card empty"><i class="ic i-file"></i><h2 style="font-size:19px;margin:12px 0 4px">مفيش مقالات هنا لسه</h2><a class="btn" href="{{ route('blog.index') }}">اعرض كل المقالات</a></div>
+  <div class="card empty"><i class="ic i-file"></i><h2 style="font-size:19px;margin:12px 0 4px">{{ $q !== '' ? 'مفيش مقالات بالكلمة دي' : 'مفيش مقالات هنا لسه' }}</h2><p class="muted" style="margin:0 0 16px">جرّب كلمة تانية أو شوف كل المقالات.</p><a class="btn" href="{{ route('blog.index') }}">اعرض كل المقالات</a></div>
 @else
-  @if($posts->onFirstPage())
+  @if($posts->onFirstPage() && $q === '')
     @include('partials.post-card', ['post' => $posts->first(), 'big' => true])
   @endif
   <div class="grid g3" style="margin-top:16px">
     @foreach($posts as $post)
-      @continue($posts->onFirstPage() && $loop->first)
+      @continue($posts->onFirstPage() && $q === '' && $loop->first)
       @include('partials.post-card')
     @endforeach
   </div>

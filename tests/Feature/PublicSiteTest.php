@@ -112,6 +112,9 @@ class PublicSiteTest extends TestCase
 
         Post::create(['title' => 'إزاي تكتب سيرة ذاتية', 'slug' => 'cv-tips', 'body' => '<p>نصايح</p>', 'published_at' => now()->subHour()]);
         $this->get('/blog/cv-tips')->assertOk()->assertSee('"Article"', false);
+        Post::create(['title' => 'أسئلة المقابلة', 'slug' => 'interview', 'body' => '<p>x</p>', 'published_at' => now()->subHour()]);
+        $this->get('/blog?q=سيرة')->assertOk()->assertSee('إزاي تكتب سيرة ذاتية')->assertDontSee('أسئلة المقابلة');
+        $this->get('/')->assertSee('وظيفة جديدة');
     }
 
     public function test_old_wordpress_urls_redirect_301_and_pages_resolve(): void

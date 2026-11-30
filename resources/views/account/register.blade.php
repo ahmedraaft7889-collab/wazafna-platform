@@ -21,10 +21,10 @@
       <input id="company" type="text" name="company" value="{{ old('company') }}" autocomplete="organization">
       @error('company')<p class="err">{{ $message }}</p>@enderror
     </div>
-    <label for="name"><span class="co-only">اسمك (المسؤول عن التوظيف)</span><span class="se-only">اسمك</span></label>
+    <label for="name">الاسم بالكامل<span class="co-only"> (المسؤول عن التوظيف)</span></label>
     <input id="name" type="text" name="name" value="{{ old('name') }}" required autocomplete="name">
     @error('name')<p class="err">{{ $message }}</p>@enderror
-    <label for="email">الإيميل</label>
+    <label for="email">البريد الإلكتروني</label>
     <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" dir="ltr">
     @error('email')<p class="err">{{ $message }}</p>@enderror
     <div class="co-only two">
@@ -32,8 +32,8 @@
       <div><label for="country_id">الدولة</label><select id="country_id" name="country_id">@foreach($countries as $c)<option value="{{ $c->id }}" @selected(old('country_id') == $c->id)>{{ $c->name }}</option>@endforeach</select></div>
     </div>
     <div class="two">
-      <div><label for="password">الباسورد</label><input id="password" type="password" name="password" required autocomplete="new-password" dir="ltr" aria-describedby="pw-h"><small id="pw-h" class="hint">8 حروف على الأقل</small>@error('password')<p class="err">{{ $message }}</p>@enderror</div>
-      <div><label for="password_confirmation">أكّد الباسورد</label><input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" dir="ltr"></div>
+      <div><label for="password">كلمة المرور</label><input id="password" type="password" name="password" required autocomplete="new-password" dir="ltr" aria-describedby="pw-h"><small id="pw-h" class="hint">8 حروف على الأقل</small>@error('password')<p class="err">{{ $message }}</p>@enderror</div>
+      <div><label for="password_confirmation">تأكيد كلمة المرور</label><input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" dir="ltr"></div>
     </div>
     <button class="btn lg block" type="submit"><span class="se-only">اعمل حسابي</span><span class="co-only">سجّل شركتك</span></button>
     <p class="alt">عندك حساب؟ <a href="{{ route('login') }}">ادخل</a></p>

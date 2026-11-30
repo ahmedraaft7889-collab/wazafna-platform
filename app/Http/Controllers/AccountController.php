@@ -32,7 +32,7 @@ class AccountController extends Controller
         }
         if (! Auth::attempt(['email' => Str::lower($data['email']), 'password' => $data['password']], $request->boolean('remember'))) {
             RateLimiter::hit($key, 300);
-            throw ValidationException::withMessages(['email' => 'الإيميل أو الباسورد غلط.']);
+            throw ValidationException::withMessages(['email' => 'البريد الإلكتروني أو كلمة المرور غلط.']);
         }
         RateLimiter::clear($key);
         $request->session()->regenerate();
@@ -65,7 +65,7 @@ class AccountController extends Controller
             'email' => 'required|email|max:255|unique:users,email',
             'password' => ['required', 'confirmed', Password::min(8)],
             'website' => 'nullable|max:0', // فخ للبوتات
-        ], [], ['name' => 'الاسم', 'password' => 'الباسورد']);
+        ], [], ['name' => 'الاسم بالكامل', 'email' => 'البريد الإلكتروني', 'password' => 'كلمة المرور']);
 
         $key = 'register:'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, 5)) {

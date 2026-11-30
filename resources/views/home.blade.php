@@ -18,7 +18,7 @@
 <section class="hero{{ $heroImg ? ' has-img' : '' }}" @if($heroImg) style="--bg:url('{{ $heroImg }}')" @endif>
   <div class="wrap hero-g">
     <div>
-      @if($todayCount)<span class="live"><i></i>+{{ number_format($todayCount) }} وظيفة جديدة النهارده</span>@endif
+      <span class="live"><i></i>+{{ number_format($newWeek) }} {{ $newLabel }}</span>
       <h1>وظيفتك الجاية في <em>السعودية والخليج ومصر</em></h1>
       <p>{{ number_format($openCount) }} وظيفة متاحة في {{ number_format($cityCount) }} مدينة، من شركات موثّقة وبتتحدث كل يوم.</p>
       @include('partials.job-search')

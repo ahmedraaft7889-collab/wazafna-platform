@@ -31,7 +31,10 @@ class HomeController extends Controller
             'companies' => Company::withCount(['jobs' => fn ($q) => $q->open()])->orderByDesc('verified')->orderByDesc('jobs_count')->take(8)->get(),
             'companyCount' => Company::count(),
             'posts' => Post::published()->latest('published_at')->take(3)->get(),
-            'todayCount' => JobListing::open()->where('published_at', '>=', now()->startOfDay())->count(),
+            // آخر 24 ساعة، ولو مفيش فآخر أسبوع، عشان العداد مايختفيش أول اليوم
+            'newCount' => $new = JobListing::open()->where('published_at', '>=', now()->subDay())->count(),
+            'newLabel' => $new ? 'وظيفة جديدة آخر 24 ساعة' : 'وظيفة جديدة الأسبوع ده',
+            'newWeek' => $new ?: JobListing::open()->where('published_at', '>=', now()->subWeek())->count(),
             'openCount' => JobListing::open()->count(),
             'schema' => Seo::graph(Seo::organization(), Seo::website()),
         ]);

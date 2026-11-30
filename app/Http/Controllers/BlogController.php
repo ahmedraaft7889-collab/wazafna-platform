@@ -12,13 +12,15 @@ class BlogController extends Controller
     public function index(Request $request)
     {
         $cat = PostCategory::where('slug', (string) $request->query('cat'))->first();
+        $q = trim((string) $request->query('q', ''));
         $posts = Post::published()->with('category')
-            ->when($cat, fn ($q) => $q->where('post_category_id', $cat->id))
+            ->when($cat, fn ($w) => $w->where('post_category_id', $cat->id))
+            ->when($q !== '', fn ($w) => $w->where(fn ($s) => $s->where('title', 'like', "%{$q}%")->orWhere('excerpt', 'like', "%{$q}%")))
             ->latest('published_at')->paginate(13)->withQueryString();
         $cats = PostCategory::whereHas('posts', fn ($q) => $q->published())->withCount(['posts' => fn ($q) => $q->published()])
             ->orderByDesc('posts_count')->take(10)->get();
 
-        return view('blog.index', compact('posts', 'cats', 'cat'));
+        return view('blog.index', compact('posts', 'cats', 'cat', 'q'));
     }
 
     public function show(string $slug)
