@@ -41,6 +41,26 @@ class Company extends Model
         return $openJobs > 0 || $this->aboutWords() >= self::MIN_ABOUT_WORDS;
     }
 
+    /** النبذة من غير عنوان "نبذة عن …" اللي جاي من الووردبريس (الصفحة ليها عنوانها) */
+    public function aboutBody(): string
+    {
+        return (string) preg_replace('#^\s*<h[1-3][^>]*>\s*(نبذة\s+)?عن\s[^<]*</h[1-3]>#u', '', (string) $this->about);
+    }
+
+    /** وصف ميتا: عدد الوظايف + أول النبذة (لو مفيش seo_description) */
+    public function metaDescription(int $openJobs): string
+    {
+        $lead = $openJobs > 0
+            ? "وظائف {$this->name} ".now()->year.": {$openJobs} ".($openJobs > 10 ? 'وظيفة' : ($openJobs > 2 ? 'وظائف' : 'وظيفة'))." متاحة الآن بالشروط وطريقة التقديم."
+            : "وظائف {$this->name} ".now()->year." ونبذة عن الشركة وطريقة التقديم.";
+        $about = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($this->aboutBody()))));
+        if ($about === '') {
+            return $lead." تابع وظائف {$this->name} الجديدة أول بأول وقدّم مجانًا على وظفنا.";
+        }
+
+        return \App\Support\Seo::cutWords($lead.' '.$about, 155);
+    }
+
     public function aboutWords(): int
     {
         $text = trim(strip_tags((string) $this->about));

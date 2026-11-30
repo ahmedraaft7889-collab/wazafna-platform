@@ -1,6 +1,6 @@
 @extends('layouts.app', [
   'title' => $company->seo_title ?: "وظائف {$company->name} ".now()->year,
-  'description' => $company->seo_description ?: "كل وظائف {$company->name} المتاحة الآن ({$jobs->count()} وظيفة) ونبذة عن الشركة وطريقة التقديم.",
+  'description' => $company->seo_description ?: $company->metaDescription($jobs->count()),
   'canonical' => $company->url(),
   'ogImage' => $company->logo,
   'schema' => $schema,
@@ -27,7 +27,7 @@
 <div class="layout co-l">
   <div>
     @if($company->about)
-      <section class="card"><h2 class="ch">عن {{ $company->name }}</h2><div class="prose">{!! \App\Support\Prose::clean(preg_replace('#^\s*<h[1-3][^>]*>\s*(نبذة\s+)?عن\s[^<]*</h[1-3]>#u', '', (string) $company->about), $company->name) !!}</div></section>
+      <section class="card"><h2 class="ch">عن {{ $company->name }}</h2><div class="prose">{!! \App\Support\Prose::clean($company->aboutBody(), $company->name) !!}</div></section>
     @endif
     <section id="jobs" class="sec" style="margin-top:24px">
       <div class="sec-h"><h2>وظايف {{ $company->name }} المتاحة</h2></div>

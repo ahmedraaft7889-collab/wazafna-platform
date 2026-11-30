@@ -42,7 +42,8 @@ class HomeController extends Controller
             'cityCount' => Location::whereHas('jobs', fn ($q) => $q->open())->count(),
             'fields' => Category::withCount(['jobs' => fn ($q) => $q->open()])->orderByDesc('jobs_count')->take(12)->get()->where('jobs_count', '>', 0)->values(),
             'companies' => Company::withCount(['jobs' => fn ($q) => $q->open()])->orderByDesc('verified')->orderByDesc('jobs_count')->take(8)->get(),
-            'companyCount' => Company::count(),
+            // نفس عدد سايت ماب الشركات (الشركات اللي صفحتها بتتفهرس)
+            'companyCount' => Company::withCount(['jobs' => fn ($q) => $q->open()])->get()->filter(fn ($c) => $c->isIndexable($c->jobs_count))->count(),
             'posts' => Post::published()->latest('published_at')->take(3)->get(),
             // آخر 24 ساعة، ولو مفيش فآخر أسبوع، عشان العداد مايختفيش أول اليوم
             'newCount' => $new = JobListing::open()->where('published_at', '>=', now()->subDay())->count(),

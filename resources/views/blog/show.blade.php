@@ -1,5 +1,5 @@
 @extends('layouts.app', [
-  'title' => $post->seo_title ?: $post->title,
+  'title' => $post->seo_title ?: \App\Support\Seo::shortTitle($post->title, 60),
   'description' => $post->seo_description ?: \Illuminate\Support\Str::limit(strip_tags((string) ($post->excerpt ?: $post->body)), 160),
   'canonical' => $post->url(),
   'ogType' => 'article',

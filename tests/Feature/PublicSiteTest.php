@@ -232,6 +232,21 @@ class PublicSiteTest extends TestCase
         // تاريخ الانتهاء المتولّد (النشر + 30 يوم) مش موعد حقيقي
         $this->assertTrue(\App\Console\Commands\ImportWordpress::isAutoExpiry(now()->subDays(5), now()->addDays(25)));
         $this->assertFalse(\App\Console\Commands\ImportWordpress::isAutoExpiry(now()->subDays(5), now()->addDays(3)));
+
+        // وصف الشركة: عدد الوظايف + أول النبذة، ومن غير "نبذة عن" مكررة في الـ schema
+        $html = $this->get($long->url())->getContent();
+        preg_match('#<meta name="description" content="([^"]+)"#u', $html, $m);
+        $this->assertGreaterThanOrEqual(120, mb_strlen(html_entity_decode($m[1])));
+        $this->assertStringNotContainsString('"description":"نبذة عن', $html);
+
+        // وصف صفحة المدينة 120 حرف أو أكتر، وعنوان المقال الطويل بيتقصر
+        preg_match('#<meta name="description" content="([^"]+)"#u', $this->get('/jobs/riyadh')->getContent(), $m);
+        $this->assertGreaterThanOrEqual(120, mb_strlen(html_entity_decode($m[1])));
+        $post = \App\Models\Post::create(['title' => 'مكافأة نهاية الخدمة في قطر: الشروط والحساب بالمواد والأمثلة العملية لكل حالة', 'slug' => 'eos-qatar', 'body' => '<p>x</p>', 'status' => 'published', 'published_at' => now()->subHour()]);
+        $this->get($post->url())->assertSee('<title>مكافأة نهاية الخدمة في قطر | وظفنا</title>', false);
+
+        // عداد الشركات في الرئيسية = الشركات اللي بتتفهرس
+        $this->assertSame(\App\Models\Company::get()->filter(fn ($c) => $c->isIndexable())->count(), $this->get('/')->viewData('companyCount'));
     }
 
     public function test_sitemaps(): void
