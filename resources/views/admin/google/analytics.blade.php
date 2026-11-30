@@ -20,7 +20,7 @@
   <div class="kpi">
     <div class="k-top"><span class="k-ic good"><span class="live-dot" style="padding:0;background:none"><i></i></span></span>على الموقع دلوقتي</div>
     <div class="k-n">{{ $realtime ? number_format($realtime['total']) : '—' }}</div>
-    <div class="k-foot">آخر 30 دقيقة</div>
+    <div class="k-foot">آخر 30 دقيقة · بيتحدث لحظي</div>
   </div>
   @foreach([
     ['الزوار', 'activeUsers', 'i-users', fn ($v) => number_format($v)],
@@ -35,6 +35,35 @@
     </div>
   @endforeach
 </div>
+
+@if($realtime)
+@php $rtMax = max(1, max($realtime['minutes'] ?? [0])); @endphp
+<section class="card">
+  <div class="card-h"><h2>دلوقتي على الموقع</h2><span class="live-dot"><i></i>لحظي</span></div>
+  <div class="dash" style="gap:24px">
+    <div>
+      <div class="chart-sum"><div><b>{{ number_format($realtime['total']) }}</b><span>زائر في آخر 30 دقيقة</span></div><div><b>{{ number_format(end($realtime['minutes']) ?: 0) }}</b><span>آخر دقيقة</span></div></div>
+      <div class="chart" style="height:110px" role="img" aria-label="الزوار في كل دقيقة آخر 30 دقيقة">
+        @foreach($realtime['minutes'] ?? [] as $i => $v)
+          <div class="bar {{ $loop->last ? 'today' : '' }}" tabindex="0"><span style="height:{{ max(1, round($v / $rtMax * 100)) }}%"></span><em class="tip" style="font-style:normal">{{ $loop->last ? 'الدقيقة دي' : 'من '.(29 - $i).' دقيقة' }}: {{ $v }} زائر</em></div>
+        @endforeach
+      </div>
+      <div class="chart-x" aria-hidden="true"><span style="text-align:right">قبل 30 دقيقة</span><span style="text-align:left">دلوقتي</span></div>
+      @php $rtPages = collect($realtime['pages'])->filter(fn ($r) => filled($r['d'][0] ?? null)); @endphp
+      @if($rtPages->isNotEmpty())
+        <h3 class="small muted" style="margin:16px 0 4px">بيتفرجوا على إيه</h3>
+        <ol class="rank">@foreach($rtPages as $r)<li><a title="{{ $r['d'][0] }}">{{ $r['d'][0] }}</a><span class="v">{{ (int) $r['m'][0] }} زائر</span></li>@endforeach</ol>
+      @endif
+    </div>
+    <div>
+      <h3 class="small muted" style="margin:0 0 4px">منين</h3>
+      <ol class="rank">@forelse($realtime['countries'] ?? [] as $c)<li><a>{{ L::country($c['d'][0] ?? '', $c['d'][1] ?? null) }}</a><span class="v">{{ (int) $c['m'][0] }}</span></li>@empty<li class="empty" style="display:block">مفيش حد دلوقتي.</li>@endforelse</ol>
+      <h3 class="small muted" style="margin:16px 0 4px">بأنهي جهاز</h3>
+      <ol class="rank">@foreach($realtime['devices'] ?? [] as $d)<li><a>{{ L::device($d['d'][0] ?? '') }}</a><span class="v">{{ (int) $d['m'][0] }}</span></li>@endforeach</ol>
+    </div>
+  </div>
+</section>
+@endif
 
 <section class="card">
   <div class="card-h"><h2>الزوار كل يوم</h2></div>
@@ -65,12 +94,6 @@
         @endforelse
       </table></div>
     </section>
-    @if($realtime && $realtime['pages'])
-    <section class="card">
-      <div class="card-h"><h2>بيتفرجوا على إيه دلوقتي</h2></div>
-      <ol class="rank">@foreach($realtime['pages'] as $r)@continue(blank($r['d'][0] ?? null))<li><a title="{{ $r['d'][0] }}">{{ $r['d'][0] }}</a><span class="v">{{ (int) $r['m'][0] }} زائر</span></li>@endforeach</ol>
-    </section>
-    @endif
   </div>
   <div>
     <section class="card">

@@ -42,7 +42,16 @@ class GoogleReportsTest extends TestCase
                     'device' => [$row(['MOBILE'], 90), $row(['DESKTOP'], 30)],
                 }]);
             },
-            'analyticsdata.googleapis.com/*:runRealtimeReport' => Http::response(['rows' => [['dimensionValues' => [], 'metricValues' => [['value' => '7']]]]]),
+            'analyticsdata.googleapis.com/*:runRealtimeReport' => function ($req) {
+                $dims = array_column($req['dimensions'] ?? [], 'name');
+
+                return Http::response(['rows' => [[
+                    'dimensionValues' => array_map(fn ($d) => ['value' => match ($d) {
+                        'minutesAgo' => '00', 'unifiedScreenName' => 'وظائف جدة الآن', 'countryId' => 'KW', 'country' => 'Kuwait', default => 'mobile',
+                    }], $dims),
+                    'metricValues' => [['value' => '7']],
+                ]]]);
+            },
             'analyticsdata.googleapis.com/*' => function ($req) {
                 $dims = array_column($req['dimensions'] ?? [], 'name');
                 $metrics = array_column($req['metrics'] ?? [], 'name');
@@ -79,7 +88,7 @@ class GoogleReportsTest extends TestCase
         Http::assertSent(fn ($r) => str_contains($r->url(), 'properties/558117515:runReport'));
 
         $this->get('/admin/search-console')->assertOk()->assertSee('وظائف الرياض')->assertSee('السعودية')->assertSee('موبايل')->assertSee('120');
-        $this->get('/admin/analytics')->assertOk()->assertSee('بحث جوجل وغيره')->assertSee('مصر')->assertSee('كل الوظائف')->assertSee('على الموقع دلوقتي');
+        $this->get('/admin/analytics')->assertOk()->assertSee('بحث جوجل وغيره')->assertSee('مصر')->assertSee('كل الوظائف')->assertSee('على الموقع دلوقتي')->assertSee('وظائف جدة الآن')->assertSee('الكويت');
         $page = $this->get('/admin/google/settings')->assertOk()->assertSee('reader@wazafna.iam.gserviceaccount.com');
         $page->assertDontSee('PRIVATE KEY');
     }
@@ -96,6 +105,14 @@ class GoogleReportsTest extends TestCase
         $this->put('/admin/google/settings', ['key' => $this->keyJson(), 'site' => 'sc-domain:wazafna.com', 'property' => '558117515'])
             ->assertSessionHas('err');
         $this->get('/admin/search-console')->assertOk()->assertSee('مالوش صلاحية على Search Console');
+    }
+
+    public function test_analytics_syncs_every_ten_minutes_and_search_console_hourly(): void
+    {
+        $events = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())->map->command->filter(fn ($c) => str_contains((string) $c, 'google-sync'))->values();
+        $this->assertCount(2, $events);
+        $this->assertTrue($events->contains(fn ($c) => str_contains($c, '--only=ga')));
+        $this->assertTrue($events->contains(fn ($c) => str_contains($c, '--only=gsc')));
     }
 
     public function test_sync_command_does_nothing_without_key(): void

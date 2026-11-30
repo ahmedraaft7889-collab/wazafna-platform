@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 
 class GoogleSync extends Command
 {
-    protected $signature = 'wazafna:google-sync';
+    protected $signature = 'wazafna:google-sync {--only= : gsc أو ga}';
 
     protected $description = 'يسحب تقارير سيرش كونسول وأناليتكس للوحة التحكم';
 
@@ -19,7 +19,7 @@ class GoogleSync extends Command
 
             return self::SUCCESS;
         }
-        foreach (Reports::sync() as $src => $msg) {
+        foreach (Reports::sync($this->option('only') ? [$this->option('only')] : ['gsc', 'ga']) as $src => $msg) {
             $this->warn("$src: $msg");
         }
         $this->info('done');

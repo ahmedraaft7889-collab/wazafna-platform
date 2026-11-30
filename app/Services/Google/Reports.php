@@ -14,10 +14,10 @@ class Reports
     public const DAYS = 28;
 
     /** بيسحب كل حاجة. بيرجع الأخطاء [source => message] */
-    public static function sync(): array
+    public static function sync(array $only = ['gsc', 'ga']): array
     {
         $errors = [];
-        foreach (['gsc' => fn () => self::syncGsc(), 'ga' => fn () => self::syncGa()] as $src => $fn) {
+        foreach (array_intersect_key(['gsc' => fn () => self::syncGsc(), 'ga' => fn () => self::syncGa()], array_flip($only)) as $src => $fn) {
             try {
                 $fn();
                 self::store($src.'.status', ['ok' => true]);
@@ -145,6 +145,15 @@ class Reports
         self::store('ga.devices', self::ga(['deviceCategory'], ['activeUsers'], limit: 5, orderMetric: 'activeUsers'));
     }
 
+    /** الزوار في كل دقيقة من آخر 30 دقيقة (الأقدم الأول) */
+    private static function realtimeMinutes(): array
+    {
+        $rows = collect(self::ga(['minutesAgo'], ['activeUsers'], limit: 30, method: 'runRealtimeReport'))
+            ->mapWithKeys(fn ($r) => [(int) $r['d'][0] => (int) $r['m'][0]]);
+
+        return array_map(fn ($m) => $rows[$m] ?? 0, range(29, 0));
+    }
+
     /** الزوار اللي على الموقع دلوقتي (آخر 30 دقيقة). null لو مش متاح */
     public static function realtime(): ?array
     {
@@ -152,12 +161,18 @@ class Reports
             return null;
         }
 
-        $r = Cache::remember('google.realtime', 60, function () {
+        $r = Cache::remember('google.realtime', 30, function () {
             try {
-                $total = (int) (self::ga([], ['activeUsers'], limit: 1, method: 'runRealtimeReport')[0]['m'][0] ?? 0);
-                $pages = self::ga(['unifiedScreenName'], ['activeUsers'], limit: 5, orderMetric: 'activeUsers', method: 'runRealtimeReport');
+                $rt = fn ($dims, $limit) => self::ga($dims, ['activeUsers'], limit: $limit, orderMetric: $dims ? 'activeUsers' : null, method: 'runRealtimeReport');
+                $total = (int) ($rt([], 1)[0]['m'][0] ?? 0);
 
-                return ['total' => $total, 'pages' => $pages];
+                return [
+                    'total' => $total,
+                    'pages' => $rt(['unifiedScreenName'], 8),
+                    'countries' => $rt(['countryId', 'country'], 5),
+                    'devices' => $rt(['deviceCategory'], 3),
+                    'minutes' => self::realtimeMinutes(),
+                ];
             } catch (\Throwable) {
                 return ['failed' => true]; // بيتكاش برضه عشان مانضربش جوجل كل 8 ثواني
             }
