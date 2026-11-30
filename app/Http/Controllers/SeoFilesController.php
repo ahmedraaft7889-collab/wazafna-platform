@@ -24,10 +24,11 @@ class SeoFilesController extends Controller
         // كل بوت بيقرا المجموعة بتاعته بس، فالممنوعات لازم تتكرر جوه كل مجموعة
         $private = ['Disallow: /admin', 'Disallow: /employer/', 'Disallow: /webhooks/', 'Disallow: /*?q='];
         $lines = ['User-agent: *', 'Allow: /', ...$private, ''];
-        foreach (['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended'] as $bot) {
+        foreach (['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Bingbot', 'DuckAssistBot', 'Amazonbot', 'meta-externalagent', 'MistralAI-User', 'YouBot', 'CCBot'] as $bot) {
             $lines = [...$lines, "User-agent: {$bot}", 'Allow: /', ...$private, ''];
         }
         $lines[] = 'Sitemap: '.url('/sitemap.xml');
+        $lines[] = '# ملخص الموقع للذكاء الاصطناعي: '.url('/llms.txt').' و '.url('/llms-full.txt');
 
         return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
@@ -67,7 +68,10 @@ class SeoFilesController extends Controller
                 '## صفحات أساسية', '',
                 '- [أحدث الوظائف]('.route('jobs.index').'): كل الوظائف المفتوحة، محدثة يوميًا',
                 '- [الشركات]('.route('companies.index').'): صفحة لكل شركة بوظائفها المفتوحة',
-                '- [المقالات]('.route('blog.index').'): نصايح السيرة الذاتية والمقابلات وقوانين العمل', '',
+                '- [المقالات]('.route('blog.index').'): نصايح السيرة الذاتية والمقابلات وقوانين العمل',
+                '- [أرقام سوق العمل]('.route('stats').'): عدد الوظائف المفتوحة حسب الدولة والمدينة والتخصص ومتوسط الرواتب، بيتحدث كل ساعة',
+                '- [المحتوى الكامل]('.url('/llms-full.txt').'): كل الوظائف المفتوحة والمقالات بنص كامل', '',
+                'كل وظيفة ومقالة ليها نسخة Markdown: ضيف .md في آخر الرابط.', '',
                 '## الوظائف حسب الدولة', ''];
             foreach (Country::where('active', true)->orderBy('sort')->get() as $c) {
                 $lines[] = "- [وظائف {$c->name}](".route('jobs.place', $c->slug).')';
@@ -113,7 +117,7 @@ class SeoFilesController extends Controller
             'companies' => Company::withCount(['jobs' => fn ($q) => $q->open()])->get()
                 ->filter(fn ($c) => $c->isIndexable($c->jobs_count))->map(fn ($c) => [$c->url(), $c->updated_at]),
             'posts' => Post::published()->get()->map(fn ($p) => [$p->url(), $p->updated_at]),
-            'pages' => Page::where('status', 'published')->whereNotIn('slug', array_keys(config('wazafna.legacy_pages')))->get()->map(fn ($p) => [$p->url(), $p->updated_at])->prepend([url('/'), null]),
+            'pages' => Page::where('status', 'published')->whereNotIn('slug', array_keys(config('wazafna.legacy_pages')))->get()->map(fn ($p) => [$p->url(), $p->updated_at])->prepend([route('stats'), now()])->prepend([url('/'), null]),
             default => abort(404),
         };
 

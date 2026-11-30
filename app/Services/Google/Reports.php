@@ -57,12 +57,13 @@ class Reports
 
     /* ---------------- Search Console ---------------- */
 
-    public static function gsc(array $dims, string $start, string $end, int $limit = 25): array
+    public static function gsc(array $dims, string $start, string $end, int $limit = 25, array $filters = []): array
     {
         $site = rawurlencode((string) config('services.google.gsc_site'));
         $res = GoogleApi::post("https://www.googleapis.com/webmasters/v3/sites/{$site}/searchAnalytics/query", array_filter([
             'startDate' => $start, 'endDate' => $end, 'dimensions' => $dims ?: null,
             'rowLimit' => $limit, 'dataState' => 'all',
+            'dimensionFilterGroups' => $filters ? [['filters' => $filters]] : null,
         ]));
 
         return array_map(fn ($r) => [
@@ -96,6 +97,38 @@ class Reports
         self::store('gsc.pages', self::gsc(['page'], $start, $end, 50));
         self::store('gsc.countries', self::gsc(['country'], $start, $end, 10));
         self::store('gsc.devices', self::gsc(['device'], $start, $end, 5));
+    }
+
+    /** مصادر الذكاء الاصطناعي: الاسم اللي بيظهر ← نمط المصدر في أناليتكس */
+    public const AI_SOURCES = [
+        'ChatGPT' => '/chatgpt|openai/i', 'Perplexity' => '/perplexity/i', 'Gemini' => '/gemini|bard/i',
+        'Copilot' => '/copilot|bing\.com\/chat|edgeservices/i', 'Claude' => '/claude\.ai|anthropic/i',
+        'DeepSeek' => '/deepseek/i', 'Grok' => '/grok|x\.ai/i', 'Meta AI' => '/meta\.ai/i', 'You.com' => '/you\.com/i',
+    ];
+
+    /** زيارات جاية من الذكاء الاصطناعي آخر 28 يوم: لكل أداة + أكتر صفحات بتوصلها */
+    private static function aiTraffic(): array
+    {
+        $rows = self::ga(['sessionSource', 'landingPage'], ['sessions'], limit: 2000, orderMetric: 'sessions');
+        $tools = [];
+        $pages = [];
+        $total = 0;
+        foreach ($rows as $r) {
+            [$src, $page] = $r['d'] + [null, null];
+            $name = null;
+            foreach (self::AI_SOURCES as $label => $re) {
+                if (preg_match($re, (string) $src)) { $name = $label; break; }
+            }
+            if (! $name) continue;
+            $n = (int) ($r['m'][0] ?? 0);
+            $total += $n;
+            $tools[$name] = ($tools[$name] ?? 0) + $n;
+            $pages[$page] = ($pages[$page] ?? 0) + $n;
+        }
+        arsort($tools);
+        arsort($pages);
+
+        return ['total' => $total, 'tools' => $tools, 'pages' => array_slice($pages, 0, 15, true)];
     }
 
     /* ---------------- Analytics (GA4) ---------------- */
@@ -140,6 +173,7 @@ class Reports
         self::store('ga.daily', $days);
         self::store('ga.sources', self::ga(['sessionDefaultChannelGroup'], ['sessions', 'activeUsers'], limit: 10, orderMetric: 'sessions'));
         self::store('ga.referrers', self::ga(['sessionSource'], ['sessions'], limit: 10, orderMetric: 'sessions'));
+        self::store('ga.ai', self::aiTraffic());
         self::store('ga.pages', self::ga(['pagePath', 'pageTitle'], ['screenPageViews', 'activeUsers'], limit: 30, orderMetric: 'screenPageViews'));
         self::store('ga.countries', self::ga(['countryId', 'country'], ['activeUsers'], limit: 10, orderMetric: 'activeUsers'));
         $cities = self::ga(['city', 'countryId'], ['activeUsers'], limit: 250, orderMetric: 'activeUsers');

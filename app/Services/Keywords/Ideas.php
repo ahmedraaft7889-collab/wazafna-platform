@@ -155,6 +155,21 @@ class Ideas
         }
         usort($out, fn ($a, $b) => $b['gain'] <=> $a['gain'] ?: $b['impr'] <=> $a['impr']);
         Reports::store('kw.gsc', array_slice($out, 0, 300));
+
+        // الصفحات اللي نازلة: آخر 28 يوم مقارنة بالـ 28 اللي قبلهم
+        $now = collect(Reports::gsc(['page'], now($tz)->subDays(27)->toDateString(), now($tz)->toDateString(), 1000))->keyBy(fn ($r) => $r['k'][0]);
+        $prev = collect(Reports::gsc(['page'], now($tz)->subDays(55)->toDateString(), now($tz)->subDays(28)->toDateString(), 1000))->keyBy(fn ($r) => $r['k'][0]);
+        $decay = [];
+        foreach ($prev as $url => $p) {
+            $n = $now[$url] ?? ['clicks' => 0, 'impr' => 0, 'pos' => 0];
+            $drop = $p['clicks'] ? round(($p['clicks'] - $n['clicks']) / $p['clicks'] * 100) : 0;
+            $posLoss = $n['pos'] && $p['pos'] ? round($n['pos'] - $p['pos'], 1) : 0;
+            if (($p['clicks'] >= 10 && $drop >= 30) || ($p['impr'] >= 100 && $posLoss >= 3)) {
+                $decay[] = ['url' => $url, 'clicks' => $n['clicks'], 'prev_clicks' => $p['clicks'], 'drop' => $drop, 'pos' => $n['pos'], 'prev_pos' => $p['pos']];
+            }
+        }
+        usort($decay, fn ($a, $b) => ($b['prev_clicks'] - $b['clicks']) <=> ($a['prev_clicks'] - $a['clicks']));
+        Reports::store('kw.decay', array_slice($decay, 0, 100));
     }
 
     /* ---------------- مطابقة مع محتوى الموقع ---------------- */

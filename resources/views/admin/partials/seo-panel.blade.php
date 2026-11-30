@@ -36,6 +36,9 @@
   <div class="seo-stats small muted" data-stats></div>
   <ul class="checks" data-checks></ul>
 
+  <h2 style="margin-top:16px">بيانات جوجل</h2>
+  <div class="insights" data-insights><p class="muted small">بتحمل…</p></div>
+
   <h2 style="margin-top:16px">روابط داخلية مقترحة</h2>
   <div class="muted small" style="margin-bottom:6px">حدد كلمة في المحتوى ودوس "اربط"، أو دوس من غير تحديد يتحط في مكان المؤشر.</div>
   <ul class="links" data-links><li class="muted small">هتظهر لما تكتب الكلمة المفتاحية أو العنوان.</li></ul>
@@ -60,6 +63,10 @@
 .links{list-style:none;padding:0;margin:0}.links li{display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid #f1f5f9;font-size:14px}
 .links li span{flex:1;min-width:0}.links li .badge{flex:none}.links li.done span{color:var(--muted);text-decoration:line-through}
 .seo-stats{display:flex;flex-wrap:wrap;gap:4px 12px}
+.insights h3{font-size:14px;margin:12px 0 2px}.insights p{margin:0 0 6px}
+.ins{list-style:none;padding:0;margin:0}.ins li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0;border-top:1px solid #f1f5f9;font-size:14px}
+.ins li>span:first-child{flex:1;min-width:0}.ins li.ok>span:first-child{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:13px;padding:3px 9px;border-radius:999px;background:#f1f5f9;color:var(--ink)}.chip.ok{background:#e8f6ee;color:#0f7a3d}
 </style>
 @endpush
 @push('scripts')

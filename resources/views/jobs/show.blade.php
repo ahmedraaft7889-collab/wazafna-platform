@@ -6,6 +6,7 @@
   'ogType' => 'article',
   'ogImage' => $job->image ?: $job->company?->logo,
   'schema' => $schema,
+  'markdown' => route('jobs.md', [$job->placeSlug(), $job->pathSlug()]),
 ])
 
 @php

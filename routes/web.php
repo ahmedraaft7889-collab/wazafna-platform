@@ -17,6 +17,12 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 
 // الوظائف: /jobs  ،  /jobs/riyadh  ،  /jobs/riyadh/education  ،  /jobs/riyadh/arabic-teacher-10405
+// نسخ Markdown للذكاء الاصطناعي (لازم قبل روابط الصفحات العادية)
+Route::get('/jobs/{place}/{job}.md', [\App\Http\Controllers\GeoController::class, 'jobMd'])
+    ->where(['place' => '[a-z0-9-]+', 'job' => '([a-z0-9-]+-)?[0-9]+'])->name('jobs.md');
+Route::get('/blog/{slug}.md', [\App\Http\Controllers\GeoController::class, 'postMd'])->where('slug', '[a-z0-9-]+')->name('blog.md');
+Route::get('/jobs-stats', [\App\Http\Controllers\GeoController::class, 'stats'])->name('stats');
+
 Route::get('/jobs', [JobController::class, 'index'])->name('jobs.index');
 Route::get('/jobs/{place}', [JobController::class, 'place'])->where('place', '[a-z0-9-]+')->name('jobs.place');
 Route::get('/jobs/{place}/{job}', [JobController::class, 'show'])
@@ -67,6 +73,8 @@ Route::post('/ad-event', AdStatController::class)->middleware('throttle:120,1')-
 // السيو والذكاء الاصطناعي
 Route::get('/robots.txt', [SeoFilesController::class, 'robots']);
 Route::get('/llms.txt', [SeoFilesController::class, 'llms']);
+Route::get('/llms-full.txt', [\App\Http\Controllers\GeoController::class, 'llmsFull']);
+Route::get('/{key}.txt', [\App\Http\Controllers\GeoController::class, 'indexNowKey'])->where('key', '[a-f0-9]{32}');
 Route::get('/ads.txt', [SeoFilesController::class, 'ads']);
 Route::get('/feed', [SeoFilesController::class, 'feed']);
 Route::get('/sitemap.xml', [SeoFilesController::class, 'index']);

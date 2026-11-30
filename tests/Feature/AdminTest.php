@@ -228,12 +228,13 @@ class AdminTest extends TestCase
         $weak = $this->actingAs($this->staff('editor'))->postJson('/admin/seo/analyze', ['type' => 'post', 'title' => 'محاسب'])
             ->assertOk()->assertJsonStructure(['score', 'checks' => [['key', 'status', 'message', 'weight']], 'preview', 'stats', 'links'])->json();
 
-        $body = '<p>وظائف محاسب في الرياض متاحة اليوم.</p>'.str_repeat('<h2>وظائف محاسب في الرياض</h2><p>'.str_repeat('كلمة ', 140).'وظائف محاسب في الرياض.</p>', 6)
+        $body = '<p>وظائف محاسب في الرياض متاحة اليوم براتب من 6000 لـ 9000 ريال في 2026.</p>'.str_repeat('<h2>وظائف محاسب في الرياض</h2><p>'.str_repeat('كلمة ', 140).'وظائف محاسب في الرياض.</p>', 6)
             .'<p><a href="/jobs/riyadh">وظائف الرياض</a> <a href="/field/finance">المالية</a> <a href="/blog/x">مقال</a> <a href="https://hrsd.gov.sa">الوزارة</a></p>';
         $strong = $this->actingAs($this->staff('editor'))->postJson('/admin/seo/analyze', [
             'type' => 'post', 'title' => 'وظائف محاسب في الرياض: الرواتب والشروط وطريقة التقديم',
             'seo_description' => 'كل وظائف محاسب في الرياض المتاحة اليوم: الرواتب المتوقعة، الشروط المطلوبة، وأفضل الشركات اللي بتوظف محاسبين، وطريقة التقديم خطوة بخطوة.',
             'slug' => 'accountant-jobs-riyadh', 'focus_keyword' => 'وظائف محاسب في الرياض', 'content' => $body, 'cover' => '/x.jpg',
+            'excerpt' => 'وظائف محاسب في الرياض متاحة اليوم براتب من 6000 لـ 9000 ريال، والتقديم أونلاين من صفحة كل وظيفة.',
         ])->assertOk()->json();
 
         $this->assertLessThan(40, $weak['score']);

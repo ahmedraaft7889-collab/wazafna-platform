@@ -20,3 +20,5 @@ Artisan::command('inspire', function () {
 \Illuminate\Support\Facades\Schedule::command('wazafna:keywords --only=trends')->hourlyAt(41)->withoutOverlapping(15);
 \Illuminate\Support\Facades\Schedule::command('wazafna:keywords --only=gsc')->dailyAt('05:35')->timezone('Asia/Riyadh')->withoutOverlapping(20);
 \Illuminate\Support\Facades\Schedule::command('wazafna:keywords --only=suggest')->dailyAt('04:15')->timezone('Asia/Riyadh')->withoutOverlapping(30);
+\Illuminate\Support\Facades\Schedule::command('wazafna:check-links')->dailyAt('03:20')->timezone('Asia/Riyadh')->withoutOverlapping(60);
+\Illuminate\Support\Facades\Schedule::command('wazafna:indexnow')->everyTenMinutes()->withoutOverlapping(9);
