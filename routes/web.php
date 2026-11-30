@@ -54,7 +54,7 @@ Route::post('/contact', [ContactController::class, 'send'])->middleware('throttl
 
 // تنبيهات الوظايف والنشرة البريدية
 Route::get('/alerts', [AlertController::class, 'create'])->name('alerts.create');
-Route::post('/alerts', [AlertController::class, 'store'])->name('alerts.store');
+Route::post('/alerts', [AlertController::class, 'store'])->middleware('throttle:10,10')->name('alerts.store');
 Route::get('/alerts/confirm/{token}', [AlertController::class, 'confirm'])->where('token', '[A-Za-z0-9]+')->name('alerts.confirm');
 Route::get('/alerts/manage/{token}', [AlertController::class, 'edit'])->where('token', '[A-Za-z0-9]+')->name('alerts.edit');
 Route::put('/alerts/manage/{token}', [AlertController::class, 'update'])->where('token', '[A-Za-z0-9]+')->name('alerts.update');
