@@ -77,4 +77,20 @@ class AccountTest extends TestCase
         $job->update(['category_id' => $gov->id]); // تغيير الأساسي بيشيل القديم
         $this->assertEqualsCanonicalizing([$gov->id], $job->categories()->pluck('categories.id')->all());
     }
+
+    public function test_admin_saves_smtp_settings_and_site_switches_to_smtp(): void
+    {
+        $admin = User::create(['name' => 'أحمد', 'email' => 'admin@example.com', 'password' => 'secret-123', 'role' => 'admin']);
+        $this->actingAs($admin)->get('/admin/mail/settings')->assertOk()->assertSee('smtp-relay.brevo.com', false)->assertSee('info@wazafna.com');
+        $this->put('/admin/mail/settings', ['s' => ['mail_host' => 'smtp-relay.brevo.com', 'mail_port' => '587', 'mail_username' => 'u@x.test', 'mail_password' => 'key-123456',
+            'mail_from_address' => 'info@wazafna.com', 'mail_from_name' => 'وظفنا']])->assertSessionHas('ok');
+        $this->assertDatabaseHas('settings', ['key' => 'mail_password']);
+        $this->assertStringNotContainsString('key-123456', (string) \DB::table('settings')->where('key', 'mail_password')->value('value'));
+
+        config(['mail.default' => 'sendmail']);
+        \App\Support\Settings::apply();
+        $this->assertSame('smtp', config('mail.default'));
+        $this->assertSame('info@wazafna.com', config('mail.from.address'));
+        $this->get('/admin/mail/settings')->assertSee('••••3456');
+    }
 }
