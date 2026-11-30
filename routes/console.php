@@ -17,3 +17,6 @@ Artisan::command('inspire', function () {
 // تقارير اللوحة: أناليتكس كل 10 دقايق، سيرش كونسول كل ساعة (جوجل نفسه بيحدّثه متأخر)
 \Illuminate\Support\Facades\Schedule::command('wazafna:google-sync --only=ga')->everyTenMinutes()->withoutOverlapping(9);
 \Illuminate\Support\Facades\Schedule::command('wazafna:google-sync --only=gsc')->hourlyAt(23)->withoutOverlapping(20);
+\Illuminate\Support\Facades\Schedule::command('wazafna:keywords --only=trends')->hourlyAt(41)->withoutOverlapping(15);
+\Illuminate\Support\Facades\Schedule::command('wazafna:keywords --only=gsc')->dailyAt('05:35')->timezone('Asia/Riyadh')->withoutOverlapping(20);
+\Illuminate\Support\Facades\Schedule::command('wazafna:keywords --only=suggest')->dailyAt('04:15')->timezone('Asia/Riyadh')->withoutOverlapping(30);

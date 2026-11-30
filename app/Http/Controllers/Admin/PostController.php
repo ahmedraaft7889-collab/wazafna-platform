@@ -28,7 +28,11 @@ class PostController extends Controller
 
     public function create()
     {
-        return $this->form(new Post(['status' => 'published', 'published_at' => now()]));
+        $post = new Post(['status' => 'published', 'published_at' => now()]);
+        // جاي من صفحة فرص الكلمات: العنوان متعبّي بالكلمة
+        $post->title = mb_substr((string) request('title', ''), 0, 190) ?: null;
+
+        return $this->form($post);
     }
 
     public function store(Request $request)

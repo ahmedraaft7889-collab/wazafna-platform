@@ -47,7 +47,7 @@ class Reports
         return [$r?->fetched_at ? \Illuminate\Support\Carbon::parse($r->fetched_at) : null, $r?->error];
     }
 
-    private static function store(string $key, array $data): void
+    public static function store(string $key, array $data): void
     {
         DB::table('google_reports')->updateOrInsert(['key' => $key], [
             'data' => json_encode($data, JSON_UNESCAPED_UNICODE), 'error' => null,
@@ -57,7 +57,7 @@ class Reports
 
     /* ---------------- Search Console ---------------- */
 
-    private static function gsc(array $dims, string $start, string $end, int $limit = 25): array
+    public static function gsc(array $dims, string $start, string $end, int $limit = 25): array
     {
         $site = rawurlencode((string) config('services.google.gsc_site'));
         $res = GoogleApi::post("https://www.googleapis.com/webmasters/v3/sites/{$site}/searchAnalytics/query", array_filter([
