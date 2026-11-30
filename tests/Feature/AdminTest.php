@@ -52,6 +52,16 @@ class AdminTest extends TestCase
         $this->get('/admin')->assertOk()->assertSee('شغل السيو المستني');
     }
 
+    public function test_dashboard_shows_google_summary_cards(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        \App\Services\Google\Reports::store('gsc.totals', ['now' => ['clicks' => 120, 'impr' => 5000], 'prev' => ['clicks' => 100, 'impr' => 4000]]);
+        \App\Services\Google\Reports::store('kw.gsc', [['q' => 'وظائف الرياض', 'page' => 'https://wazafna.com/jobs/riyadh', 'clicks' => 3, 'impr' => 400, 'pos' => 7.4, 'gain' => 37]]);
+        $this->actingAs($admin)->get('/admin')->assertOk()
+            ->assertSee('جوجل آخر 28 يوم')->assertSee('+20%')
+            ->assertSee('كلمات قريبة من الصفحة الأولى')->assertSee('وظائف الرياض');
+    }
+
     public function test_login_is_rate_limited(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

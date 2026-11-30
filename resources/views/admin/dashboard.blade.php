@@ -51,6 +51,30 @@
       </ol>
     </section>
 
+    @if($google)
+    @if($google['tiles'])
+    <section class="card">
+      <div class="card-h"><h2>جوجل آخر 28 يوم</h2><a class="more" href="{{ route('admin.google.ga') }}">التفاصيل</a></div>
+      <div class="g-tiles">
+        @foreach($google['tiles'] as [$label, $n, $d, $url])
+          <a href="{{ $url }}"><span>{{ $label }}</span><b>{{ number_format($n) }}</b>@if($d !== null)<em style="color:{{ $d >= 0 ? 'var(--green)' : 'var(--red)' }}">{{ $d >= 0 ? '+' : '' }}{{ $d }}%</em>@endif</a>
+        @endforeach
+      </div>
+    </section>
+    @endif
+    @if($google['kw'])
+    <section class="card">
+      <div class="card-h"><h2>كلمات قريبة من الصفحة الأولى</h2><a class="more" href="{{ route('admin.keywords', ['tab' => 'gsc']) }}">كل الفرص</a></div>
+      <ol class="rank">
+        @foreach($google['kw'] as $k)
+          <li><a href="{{ $k['page'] }}" target="_blank" rel="noopener" title="{{ $k['page'] }}">{{ $k['q'] }}</a><span class="v" title="الترتيب الحالي · مرات الظهور">#{{ round($k['pos']) }} · {{ number_format($k['impr']) }} ظهور</span></li>
+        @endforeach
+      </ol>
+      <p class="muted small" style="margin:10px 0 0">لو حسّنت الصفحة دي للكلمة، ممكن تطلع في أول 3 نتايج وتجيب ضغطات أكتر.</p>
+    </section>
+    @endif
+    @endif
+
   </div>
 
   <div>

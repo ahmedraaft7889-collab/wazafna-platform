@@ -304,3 +304,9 @@ a.kpi:hover{color:var(--ink);box-shadow:var(--sh);transform:translateY(-1px);bor
 .kw-do .btn{min-height:30px;padding:4px 10px;font-size:12px}
 .kw-heat{display:inline-block;width:60px;height:6px;border-radius:3px;background:var(--sunken);vertical-align:middle;overflow:hidden}
 .kw-heat i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.g-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.g-tiles a{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none}
+.g-tiles a:hover{border-color:var(--blue)}
+.g-tiles span{font-size:13px;color:var(--muted)}
+.g-tiles b{font-size:22px}
+.g-tiles em{font-style:normal;font-size:12px;font-weight:600}
