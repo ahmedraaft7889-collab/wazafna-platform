@@ -18,6 +18,15 @@ class HomeController extends Controller
         if ($request->filled('s')) {
             return redirect()->route('jobs.index', ['q' => (string) $request->input('s')], 301);
         }
+        // الروابط المختصرة القديمة /?p=123 و /?page_id=123
+        if ($wpId = (int) ($request->query('p') ?: $request->query('page_id'))) {
+            $target = \App\Models\Post::where('wp_id', $wpId)->first()?->url()
+                ?? \App\Models\JobListing::where('wp_id', $wpId)->first()?->url()
+                ?? (($page = \App\Models\Page::where('wp_id', $wpId)->first()) ? url('/'.$page->slug) : null);
+            if ($target) {
+                return redirect($target, 301);
+            }
+        }
         $with = ['company', 'location', 'country', 'category'];
         $countries = Country::where('active', true)->withCount(['jobs' => fn ($q) => $q->open()])->orderBy('sort')->get();
         // الدولة اللي فيها أكتر وظايف هي اللي بنعرض مدنها وصورتها في الهيرو

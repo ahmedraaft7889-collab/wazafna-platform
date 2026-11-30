@@ -33,10 +33,10 @@
             @if($job->placeLabel())<span><i class="ic i-pin"></i>{{ $job->placeLabel() }}</span>@endif
             <time datetime="{{ $job->published_at?->toIso8601String() }}"><i class="ic i-clock"></i>نُشرت {{ $job->published_at?->locale('ar')->diffForHumans() }}</time>
           </div>
-          @if($job->featured || $job->urgent)
+          @if($job->featured || $job->isUrgent())
             <div class="tags" style="margin-top:10px">
               @if($job->featured)<span class="tag feat">مميزة</span>@endif
-              @if($job->urgent)<span class="tag hot">عاجل</span>@endif
+              @if($job->isUrgent())<span class="tag hot">عاجل</span>@endif
             </div>
           @endif
         </div>
@@ -51,7 +51,7 @@
         @if($job->salaryLabel())<div><i class="ic i-cash"></i><span><small>الراتب</small><b>{{ $job->salaryLabel() }}</b></span></div>@endif
         @if($job->experience)<div><i class="ic i-award"></i><span><small>الخبرة</small><b>{{ $job->experience }}</b></span></div>@endif
         @if($job->category)<div><i class="ic i-layers"></i><span><small>التخصص</small><b><a href="{{ route('jobs.field', $job->category->slug) }}">{{ $job->category->name }}</a></b></span></div>@endif
-        @if($job->validThrough())<div><i class="ic i-cal"></i><span><small>آخر موعد</small><b>{{ $job->validThrough()->locale('ar')->translatedFormat('j F Y') }}</b></span></div>@endif
+        @if($job->expires_at)<div><i class="ic i-cal"></i><span><small>آخر موعد</small><b>{{ $job->expires_at->locale('ar')->translatedFormat('j F Y') }}</b></span></div>@endif
       </div>
 
       @if($apply && !$expired)
@@ -66,7 +66,7 @@
 
     <div class="card" style="margin-top:16px">
       <h2 style="font-size:19px;margin-bottom:12px">تفاصيل الوظيفة</h2>
-      <div class="prose">{!! $job->description !!}</div>
+      <div class="prose">{!! \App\Support\Prose::clean($job->description, $job->title) !!}</div>
 
       @foreach(['tasks' => 'المهام', 'requirements' => 'الشروط', 'perks' => 'المزايا'] as $field => $label)
         @if(!empty($job->$field) && !str_contains((string) $job->description, $label))
@@ -81,7 +81,7 @@
 
   <aside class="side">
     @if($apply && !$expired)
-      <div class="card">
+      <div class="card apply-card">
         <b style="color:var(--ink);font-size:17px">مهتم بالوظيفة؟</b>
         <p class="small muted" style="margin:4px 0 12px">التقديم مجاني ومباشر مع صاحب الوظيفة.</p>
         <a class="btn apply block" href="{{ $apply }}" rel="nofollow noopener" target="_blank">{{ $applyLabel }}</a>

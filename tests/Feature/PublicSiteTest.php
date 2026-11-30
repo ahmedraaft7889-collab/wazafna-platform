@@ -67,7 +67,7 @@ class PublicSiteTest extends TestCase
         $graph = collect(json_decode($m[1], true)['@graph'])->keyBy('@type');
 
         $posting = $graph['JobPosting'];
-        $this->assertNotEmpty($posting['validThrough']);
+        $this->assertArrayNotHasKey('validThrough', $posting); // مفيش تاريخ إغلاق حقيقي
         $this->assertSame(5000, $posting['baseSalary']['value']['minValue']);
         $this->assertSame('SAR', $posting['baseSalary']['currency']);
         $this->assertSame('مدارس الرياض العالمية', $posting['hiringOrganization']['name']);
@@ -184,6 +184,42 @@ class PublicSiteTest extends TestCase
 
         $this->get('/job-location/uae/nowhere/')->assertNotFound();
         $this->get('/nothing-here/feed/')->assertNotFound();
+    }
+
+    public function test_audit_round_fixes(): void
+    {
+        // validThrough بس لو فيه تاريخ إغلاق حقيقي
+        $job = $this->makeJob(['description' => '<h1>عنوان مكرر</h1><p>نطلب محاسب قانوني.</p><img src="/a.webp">']);
+        $html = $this->get($job->url())->assertOk()->getContent();
+        $this->assertStringNotContainsString('validThrough', $html);
+        $this->assertSame(1, substr_count($html, '<h1'), 'H1 مكرر في الوظيفة');
+        $this->assertStringContainsString('<img alt="وظيفة معلمة عربي في الرياض" src="/a.webp">', $html);
+        $job->update(['expires_at' => now()->addDays(10)]);
+        $this->assertStringContainsString('validThrough', $this->get($job->url())->getContent());
+
+        // البحث بيلاقي الكلمة في الوصف والتخصص مش العنوان بس
+        $this->get('/jobs?q='.urlencode('محاسب'))->assertSee('وظيفة معلمة عربي في الرياض');
+        $this->get('/jobs?q='.urlencode('التعليم'))->assertSee('وظيفة معلمة عربي في الرياض');
+
+        // وظيفة عدّى عليها 30 يوم من غير تاريخ = مش في القوايم ولا السايت ماب
+        $old = $this->makeJob(['title' => 'وظيفة قديمة جدا', 'slug' => 'old-job', 'published_at' => now()->subDays(40), 'urgent' => true]);
+        $this->get('/jobs')->assertDontSee('وظيفة قديمة جدا');
+        $this->get('/sitemap-jobs.xml')->assertDontSee($old->url());
+        $this->assertFalse($old->isUrgent());
+
+        // روابط الووردبريس: ?p= والوسوم وتسجيل الشركات
+        $job->update(['wp_id' => 10273]);
+        $this->get('/?p=10273')->assertStatus(301)->assertRedirect($job->url());
+        $this->get('/tag/jobs-in-dubai/')->assertStatus(301)->assertRedirect('/blog');
+        $this->get('/register-company/')->assertStatus(301)->assertRedirect('/register?type=company');
+
+        // شركة ليها نبذة ومفيهاش وظايف مفتوحة: في السايت ماب. وشركة فاضية: noindex
+        $about = Company::create(['slug' => 'air-arabia', 'name' => 'العربية للطيران', 'about' => "<h2>نبذة عن العربية للطيران</h2>\n<p>شركة طيران اقتصادي.</p>"]);
+        $empty = Company::create(['slug' => 'empty-co', 'name' => 'شركة فاضية']);
+        $this->get('/sitemap-companies.xml')->assertSee($about->url())->assertDontSee($empty->url());
+        $this->get($empty->url())->assertSee('noindex', false);
+        $this->get($about->url())->assertDontSee('noindex', false);
+        $this->assertSame(1, substr_count($this->get($about->url())->getContent(), 'عن العربية للطيران</h2>'), 'عنوان النبذة مكرر');
     }
 
     public function test_sitemaps(): void
