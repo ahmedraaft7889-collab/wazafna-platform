@@ -153,9 +153,9 @@ class Seo
             '@type' => 'Organization',
             'name' => $c->name,
             'url' => $c->url(),
-            'logo' => $c->logo,
+            'logo' => $c->logo ? url($c->logo) : null,
             'sameAs' => $c->website,
-            'description' => Str::limit(strip_tags((string) $c->about), 300),
+            'description' => self::cutWords(html_entity_decode(strip_tags($c->aboutBody())), 300),
         ]);
     }
 
