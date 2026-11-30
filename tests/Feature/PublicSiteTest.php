@@ -213,13 +213,25 @@ class PublicSiteTest extends TestCase
         $this->get('/tag/jobs-in-dubai/')->assertStatus(301)->assertRedirect('/blog');
         $this->get('/register-company/')->assertStatus(301)->assertRedirect('/register?type=company');
 
-        // شركة ليها نبذة ومفيهاش وظايف مفتوحة: في السايت ماب. وشركة فاضية: noindex
-        $about = Company::create(['slug' => 'air-arabia', 'name' => 'العربية للطيران', 'about' => "<h2>نبذة عن العربية للطيران</h2>\n<p>شركة طيران اقتصادي.</p>"]);
-        $empty = Company::create(['slug' => 'empty-co', 'name' => 'شركة فاضية']);
-        $this->get('/sitemap-companies.xml')->assertSee($about->url())->assertDontSee($empty->url());
-        $this->get($empty->url())->assertSee('noindex', false);
-        $this->get($about->url())->assertDontSee('noindex', false);
-        $this->assertSame(1, substr_count($this->get($about->url())->getContent(), 'عن العربية للطيران</h2>'), 'عنوان النبذة مكرر');
+        // صفحة الشركة تتفهرس لو عندها وظايف مفتوحة أو نبذة 300 كلمة. غير كده noindex وبره السايت ماب
+        $long = Company::create(['slug' => 'air-arabia', 'name' => 'العربية للطيران', 'about' => "<h2>نبذة عن العربية للطيران</h2>\n<p>".str_repeat('شركة طيران اقتصادي ', 100).'</p>']);
+        $thin = Company::create(['slug' => 'thin-co', 'name' => 'شركة رفيعة', 'about' => '<p>نبذة قصيرة.</p>']);
+        $hiring = Company::where('slug', 'riyadh-schools')->first(); // عندها وظيفة مفتوحة
+        $this->get('/sitemap-companies.xml')->assertSee($long->url())->assertSee($hiring->url())->assertDontSee($thin->url());
+        $this->get($thin->url())->assertSee('noindex', false);
+        $this->get($long->url())->assertDontSee('noindex', false);
+        $this->get($hiring->url())->assertDontSee('noindex', false);
+        $this->assertSame(1, substr_count($this->get($long->url())->getContent(), 'عن العربية للطيران</h2>'), 'عنوان النبذة مكرر');
+
+        // اللوجوهات ليها alt، وعنوان الوظيفة الطويل بيتقصر في <title>
+        $hiring->update(['logo' => '/uploads/logo.webp']);
+        $this->get('/jobs')->assertSee('alt="شعار مدارس الرياض العالمية"', false);
+        $longJob = $this->makeJob(['title' => 'وظيفة مدير علاقات العملاء في الكويت 2026: تقديم رسمي مميز لدى بنك الكويت الوطني NBK', 'slug' => 'rm-kuwait']);
+        $this->get($longJob->url())->assertSee('<title>وظيفة مدير علاقات العملاء في الكويت 2026 | وظفنا</title>', false);
+
+        // تاريخ الانتهاء المتولّد (النشر + 30 يوم) مش موعد حقيقي
+        $this->assertTrue(\App\Console\Commands\ImportWordpress::isAutoExpiry(now()->subDays(5), now()->addDays(25)));
+        $this->assertFalse(\App\Console\Commands\ImportWordpress::isAutoExpiry(now()->subDays(5), now()->addDays(3)));
     }
 
     public function test_sitemaps(): void

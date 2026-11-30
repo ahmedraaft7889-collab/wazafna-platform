@@ -52,6 +52,34 @@ class Seo
     }
 
     /** JobPosting كاملة بكل الحقول اللي Google for Jobs بيحبها */
+    /** عنوان قصير لتاب المتصفح ونتيجة جوجل (~55 حرف): الجزء الأول قبل | أو : لو الطويل */
+    public static function shortTitle(string $title, int $max = 55): string
+    {
+        $title = trim(preg_replace('/\s+/u', ' ', $title));
+        if (mb_strlen($title) <= $max) {
+            return $title;
+        }
+        $first = trim(preg_split('/\s*[|:–]\s*/u', $title)[0]);
+        if (mb_strlen($first) >= 20 && mb_strlen($first) <= $max) {
+            return $first;
+        }
+
+        return self::cutWords($first, $max, '');
+    }
+
+    /** قص على حدود كلمة (من غير ما نكسر كلمة في النص) */
+    public static function cutWords(string $text, int $max, string $end = '…'): string
+    {
+        $text = trim(preg_replace('/\s+/u', ' ', $text));
+        if (mb_strlen($text) <= $max) {
+            return $text;
+        }
+        $cut = mb_substr($text, 0, $max);
+        $space = mb_strrpos($cut, ' ');
+
+        return rtrim($space > $max * 0.6 ? mb_substr($cut, 0, $space) : $cut, " ،,.-–|:").$end;
+    }
+
     public static function jobPosting(JobListing $job): ?array
     {
         if ($job->isExpired()) return null; // وظيفة منتهية = من غير Schema

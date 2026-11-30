@@ -110,7 +110,8 @@ class SeoFilesController extends Controller
                 ->merge(Country::where('active', true)->whereHas('jobs', fn ($q) => $q->open())->get()->map(fn ($c) => [route('jobs.place', $c->slug), null]))
                 ->merge(Location::whereHas('jobs', fn ($q) => $q->open())->get()->map(fn ($l) => [route('jobs.place', $l->slug), null]))
                 ->merge(Category::whereHas('jobs', fn ($q) => $q->open())->get()->map(fn ($c) => [route('jobs.field', $c->slug), null])),
-            'companies' => Company::indexable()->get()->map(fn ($c) => [$c->url(), $c->updated_at]),
+            'companies' => Company::withCount(['jobs' => fn ($q) => $q->open()])->get()
+                ->filter(fn ($c) => $c->isIndexable($c->jobs_count))->map(fn ($c) => [$c->url(), $c->updated_at]),
             'posts' => Post::published()->get()->map(fn ($p) => [$p->url(), $p->updated_at]),
             'pages' => Page::where('status', 'published')->whereNotIn('slug', array_keys(config('wazafna.legacy_pages')))->get()->map(fn ($p) => [$p->url(), $p->updated_at])->prepend([url('/'), null]),
             default => abort(404),

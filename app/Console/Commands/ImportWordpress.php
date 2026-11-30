@@ -197,7 +197,12 @@ class ImportWordpress extends Command
             $typeName = trim((string) (Arr::first($metas['_job_type'] ?? []) ?? Arr::first($x['types'] ?? []) ?? ''));
             [$salaryMin, $salaryMax, $salaryText] = $this->parseSalary((string) ($metas['_job_salary'] ?? $x['salary'] ?? ''));
             $applyUrl = $metas['_job_apply_url'] ?? null;
-            $expiry = $metas['_job_expiry_date'] ?: ($metas['_job_application_deadline_date'] ?? null);
+            // آخر موعد حقيقي من المصدر بس. _job_expiry_date الإضافة بتحطه لوحدها = النشر + 30 يوم
+            $published = Carbon::parse($j['date_gmt'], 'UTC');
+            $expiry = ($metas['_job_application_deadline_date'] ?? null) ?: ($metas['_job_expiry_date'] ?? null);
+            if ($expiry && ! ($metas['_job_application_deadline_date'] ?? null) && self::isAutoExpiry($published, Carbon::parse($expiry))) {
+                $expiry = null;
+            }
 
             // الوظيفة ممكن تبقى في أكتر من تخصص؛ «حكومية» نوع جهة، فالأساسي يبقى التخصص الفعلي لو موجود
             $catModels = collect($j['job_listing_category'] ?? [])->map(fn ($id) => $categories->get($id))->filter()->values();
@@ -223,7 +228,7 @@ class ImportWordpress extends Command
                 'featured' => ! empty($metas['_job_featured']),
                 'urgent' => ! empty($metas['_job_urgent']),
                 'status' => 'published',
-                'published_at' => Carbon::parse($j['date_gmt'], 'UTC'),
+                'published_at' => $published,
                 'expires_at' => $expiry ? Carbon::parse($expiry)->endOfDay() : null,
                 'image' => $this->media(Arr::get($j, '_embedded.wp:featuredmedia.0.source_url')),
             ]);
@@ -331,6 +336,12 @@ class ImportWordpress extends Command
             foreach ($res->json() as $item) yield $item;
             $page++;
         } while ($page <= $pages);
+    }
+
+    /** تاريخ انتهاء متولّد تلقائي (النشر + 30 يوم ± يوم)، مش موعد من صاحب الوظيفة */
+    public static function isAutoExpiry(Carbon $published, Carbon $expiry): bool
+    {
+        return abs($published->copy()->startOfDay()->addDays(JobListing::DEFAULT_DAYS)->diffInDays($expiry->copy()->startOfDay(), false)) <= 1;
     }
 
     private function redirect(?string $oldUrl, ?string $newPath): void
