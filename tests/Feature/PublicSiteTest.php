@@ -46,6 +46,20 @@ class PublicSiteTest extends TestCase
         $this->get('/')->assertOk()->assertSee('وظيفة معلمة عربي في الرياض')->assertSee('lang="ar" dir="rtl"', false);
     }
 
+    public function test_home_schema_ties_brand_names_to_the_site(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
+        $graph = collect(json_decode($m[1], true)['@graph']);
+        $org = $graph->firstWhere('@type', 'Organization');
+        $site = $graph->firstWhere('@type', 'WebSite');
+        $this->assertContains('موقع وظفنا', $org['alternateName']);
+        $this->assertNotContains('وظفنا دوت كوم', $org['alternateName']);   // ده موقع تاني مش بتاعنا
+        $this->assertContains('Wazafna.com', $site['alternateName']);
+        $this->assertSame('ImageObject', $org['logo']['@type']);
+        $this->assertNotEmpty($org['sameAs']);
+    }
+
     public function test_search_by_country_and_city_stays_on_jobs_page(): void
     {
         $this->makeJob();
