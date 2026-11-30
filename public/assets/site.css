@@ -319,3 +319,22 @@ a.cobox{display:flex;flex-direction:column;gap:12px;transition:border-color .15s
 .st-t{width:100%;border-collapse:collapse;font-size:15px}.st-t th,.st-t td{padding:7px 4px;border-top:1px solid var(--line);text-align:start;white-space:nowrap}.st-t th{font-weight:600;color:var(--ink)}.st-t td:last-child{text-align:end;font-weight:700}.st-t thead th{color:var(--muted);font-size:13px;border-top:0}
 .st-bar{display:block;min-width:80px;height:8px;border-radius:4px;background:var(--surface);overflow:hidden}.st-bar i{display:block;height:100%;background:var(--brand);border-radius:4px}.st-t td:nth-child(2){width:45%}.st-t.full td:nth-child(2){width:auto}
 .tldr{border-inline-start:4px solid var(--brand);background:var(--brand-50);border-radius:var(--r-sm);padding:12px 16px;margin:16px 0 0}.tldr b{color:var(--brand-700);font-size:14px}.tldr p{margin:4px 0 0;color:var(--ink);line-height:1.8}
+.ic.i-home{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8'/%3E%3Cpath d='M3 10a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E")}
+/* شريط التطبيق تحت (موبايل) */
+.tabbar{display:none}
+@media(max-width:900px){
+ :root{--tb:calc(62px + env(safe-area-inset-bottom))}
+ body{padding-bottom:var(--tb)}
+ .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset-inline:0;bottom:0;z-index:25;height:var(--tb);padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 16px -10px rgba(15,36,78,.2)}
+ .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:11.5px;font-weight:600;min-height:44px;-webkit-tap-highlight-color:transparent}
+ .tabbar a .ic{width:22px;height:22px}
+ .tabbar a[aria-current=page]{color:var(--brand)}
+ .tabbar a[aria-current=page] .ic{transform:translateY(-1px)}
+ .tabbar a:active{background:var(--brand-50)}
+ .apply-bar{position:fixed;inset-inline:0;bottom:var(--tb);z-index:24}
+ body:has(.apply-bar){padding-bottom:calc(var(--tb) + 64px)}
+ .fab{bottom:calc(var(--tb) + 14px)}body:has(.apply-bar) .fab{bottom:calc(var(--tb) + 78px)}
+ header.top .acts{display:none}
+ header.top .wrap{padding-block:8px 0}.logo img{height:30px}
+}
+@media(display-mode:standalone){header.top{padding-top:env(safe-area-inset-top)}}
