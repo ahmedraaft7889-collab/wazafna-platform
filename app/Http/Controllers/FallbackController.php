@@ -33,6 +33,33 @@ class FallbackController extends Controller
             return $redirect;
         }
 
+        // بقايا الووردبريس: /feed في آخر أي رابط، و job-location/{دولة}/{مدينة}
+        if ($fallback = $this->legacyFallback($path)) {
+            return redirect($fallback, 301);
+        }
+
         abort(404);
+    }
+
+    private function legacyFallback(string $path): ?string
+    {
+        if (preg_match('#^(.+)/feed$#u', $path, $m)) {
+            $base = $m[1];
+            if ($to = Redirect::where('from_path', $base)->value('to_path')) {
+                return $to;
+            }
+            if (Page::where('slug', $base)->exists()) {
+                return '/'.$base;
+            }
+        }
+
+        if (preg_match('#^(job-location|job-category|job-type)/[^/]+/([^/]+)$#u', $path, $m)) {
+            $child = Redirect::where('from_path', "{$m[1]}/{$m[2]}")->value('to_path');
+            if ($child) {
+                return $child;
+            }
+        }
+
+        return null;
     }
 }
