@@ -42,7 +42,7 @@ class AdminTest extends TestCase
             ->assertSessionHasErrors('email');
         $this->assertGuest();
 
-        $this->actingAs($seeker)->get('/admin')->assertForbidden();
+        $this->actingAs($seeker)->get('/admin')->assertRedirect("/admin/login");
     }
 
     public function test_staff_can_log_in_and_see_dashboard(): void

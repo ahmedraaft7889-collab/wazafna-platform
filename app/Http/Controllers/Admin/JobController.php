@@ -41,6 +41,7 @@ class JobController extends Controller
     public function store(Request $request)
     {
         $job = JobListing::create($this->validated($request));
+        $this->syncExtra($request, $job);
 
         return redirect()->route('admin.jobs.edit', $job)->with('ok', 'اتنشرت الوظيفة. '.($job->status === 'published' ? 'رابطها: '.$job->url() : ''));
     }
@@ -54,6 +55,7 @@ class JobController extends Controller
     {
         // صفحة الوظيفة بتحوّل 301 لوحدها بالـ id لو الرابط اتغير، فمش محتاجين نسجل تحويل
         $job->update($this->validated($request, $job));
+        $this->syncExtra($request, $job);
 
         return back()->with('ok', 'اتحفظت التعديلات.');
     }
@@ -93,6 +95,14 @@ class JobController extends Controller
             'locations' => Location::with('country:id,name')->orderBy('country_id')->orderBy('name')->get(['id', 'name', 'country_id']),
             'countries' => Country::orderBy('sort')->get(['id', 'name', 'currency']),
         ]);
+    }
+
+    /** تخصصات إضافية (زي «حكومية») جنب التخصص الأساسي */
+    private function syncExtra(Request $request, JobListing $job): void
+    {
+        $ids = collect((array) $request->input('extra_categories', []))->map(fn ($v) => (int) $v)
+            ->filter(fn ($v) => Category::whereKey($v)->exists())->push($job->category_id)->filter()->unique()->values();
+        $job->categories()->sync($ids->all());
     }
 
     private function validated(Request $request, ?JobListing $job = null): array

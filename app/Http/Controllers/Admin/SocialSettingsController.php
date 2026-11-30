@@ -16,6 +16,7 @@ class SocialSettingsController extends Controller
     {
         $groups = [];
         foreach (Settings::FIELDS as $key => [$net, , $label, $secret, $hint]) {
+            if ($net === 'mail') continue; // ليها صفحة لوحدها
             $groups[$net][$key] = compact('label', 'secret', 'hint') + [
                 'value' => $secret ? null : Settings::current($key),
                 'masked' => $secret ? Settings::masked($key) : null,
@@ -38,7 +39,8 @@ class SocialSettingsController extends Controller
 
         $in = $request->input('s', []);
         $clear = $request->input('clear', []);
-        foreach (Settings::FIELDS as $key => [, , , $secret]) {
+        foreach (Settings::FIELDS as $key => [$net, , , $secret]) {
+            if ($net === 'mail') continue;
             $v = trim((string) ($in[$key] ?? ''));
             if ($secret) {
                 if (! empty($clear[$key])) {

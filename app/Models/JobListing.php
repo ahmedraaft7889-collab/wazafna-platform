@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class JobListing extends Model
 {
@@ -36,6 +37,28 @@ class JobListing extends Model
 
     public function company(): BelongsTo { return $this->belongsTo(Company::class); }
     public function category(): BelongsTo { return $this->belongsTo(Category::class); }
+    /** كل تخصصات الوظيفة (الأساسي + أي تخصص تاني زي «حكومية») */
+    public function categories(): BelongsToMany { return $this->belongsToMany(Category::class); }
+
+    protected static function booted(): void
+    {
+        // التخصص الأساسي لازم يبقى دايمًا ضمن التخصصات
+        static::saved(function (self $job) {
+            $changed = $job->wasChanged('category_id');
+            if (! $changed && ! $job->wasRecentlyCreated) return;
+            $old = $job->getOriginal('category_id');
+            if ($changed && $old && $old != $job->category_id) $job->categories()->detach($old);
+            if ($job->category_id) $job->categories()->syncWithoutDetaching([$job->category_id]);
+        });
+    }
+
+    /** الوظايف اللي في أي تخصص من دول */
+    public function scopeInCategory(Builder $q, $ids): Builder
+    {
+        $ids = collect($ids)->all();
+        return $q->whereExists(fn ($e) => $e->selectRaw('1')->from('category_job_listing')
+            ->whereColumn('category_job_listing.job_listing_id', 'job_listings.id')->whereIn('category_job_listing.category_id', $ids));
+    }
     public function location(): BelongsTo { return $this->belongsTo(Location::class); }
     public function country(): BelongsTo { return $this->belongsTo(Country::class); }
     public function user(): BelongsTo { return $this->belongsTo(User::class); }

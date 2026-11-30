@@ -28,6 +28,13 @@ class Settings
         'linkedin_organization' => ['linkedin', ['services.linkedin.organization'], 'رقم صفحة الشركة', false, 'الرقم اللي في linkedin.com/company/12345678/admin'],
         'pinterest_token' => ['pinterest', ['services.pinterest.token'], 'Access Token', true, 'بصلاحية pins:write و boards:read'],
         'pinterest_board' => ['pinterest', ['services.pinterest.board'], 'رقم الـ Board', false, ''],
+        // الإيميل (نفس Brevo اللي الووردبريس بيبعت منه)
+        'mail_host' => ['mail', ['mail.mailers.smtp.host'], 'سيرفر SMTP', false, 'Brevo: smtp-relay.brevo.com'],
+        'mail_port' => ['mail', ['mail.mailers.smtp.port'], 'البورت', false, '587 (أو 465)'],
+        'mail_username' => ['mail', ['mail.mailers.smtp.username'], 'اسم الدخول (Login)', true, 'من Brevo ← SMTP & API ← SMTP، أو من إعدادات WP Mail SMTP في الووردبريس'],
+        'mail_password' => ['mail', ['mail.mailers.smtp.password'], 'مفتاح SMTP', true, 'SMTP key من Brevo (نفس اللي في WP Mail SMTP)'],
+        'mail_from_address' => ['mail', ['mail.from.address'], 'الإيميل اللي بنبعت منه', false, 'لازم يكون متوثّق في Brevo، زي info@wazafna.com'],
+        'mail_from_name' => ['mail', ['mail.from.name'], 'اسم المرسل', false, 'وظفنا'],
         'whatsapp_channel_url' => ['whatsapp', ['services.whatsapp.channel_url', 'wazafna.social.whatsapp'], 'رابط القناة', false, 'https://whatsapp.com/channel/...'],
     ];
 
@@ -51,6 +58,16 @@ class Settings
             foreach (self::FIELDS[$key][1] as $path) {
                 config([$path => $value]);
             }
+        }
+        self::useSmtpIfReady();
+    }
+
+    /** لو بيانات SMTP كاملة من اللوحة، الموقع يبعت بيها بدل sendmail */
+    public static function useSmtpIfReady(): void
+    {
+        $smtp = config('mail.mailers.smtp');
+        if (filled($smtp['host'] ?? null) && filled($smtp['username'] ?? null) && filled($smtp['password'] ?? null)) {
+            config(['mail.default' => 'smtp', 'mail.mailers.smtp.scheme' => (int) ($smtp['port'] ?? 587) === 465 ? 'smtps' : 'smtp']);
         }
     }
 

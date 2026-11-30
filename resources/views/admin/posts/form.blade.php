@@ -25,7 +25,7 @@
           @include('admin.partials.input', ['name' => 'post_category_id', 'label' => 'القسم', 'type' => 'select', 'empty' => '—', 'options' => $categories->pluck('name', 'id'), 'value' => $post->post_category_id])
         </div>
         @include('admin.partials.input', ['name' => 'published_at', 'label' => 'وقت النشر', 'type' => 'datetime-local', 'value' => $post->published_at])
-        @include('admin.partials.input', ['name' => 'cover', 'label' => 'الصورة البارزة', 'value' => $post->cover, 'ltr' => true, 'placeholder' => '/wp-content/uploads/...'])
+        @include('admin.partials.input', ['name' => 'cover', 'label' => 'الصورة البارزة', 'value' => $post->cover, 'ltr' => true, 'upload' => 1600, 'placeholder' => '/wp-content/uploads/...'])
         <button class="btn" style="width:100%;justify-content:center">{{ $post->exists ? 'احفظ التعديلات' : 'انشر المقال' }}</button>
         <div class="hint" style="text-align:center">Ctrl+S للحفظ السريع</div>
       </div>

@@ -12,6 +12,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware(['auth', 'staff'])->group(function () {
         Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
+        Route::post('media', [Admin\MediaController::class, 'store'])->middleware('throttle:60,1')->name('media.store');
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
 
         // المحتوى (المدير والمحرر)
@@ -46,6 +47,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('social/settings', [Admin\SocialSettingsController::class, 'edit'])->name('social.settings');
             Route::put('social/settings', [Admin\SocialSettingsController::class, 'update'])->name('social.settings.update');
             Route::post('social/settings/check/{network}', [Admin\SocialSettingsController::class, 'check'])->whereIn('network', ['telegram', 'facebook'])->name('social.settings.check');
+            Route::get('mail/settings', [Admin\MailSettingsController::class, 'edit'])->name('mail.settings');
+            Route::put('mail/settings', [Admin\MailSettingsController::class, 'update'])->name('mail.settings.update');
+            Route::post('mail/settings/test', [Admin\MailSettingsController::class, 'test'])->middleware('throttle:5,10')->name('mail.settings.test');
             Route::resource('redirects', Admin\RedirectController::class)->only(['index', 'store', 'destroy']);
             Route::get('ads/report', [Admin\AdSlotController::class, 'report'])->name('ads.report');
             Route::resource('ads', Admin\AdSlotController::class)->only(['index', 'edit', 'update'])->parameters(['ads' => 'ad']);

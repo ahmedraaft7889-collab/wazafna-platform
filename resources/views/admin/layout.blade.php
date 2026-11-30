@@ -72,6 +72,7 @@ input[dir=ltr]{text-align:left}
       <a class="{{ $is('admin.redirects.*') }}" href="{{ route('admin.redirects.index') }}">التحويلات 301</a>
       <a class="{{ request()->routeIs('admin.ads.index', 'admin.ads.edit') ? 'item on' : 'item' }}" href="{{ route('admin.ads.index') }}">أماكن الإعلانات</a>
       <a class="{{ $is('admin.plans.*') }}" href="{{ route('admin.plans.index') }}">الباقات</a>
+      <a class="{{ $is('admin.mail.*') }}" href="{{ route('admin.mail.settings') }}">إعدادات الإيميل</a>
       <div class="grp">التسويق</div>
       <a class="{{ $is('admin.subscribers.*') }}" href="{{ route('admin.subscribers.index') }}">المشتركين</a>
       <a class="{{ $is('admin.newsletters.*') }}" href="{{ route('admin.newsletters.index') }}">النشرة البريدية</a>

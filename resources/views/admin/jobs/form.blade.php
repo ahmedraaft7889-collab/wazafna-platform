@@ -38,6 +38,11 @@
         <div class="row">
           @include('admin.partials.input', ['name' => 'company_id', 'label' => 'الشركة', 'type' => 'select', 'empty' => '— من غير شركة —', 'options' => $companies->pluck('name', 'id'), 'value' => $job->company_id])
           @include('admin.partials.input', ['name' => 'category_id', 'label' => 'التخصص', 'type' => 'select', 'empty' => '— اختار —', 'options' => $categories->pluck('name', 'id'), 'value' => $job->category_id])
+          <div class="field" style="grid-column:1/-1">
+            <span class="lbl">تخصصات إضافية <small class="muted">(الوظيفة هتظهر في صفحاتها كمان، زي «حكومية»)</small></span>
+            @php($extra = $job->exists ? $job->categories->pluck('id')->all() : [])
+            <div style="display:flex;flex-wrap:wrap;gap:6px 16px">@foreach($categories as $c)<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" name="extra_categories[]" value="{{ $c->id }}" @checked(in_array($c->id, $extra) && $c->id !== $job->category_id)> {{ $c->name }}</label>@endforeach</div>
+          </div>
           <div class="field">
             <label for="f_location_id">المدينة</label>
             <select id="f_location_id" name="location_id">
@@ -77,7 +82,7 @@
         @include('admin.partials.input', ['name' => 'published_at', 'label' => 'وقت النشر', 'type' => 'datetime-local', 'value' => $job->published_at, 'hint' => 'لو حطيت وقت في المستقبل هتتنشر لوحدها ساعتها'])
         <label class="check"><input type="hidden" name="featured" value="0"><input type="checkbox" name="featured" value="1" @checked(old('featured', $job->featured))> مميزة (تظهر في الأول)</label>
         <label class="check" style="margin-top:6px"><input type="hidden" name="urgent" value="0"><input type="checkbox" name="urgent" value="1" @checked(old('urgent', $job->urgent))> عاجلة</label>
-        @include('admin.partials.input', ['name' => 'image', 'label' => 'صورة (اختياري)', 'value' => $job->image, 'ltr' => true, 'hint' => 'لو فاضية بيتاخد لوجو الشركة'])
+        @include('admin.partials.input', ['name' => 'image', 'label' => 'صورة (اختياري)', 'value' => $job->image, 'ltr' => true, 'upload' => 1200, 'hint' => 'لو فاضية بيتاخد لوجو الشركة'])
         <button class="btn" style="width:100%;justify-content:center;margin-top:6px">{{ $job->exists ? 'احفظ التعديلات' : 'انشر الوظيفة' }}</button>
         <div class="hint" style="text-align:center">Ctrl+S للحفظ السريع</div>
       </div>

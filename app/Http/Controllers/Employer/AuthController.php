@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Employer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Company;
-use App\Models\Country;
 use App\Models\User;
 use App\Services\Billing;
 use App\Support\Slugger;
@@ -20,7 +19,8 @@ class AuthController extends Controller
 {
     public function showRegister(Request $request)
     {
-        return view('employer.register', ['countries' => Country::orderBy('sort')->get(), 'plan' => $request->query('plan')]);
+        // صفحة التسجيل الموحّدة (باحث / شركة)
+        return redirect()->route('register', array_filter(['type' => 'company', 'plan' => $request->query('plan')]));
     }
 
     public function register(Request $request, Billing $billing)
@@ -33,7 +33,7 @@ class AuthController extends Controller
             'country_id' => 'required|exists:countries,id',
             'password' => ['required', 'confirmed', Password::min(8)],
             'website' => 'nullable|max:0', // فخ للبوتات
-        ], [], ['company' => 'اسم الشركة', 'name' => 'اسمك', 'password' => 'الباسورد']);
+        ], [], ['company' => 'اسم الشركة', 'name' => 'الاسم بالكامل', 'email' => 'البريد الإلكتروني', 'phone' => 'رقم الجوال', 'password' => 'كلمة المرور']);
 
         $key = 'register:'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, 5)) {
@@ -70,7 +70,7 @@ class AuthController extends Controller
 
     public function showLogin()
     {
-        return view('employer.login');
+        return redirect()->route('login');
     }
 
     public function login(Request $request)
@@ -83,7 +83,7 @@ class AuthController extends Controller
         }
         if (! Auth::attempt(['email' => Str::lower($data['email']), 'password' => $data['password']], $request->boolean('remember'))) {
             RateLimiter::hit($key, 300);
-            throw ValidationException::withMessages(['email' => 'الإيميل أو الباسورد غلط.']);
+            throw ValidationException::withMessages(['email' => 'البريد الإلكتروني أو كلمة المرور غلط.']);
         }
         RateLimiter::clear($key);
         $request->session()->regenerate();

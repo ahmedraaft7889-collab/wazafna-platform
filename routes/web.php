@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdStatController;
 use App\Http\Controllers\AlertController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\FallbackController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JobController;
@@ -28,6 +31,27 @@ Route::get('/companies/{slug}', [CompanyController::class, 'show'])->where('slug
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('blog.show');
 
+// حسابات الموقع: باحث عن عمل أو شركة
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AccountController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AccountController::class, 'login'])->middleware('throttle:20,1')->name('login.post');
+    Route::get('/register', [AccountController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AccountController::class, 'register'])->middleware('throttle:10,1')->name('register.post');
+    Route::get('/forgot-password', [PasswordController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password', [PasswordController::class, 'email'])->middleware('throttle:5,10')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordController::class, 'edit'])->name('password.reset');
+    Route::post('/reset-password', [PasswordController::class, 'update'])->middleware('throttle:10,10')->name('password.update');
+});
+Route::middleware('auth')->group(function () {
+    Route::get('/account', [AccountController::class, 'show'])->name('account');
+    Route::put('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile');
+    Route::put('/account/password', [AccountController::class, 'updatePassword'])->middleware('throttle:10,10')->name('account.password');
+    Route::post('/logout', [AccountController::class, 'logout'])->name('logout');
+});
+
+// فورم صفحة تواصل معنا (الصفحة نفسها من جدول pages)
+Route::post('/contact', [ContactController::class, 'send'])->middleware('throttle:5,10')->name('contact.send');
+
 // تنبيهات الوظايف والنشرة البريدية
 Route::get('/alerts', [AlertController::class, 'create'])->name('alerts.create');
 Route::post('/alerts', [AlertController::class, 'store'])->name('alerts.store');
@@ -43,6 +67,8 @@ Route::post('/ad-event', AdStatController::class)->middleware('throttle:120,1')-
 // السيو والذكاء الاصطناعي
 Route::get('/robots.txt', [SeoFilesController::class, 'robots']);
 Route::get('/llms.txt', [SeoFilesController::class, 'llms']);
+Route::get('/ads.txt', [SeoFilesController::class, 'ads']);
+Route::get('/feed', [SeoFilesController::class, 'feed']);
 Route::get('/sitemap.xml', [SeoFilesController::class, 'index']);
 Route::get('/sitemap-{section}.xml', [SeoFilesController::class, 'section'])->where('section', '[a-z]+');
 

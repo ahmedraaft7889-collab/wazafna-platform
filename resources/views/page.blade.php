@@ -1,6 +1,22 @@
-@extends('layouts.app', ['title' => $page->seo_title ?: $page->title, 'description' => $page->seo_description, 'canonical' => $page->url()])
+@extends('layouts.app', ['title' => $page->seo_title ?: $page->title, 'description' => $page->seo_description, 'canonical' => $page->url(), 'crumbs' => [['الرئيسية', route('home')], [$page->title, $page->url()]]])
 
 @section('content')
-<h1>{{ $page->title }}</h1>
-<div class="prose">{!! $page->body !!}</div>
+<section class="band-h pg-h">
+  <div>
+    <h1>{{ $page->title }}</h1>
+    @if($page->updated_at)<p>آخر تحديث: {{ $page->updated_at->locale('ar')->translatedFormat('j F Y') }}</p>@endif
+  </div>
+</section>
+<div class="pg">
+  <article class="card prose art">{!! $page->body !!}</article>
+  <aside class="card pg-s">
+    <b class="side-h">روابط مهمة</b>
+    <ul class="rank">
+      @foreach(['about' => 'من نحن', 'contact' => 'تواصل معنا', 'terms' => 'الشروط والأحكام', 'privacy-policy' => 'سياسة الخصوصية'] as $s => $n)
+        <li><a href="/{{ $s }}" @if($page->slug === $s) aria-current="page" @endif><i class="ic i-file"></i>{{ $n }}</a></li>
+      @endforeach
+    </ul>
+    <a class="btn block" href="{{ route('jobs.index') }}">تصفّح الوظائف</a>
+  </aside>
+</div>
 @endsection

@@ -46,6 +46,17 @@ class PublicSiteTest extends TestCase
         $this->get('/')->assertOk()->assertSee('وظيفة معلمة عربي في الرياض')->assertSee('lang="ar" dir="rtl"', false);
     }
 
+    public function test_search_by_country_and_city_stays_on_jobs_page(): void
+    {
+        $this->makeJob();
+        $this->get('/jobs?country=saudi-arabia')->assertOk()->assertSee('وظائف السعودية')->assertSee('وظيفة معلمة عربي في الرياض')
+            ->assertSee('<link rel="canonical" href="'.route('jobs.place', 'saudi-arabia').'"', false);
+        $this->get('/jobs?country=saudi-arabia&city=riyadh&q=معلمة')->assertOk()->assertSee('وظيفة معلمة عربي في الرياض');
+        $this->get('/jobs?q=معلمة&country=egypt')->assertOk()->assertDontSee('وظيفة معلمة عربي في الرياض');
+        $this->get('/')->assertOk()->assertSee('اختار الدولة اللي تهمك')->assertSee('name="country"', false)->assertSee('name="city"', false)
+            ->assertSee('data-c="saudi-arabia"', false);
+    }
+
     public function test_job_page_has_short_url_and_full_job_posting_schema(): void
     {
         $job = $this->makeJob();
@@ -101,6 +112,9 @@ class PublicSiteTest extends TestCase
 
         Post::create(['title' => 'إزاي تكتب سيرة ذاتية', 'slug' => 'cv-tips', 'body' => '<p>نصايح</p>', 'published_at' => now()->subHour()]);
         $this->get('/blog/cv-tips')->assertOk()->assertSee('"Article"', false);
+        Post::create(['title' => 'أسئلة المقابلة', 'slug' => 'interview', 'body' => '<p>x</p>', 'published_at' => now()->subHour()]);
+        $this->get('/blog?q=سيرة')->assertOk()->assertSee('إزاي تكتب سيرة ذاتية')->assertDontSee('أسئلة المقابلة');
+        $this->get('/')->assertSee('وظيفة جديدة');
     }
 
     public function test_old_wordpress_urls_redirect_301_and_pages_resolve(): void
@@ -115,15 +129,48 @@ class PublicSiteTest extends TestCase
         $this->get('/does-not-exist')->assertNotFound();
     }
 
+    public function test_designed_wordpress_pages_render_on_our_site_with_our_form(): void
+    {
+        Page::create(['title' => 'تواصل معنا', 'slug' => 'contact', 'status' => 'published', 'body' => '<div class="wz-static"><a href="https://wazafna.com/about/">من نحن</a><img src="https://wazafna.com/wp-content/uploads/x.jpg"><main class="card"><div class="wpcf7 no-js" id="f1"><form action="/wp-json/x" method="post"><input name="_wpcf7"></form></div></main></div>']);
+        $this->get('/contact')->assertOk()
+            ->assertSee('href="/about"', false)->assertSee('https://wazafna.com/wp-content/uploads/x.jpg', false)
+            ->assertDontSee('_wpcf7', false)->assertSee('إرسال الرسالة')->assertSee('static.css', false);
+
+        \Illuminate\Support\Facades\Mail::fake();
+        $this->post('/contact', ['topic' => 'صاحب عمل', 'name' => 'منى', 'email' => 'm@test.test', 'message' => 'عايزة أنشر وظايف كتير'])
+            ->assertSessionHas('contact_ok');
+        $this->get('/login-register')->assertRedirect('/login')->assertStatus(301);
+        $this->get('/jobs-teachers-saudi-arabia')->assertRedirect('/jobs/saudi-arabia/education');
+    }
+
     public function test_robots_and_llms_are_open_to_ai_crawlers(): void
     {
-        $this->makeJob();
+        $this->makeJob(["company_id" => null]); // من غير شركة: السطر كان بيبدأ بـ "، " والـ trim كان بيكسر الحرف اللي بعده
         $robots = $this->get('/robots.txt')->assertOk()->getContent();
         $this->assertStringContainsString("User-agent: GPTBot\nAllow: /", $robots);
         $this->assertStringContainsString("User-agent: ClaudeBot\nAllow: /", $robots);
         $this->assertStringNotContainsString("Disallow: /\n", $robots);
 
-        $this->get('/llms.txt')->assertOk()->assertSee('وظيفة معلمة عربي في الرياض');
+        $llms = $this->get('/llms.txt')->assertOk()->assertSee('وظيفة معلمة عربي في الرياض')->getContent();
+        $this->assertTrue(mb_check_encoding($llms, 'UTF-8'), 'llms.txt فيه حروف مكسورة'); // MySQL بيرفض يخزنه في الكاش
+    }
+
+    public function test_wordpress_leftovers_redirect_or_work(): void
+    {
+        $this->get('/sitemap_index.xml')->assertRedirect('/sitemap.xml')->assertStatus(301);
+        $this->get('/job_listing-sitemap.xml')->assertRedirect('/sitemap.xml');
+        $this->get('/post-sitemap2.xml')->assertRedirect('/sitemap.xml');
+        $this->get('/my-account/')->assertRedirect('/account');
+        $this->get('/?s=محاسب')->assertStatus(301)->assertRedirect(route('jobs.index', ['q' => 'محاسب']));
+
+        $this->get('/ads.txt')->assertNotFound();
+        config(['wazafna.adsense_client' => 'ca-pub-123456']);
+        $this->get('/ads.txt')->assertOk()->assertSee('google.com, pub-123456, DIRECT, f08c47fec0942fa0', false);
+
+        \App\Models\Post::create(['title' => 'كيف تكتب سيرة ذاتية & تتقبل', 'slug' => 'cv-tips', 'body' => '<p>نص</p>', 'status' => 'published', 'published_at' => now()]);
+        $rss = $this->get('/feed')->assertOk()->assertHeader('Content-Type', 'application/rss+xml; charset=UTF-8')->getContent();
+        $this->assertNotFalse(simplexml_load_string($rss));
+        $this->assertStringContainsString('/blog/cv-tips', $rss);
     }
 
     public function test_sitemaps(): void

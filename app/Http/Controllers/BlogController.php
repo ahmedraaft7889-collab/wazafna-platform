@@ -3,15 +3,24 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Models\PostCategory;
+use Illuminate\Http\Request;
 use App\Support\Seo;
 
 class BlogController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $posts = Post::published()->with('category')->latest('published_at')->paginate(18);
+        $cat = PostCategory::where('slug', (string) $request->query('cat'))->first();
+        $q = trim((string) $request->query('q', ''));
+        $posts = Post::published()->with('category')
+            ->when($cat, fn ($w) => $w->where('post_category_id', $cat->id))
+            ->when($q !== '', fn ($w) => $w->where(fn ($s) => $s->where('title', 'like', "%{$q}%")->orWhere('excerpt', 'like', "%{$q}%")))
+            ->latest('published_at')->paginate(13)->withQueryString();
+        $cats = PostCategory::whereHas('posts', fn ($q) => $q->published())->withCount(['posts' => fn ($q) => $q->published()])
+            ->orderByDesc('posts_count')->take(10)->get();
 
-        return view('blog.index', compact('posts'));
+        return view('blog.index', compact('posts', 'cats', 'cat', 'q'));
     }
 
     public function show(string $slug)

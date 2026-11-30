@@ -46,7 +46,7 @@ class Subscriber extends Model
     {
         return JobListing::open()->with(['company', 'location', 'country'])
             ->where('published_at', '>', $since)
-            ->when($this->category_id, fn ($q) => $q->where('category_id', $this->category_id))
+            ->when($this->category_id, fn ($q) => $q->inCategory([$this->category_id]))
             ->when($this->location_id, fn ($q) => $q->where('location_id', $this->location_id),
                 fn ($q) => $q->when($this->country_id, fn ($q) => $q->where('country_id', $this->country_id)))
             ->orderByDesc('featured')->latest('published_at')->take($limit)->get();

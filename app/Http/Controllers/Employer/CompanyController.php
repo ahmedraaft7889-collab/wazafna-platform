@@ -27,8 +27,7 @@ class CompanyController extends Controller
         ], [], ['logo' => 'اللوجو', 'about' => 'نبذة']);
 
         if ($request->hasFile('logo')) {
-            $path = $request->file('logo')->store('logos', 'public');
-            $data['logo'] = '/storage/'.$path;
+            $data['logo'] = \App\Support\ImageOptimizer::storeUpload($request->file('logo'), 400);
         } else {
             unset($data['logo']);
         }

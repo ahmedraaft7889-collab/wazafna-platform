@@ -6,7 +6,8 @@ Claude هو اللي بيطوّر ويصون الكود. صاحب المشروع
 ## التقنيات
 - Laravel 13 + PHP 8.3 + MySQL. صفحات Blade من السيرفر، من غير JavaScript framework ومن غير build step.
 - الاستضافة Namecheap Stellar Plus (مشتركة، cPanel)، والدومين على Cloudflare. ماينفعش Redis أو Node أو workers دايمة؛ المهام الخلفية بـ cron.
-- CSS مكتوب يدوي في `resources/views/layouts/app.blade.php`، حجمه صغير عن قصد. الصفحة لازم تفضل أقل من ~20KB HTML.
+- CSS مكتوب يدوي في `public/assets/site.css` (بيتكاش، والرابط فيه `?v=filemtime`)، والأيقونات CSS masks (`<i class="ic i-pin"></i>`). نظام التصميم في `DESIGN.md`. الخط IBM Plex Sans Arabic من `public/fonts`. صفحة الـ HTML لازم تفضل أقل من ~20KB تقريبًا (الرئيسية ~32KB بسبب عدد الكروت).
+- صور الدول `public/images/countries/{country-slug}.avif` و `public/images/seeker.avif` مرفوعة على السيرفر بس (من ثيم الووردبريس، مش في الريبو). الرئيسية بتستخدمها لو موجودة وإلا بتظهر الخلفية الكحلي.
 
 ## قواعد
 - الروابط: `/jobs/{city-or-country}/{slug}-{id}`، والـ slug إنجليزي قصير من `App\Support\Slugger`. أي تغيير في رابط لازم يعمل 301 (جدول `redirects`).
