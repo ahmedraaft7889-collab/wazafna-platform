@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'staff' => \App\Http\Middleware\EnsureStaff::class,
             'admin' => \App\Http\Middleware\EnsureAdmin::class,
             'employer' => \App\Http\Middleware\EnsureEmployer::class,
+            'admin.log' => \App\Http\Middleware\LogAdminActivity::class,
         ]);
         $middleware->redirectGuestsTo(fn (Request $r) => $r->is('admin*') ? '/admin/login' : '/login');
         $middleware->redirectUsersTo(fn (Request $r) => $r->user()?->isStaff() ? '/admin' : ($r->user()?->isEmployer() ? '/employer' : '/account'));

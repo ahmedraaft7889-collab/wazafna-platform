@@ -62,6 +62,48 @@ class AdminTest extends TestCase
         $this->assertStringContainsString('محاولات كتير', session('errors')->first('email'));
     }
 
+    public function test_activity_log_records_visits_actions_and_cannot_be_deleted(): void
+    {
+        $editor = User::factory()->create(['role' => 'editor', 'name' => 'سارة', 'password' => 'secret-pass-123']);
+        $this->post('/admin/login', ['email' => $editor->email, 'password' => 'wrong'])->assertSessionHasErrors('email');
+        $this->post('/admin/login', ['email' => $editor->email, 'password' => 'secret-pass-123'])->assertRedirect('/admin');
+
+        $this->get('/admin')->assertOk();
+        $this->post('/admin/posts', ['title' => 'مقال من سارة', 'slug' => 'sara-post', 'body' => '<p>نص</p>', 'status' => 'draft']);
+        $post = Post::where('slug', 'sara-post')->first();
+        $this->get('/admin/posts/'.$post->id.'/edit')->assertOk();
+        $this->post('/admin/activity/ping')->assertNoContent();
+        $this->postJson('/admin/seo/analyze', ['type' => 'post', 'title' => 'x'])->assertOk();
+
+        $visit = \App\Models\AdminVisit::sole();
+        $this->assertSame('سارة', $visit->user_name);
+        $labels = \App\Models\AdminActivity::where('visit_id', $visit->id)->orderBy('id')->pluck('label')->all();
+        $this->assertSame(['سجّل دخول', 'فتح الرئيسية', 'أضاف مقال', 'فتح مقال للتعديل'], $labels); // النبضة والتحليل اللايف مش حركات
+        $this->assertSame('مقال من سارة #'.$post->id, \App\Models\AdminActivity::where('label', 'فتح مقال للتعديل')->value('subject'));
+        $this->assertSame(1, \App\Models\AdminActivity::where('event', 'login_failed')->count());
+
+        $this->post('/admin/logout');
+        $visit->refresh();
+        $this->assertSame('logout', $visit->end_reason);
+        $this->assertSame(5, $visit->actions_count);
+
+        // السجل مابيتمسحش ولا بيتعدل
+        $row = \App\Models\AdminActivity::where('label', 'سجّل دخول')->first();
+        $row->delete();
+        $row->label = 'متغير';
+        $row->save();
+        $visit->delete();
+        $this->assertSame(6, \App\Models\AdminActivity::count());
+        $this->assertSame('سجّل دخول', \App\Models\AdminActivity::find($row->id)->label);
+        $this->assertSame(1, \App\Models\AdminVisit::count());
+
+        // المدير بس يشوف السجل، والمحرر لأ
+        $this->actingAs($editor)->get('/admin/activity')->assertForbidden();
+        $admin = $this->staff();
+        $this->actingAs($admin)->get('/admin/activity')->assertOk()->assertSee('سارة')->assertSee('محاولة دخول فاشلة');
+        $this->actingAs($admin)->get('/admin/activity/'.$visit->id)->assertOk()->assertSee('أضاف مقال')->assertSee('مقال من سارة');
+    }
+
     public function test_editor_cannot_reach_admin_only_sections(): void
     {
         $editor = $this->staff('editor');

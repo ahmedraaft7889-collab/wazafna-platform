@@ -10,7 +10,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('login', [Admin\AuthController::class, 'login'])->name('login.post');
     });
 
-    Route::middleware(['auth', 'staff'])->group(function () {
+    Route::middleware(['auth', 'staff', 'admin.log'])->group(function () {
+        // نبضة كل دقيقة والصفحة مفتوحة: عشان نعرف القعدة كانت قد إيه
+        Route::post('activity/ping', fn () => response()->noContent())->name('activity.ping');
         Route::post('logout', [Admin\AuthController::class, 'logout'])->name('logout');
         Route::post('media', [Admin\MediaController::class, 'store'])->middleware('throttle:60,1')->name('media.store');
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
@@ -60,6 +62,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('billing/payments/{payment}/refresh', [Admin\BillingController::class, 'refresh'])->name('billing.refresh');
             Route::post('companies/{company}/plan', [Admin\BillingController::class, 'assign'])->name('companies.plan');
             Route::resource('users', Admin\UserController::class)->only(['index', 'store', 'update', 'destroy']);
+            // سجل النشاط: عرض بس، مفيش مسح ولا تعديل
+            Route::get('activity', [Admin\ActivityController::class, 'index'])->name('activity.index');
+            Route::get('activity/{visit}', [Admin\ActivityController::class, 'show'])->whereNumber('visit')->name('activity.show');
         });
     });
 });

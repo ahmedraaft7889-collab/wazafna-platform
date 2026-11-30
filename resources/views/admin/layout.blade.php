@@ -79,6 +79,7 @@ input[dir=ltr]{text-align:left}
       <a class="{{ $is('admin.ads.report') }}" href="{{ route('admin.ads.report') }}">تقارير الإعلانات</a>
       <div class="grp">&nbsp;</div>
       <a class="{{ $is('admin.users.*') }}" href="{{ route('admin.users.index') }}">الفريق</a>
+      <a class="{{ $is('admin.activity.*') }}" href="{{ route('admin.activity.index') }}">سجل النشاط</a>
     @endif
     <div class="grp">&nbsp;</div>
     <a class="item" href="{{ url('/') }}" target="_blank" rel="noopener">فتح الموقع ↗</a>
@@ -94,5 +95,22 @@ input[dir=ltr]{text-align:left}
   </div>
 </div>
 @stack('scripts')
+<script>
+/* سجل النشاط: نبضة كل دقيقة والتاب ظاهر (عشان مدة القعدة)، وتحديث لايف لأي جزء عليه data-live */
+(function () {
+  var t = (document.querySelector('meta[name=csrf-token]') || {}).content;
+  function ping() { if (document.visibilityState === 'visible') fetch('{{ route('admin.activity.ping') }}', { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': t } }).catch(function () {}); }
+  setInterval(ping, 60000);
+  document.addEventListener('visibilitychange', ping);
+  var live = document.querySelector('[data-live]');
+  if (live) setInterval(function () {
+    if (document.visibilityState !== 'visible') return;
+    fetch(location.href, { credentials: 'same-origin', headers: { 'X-Admin-Live': '1' } }).then(function (r) { return r.ok ? r.text() : null; }).then(function (h) {
+      var n = h && new DOMParser().parseFromString(h, 'text/html').querySelector('[data-live]');
+      if (n) live.innerHTML = n.innerHTML;
+    }).catch(function () {});
+  }, 15000);
+})();
+</script>
 </body>
 </html>
