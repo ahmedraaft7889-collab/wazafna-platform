@@ -145,13 +145,14 @@ class PublicSiteTest extends TestCase
 
     public function test_robots_and_llms_are_open_to_ai_crawlers(): void
     {
-        $this->makeJob();
+        $this->makeJob(["company_id" => null]); // من غير شركة: السطر كان بيبدأ بـ "، " والـ trim كان بيكسر الحرف اللي بعده
         $robots = $this->get('/robots.txt')->assertOk()->getContent();
         $this->assertStringContainsString("User-agent: GPTBot\nAllow: /", $robots);
         $this->assertStringContainsString("User-agent: ClaudeBot\nAllow: /", $robots);
         $this->assertStringNotContainsString("Disallow: /\n", $robots);
 
-        $this->get('/llms.txt')->assertOk()->assertSee('وظيفة معلمة عربي في الرياض');
+        $llms = $this->get('/llms.txt')->assertOk()->assertSee('وظيفة معلمة عربي في الرياض')->getContent();
+        $this->assertTrue(mb_check_encoding($llms, 'UTF-8'), 'llms.txt فيه حروف مكسورة'); // MySQL بيرفض يخزنه في الكاش
     }
 
     public function test_sitemaps(): void

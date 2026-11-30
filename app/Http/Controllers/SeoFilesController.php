@@ -57,7 +57,7 @@ class SeoFilesController extends Controller
             }
             array_push($lines, '', '## أحدث الوظائف', '');
             foreach (JobListing::open()->with(['company', 'location', 'country'])->latest('published_at')->take(50)->get() as $j) {
-                $lines[] = "- [{$j->title}]({$j->url()}): ".trim(($j->company?->name ?? '').'، '.$j->placeLabel(), '، ');
+                $lines[] = "- [{$j->title}]({$j->url()}): ".implode('، ', array_filter([$j->company?->name, $j->placeLabel()])); // مش trim: بيقص بايتات الحرف العربي
             }
 
             return implode("\n", $lines)."\n";
