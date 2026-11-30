@@ -138,7 +138,7 @@ class EmployerTest extends TestCase
         $user = $this->employer();
         $this->actingAs($user)->get("/employer/jobs/{$other->id}/edit")->assertNotFound();
         $this->actingAs($user)->post("/employer/jobs/{$other->id}/close")->assertNotFound();
-        $this->actingAs($user)->get('/admin')->assertForbidden();
+        $this->actingAs($user)->get('/admin')->assertRedirect("/admin/login"); // بيخرج ويروح لدخول الإدارة
     }
 
     public function test_checkout_creates_moyasar_invoice_and_return_activates_plan(): void
@@ -242,7 +242,7 @@ class EmployerTest extends TestCase
             ->assertSessionHas('bad');
 
         // الإيصال مش متاح غير للمدير
-        $this->actingAs($user)->get("/admin/billing/payments/{$payment->id}/receipt")->assertForbidden();
+        $this->actingAs($user)->get("/admin/billing/payments/{$payment->id}/receipt")->assertRedirect("/admin/login");
         $admin = User::factory()->create(['role' => 'admin']);
         $this->actingAs($admin)->get('/admin/billing')->assertSee('شركة القاهرة')->assertSee('01012345678');
         $this->actingAs($admin)->get("/admin/billing/payments/{$payment->id}/receipt")->assertOk();

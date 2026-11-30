@@ -93,4 +93,11 @@ class AccountTest extends TestCase
         $this->assertSame('info@wazafna.com', config('mail.from.address'));
         $this->get('/admin/mail/settings')->assertSee('••••3456');
     }
+
+    public function test_seeker_opening_admin_is_sent_to_admin_login_not_403(): void
+    {
+        $seeker = User::create(['name' => 'س', 'email' => 's@example.com', 'password' => 'secret-123', 'role' => 'seeker']);
+        $this->actingAs($seeker)->get('/admin')->assertRedirect('/admin/login')->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
 }
