@@ -93,10 +93,39 @@ class AccountController extends Controller
             return redirect()->route('employer.dashboard');
         }
 
-        return view('account.show', [
-            'user' => $user,
-            'jobs' => JobListing::open()->with(['company', 'location', 'country', 'category'])->latest('published_at')->take(6)->get(),
-        ]);
+        $sub = \App\Models\Subscriber::with(['category', 'location', 'country'])->firstWhere('email', mb_strtolower($user->email));
+        $jobs = JobListing::open()->with(['company', 'location', 'country', 'category'])
+            ->when($sub?->category_id, fn ($q) => $q->inCategory([$sub->category_id]))
+            ->when($sub?->country_id, fn ($q) => $q->where('country_id', $sub->country_id))
+            ->latest('published_at')->take(6)->get();
+        if ($jobs->count() < 3) {
+            $jobs = JobListing::open()->with(['company', 'location', 'country', 'category'])->latest('published_at')->take(6)->get();
+        }
+
+        return view('account.show', ['user' => $user, 'sub' => $sub, 'jobs' => $jobs]);
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $user = $request->user();
+        $data = $request->validate([
+            'name' => 'required|string|max:120',
+            'email' => 'required|email:rfc|max:190|unique:users,email,'.$user->id,
+        ], [], ['name' => 'الاسم بالكامل', 'email' => 'البريد الإلكتروني']);
+        $user->update(['name' => trim($data['name']), 'email' => mb_strtolower(trim($data['email']))]);
+
+        return redirect()->to(route('account').'#settings')->with('ok', 'اتحفظت بياناتك.');
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $request->validateWithBag('pw', [
+            'current_password' => 'required|current_password',
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ], ['current_password.current_password' => 'كلمة المرور الحالية مش صح.'], ['current_password' => 'كلمة المرور الحالية', 'password' => 'كلمة المرور الجديدة']);
+        $request->user()->update(['password' => \Illuminate\Support\Facades\Hash::make($request->input('password'))]);
+
+        return redirect()->to(route('account').'#settings')->with('ok', 'اتغيرت كلمة المرور.');
     }
 
     public function logout(Request $request)

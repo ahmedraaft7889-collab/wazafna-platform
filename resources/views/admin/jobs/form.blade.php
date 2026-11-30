@@ -38,6 +38,11 @@
         <div class="row">
           @include('admin.partials.input', ['name' => 'company_id', 'label' => 'الشركة', 'type' => 'select', 'empty' => '— من غير شركة —', 'options' => $companies->pluck('name', 'id'), 'value' => $job->company_id])
           @include('admin.partials.input', ['name' => 'category_id', 'label' => 'التخصص', 'type' => 'select', 'empty' => '— اختار —', 'options' => $categories->pluck('name', 'id'), 'value' => $job->category_id])
+          <div class="field" style="grid-column:1/-1">
+            <span class="lbl">تخصصات إضافية <small class="muted">(الوظيفة هتظهر في صفحاتها كمان، زي «حكومية»)</small></span>
+            @php($extra = $job->exists ? $job->categories->pluck('id')->all() : [])
+            <div style="display:flex;flex-wrap:wrap;gap:6px 16px">@foreach($categories as $c)<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" name="extra_categories[]" value="{{ $c->id }}" @checked(in_array($c->id, $extra) && $c->id !== $job->category_id)> {{ $c->name }}</label>@endforeach</div>
+          </div>
           <div class="field">
             <label for="f_location_id">المدينة</label>
             <select id="f_location_id" name="location_id">

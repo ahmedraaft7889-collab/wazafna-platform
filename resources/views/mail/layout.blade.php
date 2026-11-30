@@ -11,8 +11,12 @@
       @yield('body')
     </td></tr>
     <tr><td style="padding:16px 24px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;line-height:1.7" align="right">
+      @isset($unsubscribeUrl)
       الإيميل ده وصلك لأنك اشتركت في وظفنا.
       <a href="{{ $unsubscribeUrl }}" style="color:#64748b">إلغاء الاشتراك</a>
+      @else
+      الإيميل ده وصلك من وظفنا عشان طلب على حسابك.
+      @endisset
     </td></tr>
   </table>
 </td></tr></table>

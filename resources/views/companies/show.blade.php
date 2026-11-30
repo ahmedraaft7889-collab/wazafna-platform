@@ -56,6 +56,7 @@
         @foreach($similar as $s)<li><a href="{{ $s->url() }}">@include('partials.company-logo', ['c' => $s, 'cls' => ' sm']){{ $s->name }}<small>{{ $s->jobs_count }}</small></a></li>@endforeach
       </ul></div>
     @endif
+    @include('partials.ad', ['key' => 'company_side'])
   </aside>
 </div>
 @endsection

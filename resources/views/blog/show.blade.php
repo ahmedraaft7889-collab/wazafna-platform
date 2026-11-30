@@ -18,7 +18,10 @@
     </header>
     @if($post->cover)<img class="art-c" src="{{ $post->cover }}" alt="{{ $post->title }}" width="1200" height="630" fetchpriority="high">@endif
     @include('partials.ad', ['key' => 'post_top'])
-    <div class="prose">{!! $post->body !!}</div>
+    @php($parts = \App\Support\AdSplit::half((string) $post->body))
+    <div class="prose">{!! $parts[0] !!}</div>
+    @if($parts[1] !== '')@include('partials.ad', ['key' => 'post_middle'])<div class="prose">{!! $parts[1] !!}</div>@endif
+    @include('partials.ad', ['key' => 'post_bottom'])
     <div class="art-f">
       <span>شارك المقال:</span>
       <a class="btn line" href="https://wa.me/?text={{ urlencode($post->title.' '.$post->url()) }}" target="_blank" rel="noopener">واتساب</a>

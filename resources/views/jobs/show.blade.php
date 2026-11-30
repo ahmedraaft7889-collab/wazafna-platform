@@ -74,6 +74,7 @@
         @endif
       @endforeach
 
+      @include('partials.ad', ['key' => 'job_bottom'])
       <div class="note" style="margin-top:24px"><i class="ic i-shield"></i><span>وظفنا مابياخدش أي فلوس من الباحثين عن عمل. لو حد طلب منك فلوس مقابل الوظيفة، بلّغنا.</span></div>
     </div>
   </article>

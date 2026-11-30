@@ -9,7 +9,7 @@ class Category extends Model
 {
     protected $guarded = [];
 
-    public function jobs(): HasMany { return $this->hasMany(JobListing::class); }
+    public function jobs(): \Illuminate\Database\Eloquent\Relations\BelongsToMany { return $this->belongsToMany(JobListing::class); }
 
     public function url(): string { return route('jobs.field', $this->slug); }
 }

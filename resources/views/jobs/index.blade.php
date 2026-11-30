@@ -48,6 +48,7 @@
         <noscript><button class="btn block" type="submit">طبّق الفلاتر</button></noscript>
       </form>
     </details>
+    @include('partials.ad', ['key' => 'jobs_side'])
   </aside>
 
   <div class="jr">
@@ -61,6 +62,7 @@
       </label>
     </div>
 
+    @include('partials.ad', ['key' => 'jobs_top'])
     @if($jobs->isEmpty())
       <div class="card empty">
         <i class="ic i-search"></i>
@@ -72,7 +74,7 @@
       <div class="list">
         @foreach($jobs as $i => $job)
           @include('partials.job-card')
-          @if($i === 5)@include('partials.ad', ['key' => 'list_inline'])@endif
+          @if(($i + 1) % 4 === 0 && ! $loop->last)@include('partials.ad', ['key' => 'list_inline'])@endif
         @endforeach
       </div>
       @if($jobs->hasPages())

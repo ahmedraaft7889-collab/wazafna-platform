@@ -25,12 +25,17 @@ class ContactController extends Controller
             .(! empty($data['job_link']) ? "رابط الوظيفة: {$data['job_link']}\n" : '')
             ."\n{$data['message']}\n";
 
-        Mail::raw($body, function ($m) use ($data) {
-            $m->to(config('wazafna.contact_email'))
-                ->replyTo($data['email'], $data['name'])
-                ->subject('[وظفنا - تواصل] '.($data['subject'] ?: $data['topic']));
-        });
-        MailBudget::spend();
+        try {
+            Mail::raw($body, function ($m) use ($data) {
+                $m->to(config('wazafna.contact_email'))
+                    ->replyTo($data['email'], $data['name'])
+                    ->subject('[وظفنا - تواصل] '.($data['subject'] ?: $data['topic']));
+            });
+            MailBudget::spend();
+        } catch (\Throwable $e) {
+            report($e);
+            return back()->withInput()->withErrors(['message' => 'رسالتك ماتبعتتش بسبب مشكلة عندنا. جرّب تاني بعد شوية، أو كلّمنا على تليجرام.']);
+        }
 
         return back()->with('contact_ok', true);
     }

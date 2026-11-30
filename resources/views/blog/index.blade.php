@@ -4,7 +4,7 @@
 <section class="band-h">
   <div>
     <h1>{{ $q !== '' ? "نتائج البحث عن: {$q}" : ($cat ? "مقالات {$cat->name}" : 'نصايح للباحثين عن عمل') }}</h1>
-    <p>إزاي تكتب CV يلفت النظر، تعدّي المقابلة، وتعرف حقوقك في الشغل.</p>
+    <p>{{ number_format($posts->total()) }} مقالة: إزاي تكتب CV يلفت النظر، تعدّي المقابلة، وتعرف حقوقك في الشغل.</p>
   </div>
   <form class="search" action="{{ route('blog.index') }}" method="get" role="search">
     <i class="ic i-search"></i>
@@ -32,8 +32,10 @@
     @foreach($posts as $post)
       @continue($posts->onFirstPage() && $q === '' && $loop->first)
       @include('partials.post-card')
+      @if($loop->iteration % 6 === 0 && ! $loop->last)<div class="g-full">@include('partials.ad', ['key' => 'blog_list'])</div>@endif
     @endforeach
   </div>
+  @include('partials.ad', ['key' => 'blog_side'])
   @if($posts->hasPages())
     <nav class="pager" aria-label="الصفحات">
       @if($posts->previousPageUrl())<a href="{{ $posts->previousPageUrl() }}" rel="prev">الصفحة السابقة</a>@endif

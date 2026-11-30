@@ -72,19 +72,21 @@
         <input type="radio" name="jt" id="jt2" class="sr"><label for="jt2">مميزة</label>
       </div>
       @endif
-      <div class="list tp1">@foreach($latest->take(10) as $job) @include('partials.job-card') @endforeach</div>
-      @if($featured->isNotEmpty())<div class="list tp2">@foreach($featured as $job) @include('partials.job-card') @endforeach</div>@endif
-      <p class="all"><a class="btn line" href="{{ route('jobs.index') }}">اعرض كل الوظائف ({{ number_format($openCount) }})</a></p>
+      <div class="list tp1">@foreach($latest->take(10) as $job) @include('partials.job-card') @if($loop->iteration % 3 === 0 && ! $loop->last)@include('partials.ad', ['key' => 'home_list'])@endif @endforeach</div>
+      @if($featured->isNotEmpty())<div class="list tp2">@foreach($featured as $job) @include('partials.job-card') @if($loop->iteration % 3 === 0 && ! $loop->last)@include('partials.ad', ['key' => 'home_list'])@endif @endforeach</div>@endif
+      <p class="all"><a class="btn line" href="{{ route('jobs.index') }}">اعرض كل الوظائف</a></p>
     </div>
     <aside class="side">
       <div class="card promo"><span class="ico"><i class="ic i-bell"></i></span><b>خلّي الوظايف تيجي لحد عندك</b><p>نبعتلك الجديد في مجالك على الإيميل أو تليجرام أول بأول.</p>
         <a class="btn block" href="#alert-box">فعّل تنبيه بالإيميل</a>@if($tg)<a class="btn line block" href="{{ $tg }}" target="_blank" rel="noopener"><i class="ic i-send"></i>تابع قناة تليجرام</a>@endif</div>
+      @include('partials.ad', ['key' => 'home_side_1'])
       @if($fields->isNotEmpty())
       <div class="card"><b class="side-h">الأكثر طلبًا دلوقتي</b><ul class="rank">
         @foreach($fields->take(6) as $field)<li><a href="{{ $field->url() }}"><i class="ic {{ $fieldIcon($field->name) }}"></i>{{ $field->name }}<small>{{ $field->jobs_count }}</small></a></li>@endforeach
       </ul></div>
       @endif
       @guest<div class="card promo dark"><b>بتدوّر على موظفين؟</b><p>سجّل شركتك مجانًا وانشر وظايفك لآلاف الباحثين في السعودية والخليج ومصر.</p><a class="btn block" href="{{ route('register', ['type' => 'company']) }}">سجّل شركتك</a></div>@endguest
+      @include('partials.ad', ['key' => 'home_side_2'])
     </aside>
   </div>
 </section>
@@ -106,6 +108,8 @@
   <div><b>وظايف جديدة كل يوم على تليجرام وواتساب</b><p>انضم لأكتر من قناة وخليك أول واحد يقدّم.</p></div>
   <div class="band-a">@if($tg)<a class="btn" href="{{ $tg }}" target="_blank" rel="noopener"><i class="ic i-send"></i>قناة تليجرام</a>@endif @if($wa = config('wazafna.social.whatsapp'))<a class="btn line" href="{{ $wa }}" target="_blank" rel="noopener">قناة واتساب</a>@endif</div>
 </section>
+
+@include('partials.ad', ['key' => 'home_bottom'])
 
 @if($companies->isNotEmpty())
 <section class="sec">

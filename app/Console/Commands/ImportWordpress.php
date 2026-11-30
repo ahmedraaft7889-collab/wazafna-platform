@@ -199,12 +199,16 @@ class ImportWordpress extends Command
             $applyUrl = $metas['_job_apply_url'] ?? null;
             $expiry = $metas['_job_expiry_date'] ?: ($metas['_job_application_deadline_date'] ?? null);
 
+            // الوظيفة ممكن تبقى في أكتر من تخصص؛ «حكومية» نوع جهة، فالأساسي يبقى التخصص الفعلي لو موجود
+            $catModels = collect($j['job_listing_category'] ?? [])->map(fn ($id) => $categories->get($id))->filter()->values();
+            $primary = $catModels->first(fn ($c) => $c->slug !== 'government') ?? $catModels->first();
+
             $job = JobListing::updateOrCreate(['wp_id' => $j['id']], [
                 'title' => $title,
                 'slug' => Slugger::make($title),
                 'description' => $this->content($j['content']['rendered'] ?? ''),
                 'company_id' => $company?->id,
-                'category_id' => collect($j['job_listing_category'] ?? [])->map(fn ($id) => $categories->get($id)?->id)->filter()->first(),
+                'category_id' => $primary?->id,
                 'location_id' => $location?->id,
                 'country_id' => $country?->id,
                 'employment_type' => self::TYPE_MAP[mb_strtolower($typeName)] ?? 'FULL_TIME',
@@ -223,6 +227,7 @@ class ImportWordpress extends Command
                 'expires_at' => $expiry ? Carbon::parse($expiry)->endOfDay() : null,
                 'image' => $this->media(Arr::get($j, '_embedded.wp:featuredmedia.0.source_url')),
             ]);
+            $job->categories()->sync($catModels->pluck('id')->all());
             $job->setRelation('location', $location)->setRelation('country', $country);
             $this->redirect($j['link'], parse_url($job->url(), PHP_URL_PATH));
         }

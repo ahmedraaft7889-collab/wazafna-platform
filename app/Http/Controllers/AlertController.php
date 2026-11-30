@@ -45,8 +45,13 @@ class AlertController extends Controller
 
         $sub ??= new Subscriber(['email' => $email]);
         $sub->fill($this->criteria($data) + ['confirmed_at' => null, 'unsubscribed_at' => null, 'ip' => $request->ip()])->save();
-        Mail::to($sub->email)->send(new ConfirmSubscription($sub));
-        MailBudget::spend();
+        try {
+            Mail::to($sub->email)->send(new ConfirmSubscription($sub));
+            MailBudget::spend();
+        } catch (\Throwable $e) {
+            report($e);
+            return $this->backToBox('سجّلنا طلبك، بس إيميل التأكيد ماتبعتش دلوقتي بسبب مشكلة عندنا. جرّب تاني بعد شوية.', false);
+        }
 
         return $this->backToBox('فاضل خطوة واحدة: بعتنالك إيميل على '.$sub->email.'، دوس فيه على «أكّد الاشتراك». (لو مش لاقيه بص في الـ Spam)');
     }

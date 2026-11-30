@@ -25,6 +25,13 @@ class User extends Authenticatable
     public const ROLES = ['admin' => 'مدير', 'editor' => 'محرر', 'company' => 'شركة', 'seeker' => 'باحث عن عمل'];
 
     /** المدير والمحرر بيدخلوا لوحة التحكم */
+    /** إيميل «نسيت كلمة المرور» بالعربي */
+    public function sendPasswordResetNotification($token): void
+    {
+        $url = route('password.reset', ['token' => $token, 'email' => $this->email]);
+        \Illuminate\Support\Facades\Mail::to($this->email)->send(new \App\Mail\ResetPasswordMail($this->name, $url));
+    }
+
     public function isStaff(): bool
     {
         return in_array($this->role, ['admin', 'editor'], true);

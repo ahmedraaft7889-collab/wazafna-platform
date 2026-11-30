@@ -131,11 +131,11 @@ class JobController extends Controller
 
         $base = fn () => JobListing::open()
             ->when($location || $country, fn ($w) => $this->scopePlace($w, $location, $country))
-            ->when($category, fn ($w) => $w->where('category_id', $category->id))
+            ->when($category, fn ($w) => $w->inCategory([$category->id]))
             ->when($q !== '', fn ($w) => $w->where(fn ($s) => $s->where('title', 'like', "%{$q}%")
                 ->orWhereHas('company', fn ($c) => $c->where('name', 'like', "%{$q}%"))));
         $apply = fn ($w, ?string $except = null) => $w
-            ->when($except !== 'field' && $fieldIds->isNotEmpty(), fn ($x) => $x->whereIn('category_id', $fieldIds))
+            ->when($except !== 'field' && $fieldIds->isNotEmpty(), fn ($x) => $x->inCategory($fieldIds))
             ->when($except !== 'type' && $types, fn ($x) => $x->whereIn('employment_type', $types))
             ->when($days, fn ($x) => $x->where('published_at', '>=', now()->subDays($days)))
             ->when($featured, fn ($x) => $x->where('featured', true));
@@ -145,14 +145,15 @@ class JobController extends Controller
             ->orderByDesc('featured')->latest('published_at')
             ->paginate(config('wazafna.per_page'))->withQueryString();
 
-        $fieldCounts = $category ? collect() : $apply($base(), 'field')->whereNotNull('category_id')
+        $fieldCounts = $category ? collect() : \Illuminate\Support\Facades\DB::table('category_job_listing')
+            ->whereIn('job_listing_id', $apply($base(), 'field')->select('job_listings.id'))
             ->selectRaw('category_id, count(*) as n')->groupBy('category_id')->pluck('n', 'category_id');
         $facetFields = Category::whereIn('id', $fieldCounts->keys())->get(['id', 'name', 'slug'])
             ->map(fn ($c) => ['slug' => $c->slug, 'name' => $c->name, 'n' => (int) $fieldCounts[$c->id]])
             ->sortByDesc('n')->values();
         $typeCounts = $apply($base(), 'type')->selectRaw('employment_type, count(*) as n')->groupBy('employment_type')->pluck('n', 'employment_type');
 
-        $countryCounts = JobListing::open()->when($category, fn ($w) => $w->where('category_id', $category->id))
+        $countryCounts = JobListing::open()->when($category, fn ($w) => $w->inCategory([$category->id]))
             ->selectRaw('country_id, count(*) as n')->groupBy('country_id')->pluck('n', 'country_id');
         $chipUrl = $view['chipUrl'];
         $chips = Country::where('active', true)->orderBy('sort')->get()

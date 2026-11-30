@@ -19,11 +19,13 @@ button{margin-top:18px;width:100%;background:#105DC7;color:#fff;border:0;border-
   <h1>لوحة التحكم</h1>
   <label for="email">الإيميل</label>
   <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" dir="ltr">
-  <label for="password">الباسورد</label>
+  <label for="password">كلمة المرور</label>
   <input id="password" type="password" name="password" required autocomplete="current-password" dir="ltr">
   <label class="rem"><input type="checkbox" name="remember" value="1"> افتكرني</label>
   @error('email')<div class="err" role="alert">{{ $message }}</div>@enderror
+  @if(session('ok'))<div style="color:#0E7A3E;font-size:14px;margin-top:8px" role="status">{{ session('ok') }}</div>@endif
   <button type="submit">دخول</button>
+  <a href="{{ route('password.request') }}" style="display:block;text-align:center;margin-top:14px;font-size:14px;color:#105DC7">نسيت كلمة المرور؟</a>
 </form>
 </body>
 </html>

@@ -6,6 +6,7 @@ use App\Http\Controllers\AlertController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\FallbackController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JobController;
@@ -36,9 +37,15 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AccountController::class, 'login'])->middleware('throttle:20,1')->name('login.post');
     Route::get('/register', [AccountController::class, 'showRegister'])->name('register');
     Route::post('/register', [AccountController::class, 'register'])->middleware('throttle:10,1')->name('register.post');
+    Route::get('/forgot-password', [PasswordController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password', [PasswordController::class, 'email'])->middleware('throttle:5,10')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordController::class, 'edit'])->name('password.reset');
+    Route::post('/reset-password', [PasswordController::class, 'update'])->middleware('throttle:10,10')->name('password.update');
 });
 Route::middleware('auth')->group(function () {
     Route::get('/account', [AccountController::class, 'show'])->name('account');
+    Route::put('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile');
+    Route::put('/account/password', [AccountController::class, 'updatePassword'])->middleware('throttle:10,10')->name('account.password');
     Route::post('/logout', [AccountController::class, 'logout'])->name('logout');
 });
 
