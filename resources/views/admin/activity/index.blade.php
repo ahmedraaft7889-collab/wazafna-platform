@@ -2,7 +2,7 @@
 @php $t = fn ($d) => $d?->copy()->timezone('Asia/Riyadh'); @endphp
 @section('content')
 <div data-live>
-<p class="muted small" style="margin-top:0">كل دخول للوحة التحكم وكل حركة فيها بتتسجل لحظة ما تحصل، والسجل ده مابيتمسحش ولا بيتعدل من اللوحة. الصفحة بتتحدث لوحدها كل 15 ثانية.</p>
+<p class="muted small" style="margin-top:0">كل دخول للوحة التحكم وكل حركة فيها بتتسجل لحظة ما تحصل، والسجل ده مابيتمسحش ولا بيتعدل من اللوحة. الصفحة بتتحدث لوحدها لحظيًا.</p>
 
 <div class="stats">
   <div class="stat"><b>{{ $live->count() }}</b>فاتحين اللوحة دلوقتي</div>
