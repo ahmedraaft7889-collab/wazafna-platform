@@ -57,13 +57,13 @@
 
 <main id="content">
   <div class="wrap">
-    @isset($crumbs)
+    @if(isset($crumbs) && empty($hideCrumbs))
       <nav class="crumbs" aria-label="مسار التنقل">
         @foreach($crumbs as [$name, $link])
           <span>@if(!$loop->last)<a href="{{ $link }}">{{ $name }}</a>@else{{ \Illuminate\Support\Str::limit($name, 60) }}@endif</span>
         @endforeach
       </nav>
-    @endisset
+    @endif
     @yield('content')
   </div>
 </main>
@@ -89,6 +89,7 @@
       <li><a href="{{ url('/about') }}">من نحن</a></li>
       <li><a href="{{ url('/terms') }}">الشروط والأحكام</a></li>
       <li><a href="{{ url('/privacy-policy') }}">سياسة الخصوصية</a></li>
+      <li><a href="{{ url('/contact') }}">تواصل معنا</a></li>
     </ul></div>
     <div><h4>تابعنا</h4><ul>
       @foreach(array_filter(config('wazafna.social')) as $net => $link)

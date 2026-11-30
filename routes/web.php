@@ -5,6 +5,7 @@ use App\Http\Controllers\AdStatController;
 use App\Http\Controllers\AlertController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\FallbackController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JobController;
@@ -40,6 +41,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/account', [AccountController::class, 'show'])->name('account');
     Route::post('/logout', [AccountController::class, 'logout'])->name('logout');
 });
+
+// فورم صفحة تواصل معنا (الصفحة نفسها من جدول pages)
+Route::post('/contact', [ContactController::class, 'send'])->middleware('throttle:5,10')->name('contact.send');
 
 // تنبيهات الوظايف والنشرة البريدية
 Route::get('/alerts', [AlertController::class, 'create'])->name('alerts.create');

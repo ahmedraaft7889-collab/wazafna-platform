@@ -13,7 +13,7 @@ class JobController extends Controller
 {
     private const WITH = ['company', 'location', 'country', 'category'];
 
-    /** /jobs : كل الوظائف + البحث */
+    /** /jobs : كل الوظائف + البحث بالكلمة والدولة والمدينة */
     public function index(Request $request)
     {
         $q = trim((string) $request->query('q', ''));
@@ -23,102 +23,158 @@ class JobController extends Controller
         [$location, $country] = $place !== '' ? $this->resolvePlace($place) : [null, null];
         $where = $location?->name ?? $country?->name;
 
-        $jobs = JobListing::open()->with(self::WITH)
-            ->when($place !== '', fn ($w) => $this->scopePlace($w, $location, $country))
-            ->when($q !== '', fn ($w) => $w->where(fn ($s) => $s->where('title', 'like', "%{$q}%")
-                ->orWhereHas('company', fn ($c) => $c->where('name', 'like', "%{$q}%"))))
-            ->orderByDesc('featured')->latest('published_at')
-            ->paginate(config('wazafna.per_page'))->withQueryString();
-
         $heading = match (true) {
             $q !== '' => "نتائج البحث عن: {$q}".($where ? " في {$where}" : ''),
             $where !== null => "وظائف {$where}",
-            default => 'أحدث الوظائف في السعودية والخليج ومصر',
+            default => 'وظائف في السعودية والخليج ومصر',
         };
 
-        return view('jobs.index', [
-            'jobs' => $jobs,
+        return $this->listing($request, $location, $country, null, [
             'heading' => $heading,
+            'hl' => $q !== '' ? $q : ($where ?? 'السعودية والخليج ومصر'),
             'intro' => null,
             'seoTitle' => $q !== '' ? "وظائف {$q}" : ($where ? "وظائف {$where}" : 'أحدث الوظائف في السعودية والخليج ومصر اليوم'),
             'seoDescription' => config('wazafna.description'),
-            'noindex' => $q !== '' || $place !== '' || $jobs->currentPage() > 1,
+            'noindex' => $q !== '' || $place !== '',
             // نتيجة البحث بالمكان بس ليها صفحة أصلية
             'canonical' => $place !== '' && $q === '' ? route('jobs.place', $place) : route('jobs.index'),
-            'crumbs' => [['الرئيسية', url('/')], ['الوظائف', route('jobs.index')]],
+            'crumbs' => [['الرئيسية', url('/')], ['كل الوظائف', route('jobs.index')]],
             'alertFor' => ['location_id' => $location?->id, 'country_id' => $country?->id, 'label' => $where ? "وظائف {$where} الجديدة" : 'الوظايف الجديدة'],
-            'sel' => ['country' => $country?->slug, 'city' => $location?->slug],
+            'sel' => ['country' => $country?->slug, 'city' => $location?->slug, 'q' => $q],
+            'action' => route('jobs.index'),
+            'chipUrl' => fn ($c) => route('jobs.index', array_filter(['country' => $c, 'q' => $q])),
+            'allUrl' => route('jobs.index', array_filter(['q' => $q])),
         ]);
     }
 
     /** /jobs/{place} : وظائف مدينة أو دولة */
-    public function place(string $place)
+    public function place(Request $request, string $place)
     {
         [$location, $country] = $this->resolvePlace($place);
-        $jobs = $this->scopePlace(JobListing::open()->with(self::WITH), $location, $country)
-            ->orderByDesc('featured')->latest('published_at')
-            ->paginate(config('wazafna.per_page'));
-
         $name = $location?->name ?? $country->name;
 
-        return view('jobs.index', [
-            'jobs' => $jobs,
+        return $this->listing($request, $location, $country, null, [
             'heading' => "وظائف {$name}",
+            'hl' => $name,
             'intro' => $location?->intro,
             'seoTitle' => $location?->seo_title ?: "وظائف {$name} اليوم ".now()->year.' | جميع التخصصات',
             'seoDescription' => $location?->seo_description ?: "أحدث وظائف {$name} من شركات موثقة، محدثة يوميًا. فلتر حسب التخصص وقدّم مجانًا على وظفنا.",
-            'noindex' => $jobs->total() === 0 || $jobs->currentPage() > 1,
             'canonical' => route('jobs.place', $place),
-            'crumbs' => [['الرئيسية', url('/')], ['الوظائف', route('jobs.index')], ["وظائف {$name}", route('jobs.place', $place)]],
-            'fields' => Category::whereHas('jobs', fn ($w) => $this->scopePlace($w->open(), $location, $country))->get(),
-            'place' => $place,
+            'crumbs' => [['الرئيسية', url('/')], ['كل الوظائف', route('jobs.index')], ["وظائف {$name}", route('jobs.place', $place)]],
             'alertFor' => ['location_id' => $location?->id, 'country_id' => $country->id, 'label' => "وظائف {$name} الجديدة"],
             'sel' => ['country' => $country->slug, 'city' => $location?->slug],
+            'action' => route('jobs.place', $place),
+            'chipUrl' => fn ($c) => route('jobs.place', $c),
+            'allUrl' => route('jobs.index'),
         ]);
     }
 
     /** /jobs/{place}/{field} : مثلًا وظائف التعليم في الرياض */
-    public function placeField(string $place, string $field)
+    public function placeField(Request $request, string $place, string $field)
     {
         [$location, $country] = $this->resolvePlace($place);
         $category = Category::where('slug', $field)->firstOrFail();
-        $jobs = $this->scopePlace(JobListing::open()->with(self::WITH)->where('category_id', $category->id), $location, $country)
-            ->latest('published_at')->paginate(config('wazafna.per_page'));
-
         $name = $location?->name ?? $country->name;
 
-        return view('jobs.index', [
-            'jobs' => $jobs,
+        return $this->listing($request, $location, $country, $category, [
             'heading' => "وظائف {$category->name} في {$name}",
+            'hl' => $name,
             'intro' => null,
             'seoTitle' => "وظائف {$category->name} في {$name} ".now()->year,
             'seoDescription' => "كل وظائف {$category->name} المتاحة في {$name} اليوم من شركات موثقة. قدّم مجانًا على وظفنا.",
-            // صفحة فاضية مش بتتفهرس عشان جوجل مايعتبرهاش محتوى ضعيف
-            'noindex' => $jobs->total() === 0 || $jobs->currentPage() > 1,
             'canonical' => route('jobs.place.field', [$place, $field]),
             'crumbs' => [['الرئيسية', url('/')], ["وظائف {$name}", route('jobs.place', $place)],
                 [$category->name, route('jobs.place.field', [$place, $field])]],
             'alertFor' => ['location_id' => $location?->id, 'country_id' => $country->id, 'category_id' => $category->id, 'label' => "وظائف {$category->name} في {$name}"],
+            'showSearch' => false,
+            'action' => route('jobs.place.field', [$place, $field]),
+            'chipUrl' => fn ($c) => route('jobs.place.field', [$c, $field]),
+            'allUrl' => route('jobs.field', $field),
         ]);
     }
 
     /** /field/{field} : تخصص في كل الدول */
-    public function field(string $field)
+    public function field(Request $request, string $field)
     {
         $category = Category::where('slug', $field)->firstOrFail();
-        $jobs = JobListing::open()->with(self::WITH)->where('category_id', $category->id)
-            ->latest('published_at')->paginate(config('wazafna.per_page'));
 
-        return view('jobs.index', [
-            'jobs' => $jobs,
+        return $this->listing($request, null, null, $category, [
             'heading' => "وظائف {$category->name}",
+            'hl' => $category->name,
             'intro' => $category->intro,
             'seoTitle' => $category->seo_title ?: "وظائف {$category->name} في السعودية والخليج ومصر ".now()->year,
             'seoDescription' => $category->seo_description ?: "أحدث وظائف {$category->name} في السعودية ودول الخليج ومصر، محدثة يوميًا من شركات موثقة.",
-            'noindex' => $jobs->total() === 0 || $jobs->currentPage() > 1,
             'canonical' => route('jobs.field', $field),
-            'crumbs' => [['الرئيسية', url('/')], ['الوظائف', route('jobs.index')], ["وظائف {$category->name}", route('jobs.field', $field)]],
+            'crumbs' => [['الرئيسية', url('/')], ['كل الوظائف', route('jobs.index')], ["وظائف {$category->name}", route('jobs.field', $field)]],
             'alertFor' => ['category_id' => $category->id, 'label' => "وظائف {$category->name} الجديدة"],
+            // صفحة التخصص من غير خانة بحث (طلب أحمد)
+            'showSearch' => false,
+            'action' => route('jobs.field', $field),
+            'chipUrl' => fn ($c) => route('jobs.place.field', [$c, $field]),
+            'allUrl' => route('jobs.field', $field),
+        ]);
+    }
+
+    /**
+     * قايمة وظايف بفلاتر الصفحة الجانبية: التخصص، نوع الدوام، تاريخ النشر، المميزة، والترتيب.
+     * عدد كل اختيار بيتحسب مع باقي الفلاتر ما عدا فلتره هو.
+     */
+    private function listing(Request $request, ?Location $location, ?Country $country, ?Category $category, array $view)
+    {
+        $q = trim((string) $request->query('q', ''));
+        $fieldSlugs = array_values(array_filter((array) $request->query('field', []), fn ($v) => is_string($v) && preg_match('/^[a-z0-9-]+$/', $v)));
+        $types = array_values(array_intersect((array) $request->query('type', []), array_keys(JobListing::TYPES)));
+        $days = in_array((int) $request->query('days'), [1, 3, 7, 30], true) ? (int) $request->query('days') : 0;
+        $featured = $request->boolean('featured');
+        $sort = $request->query('sort') === 'salary' ? 'salary' : 'latest';
+        $fieldIds = $fieldSlugs ? Category::whereIn('slug', $fieldSlugs)->pluck('id') : collect();
+
+        $base = fn () => JobListing::open()
+            ->when($location || $country, fn ($w) => $this->scopePlace($w, $location, $country))
+            ->when($category, fn ($w) => $w->where('category_id', $category->id))
+            ->when($q !== '', fn ($w) => $w->where(fn ($s) => $s->where('title', 'like', "%{$q}%")
+                ->orWhereHas('company', fn ($c) => $c->where('name', 'like', "%{$q}%"))));
+        $apply = fn ($w, ?string $except = null) => $w
+            ->when($except !== 'field' && $fieldIds->isNotEmpty(), fn ($x) => $x->whereIn('category_id', $fieldIds))
+            ->when($except !== 'type' && $types, fn ($x) => $x->whereIn('employment_type', $types))
+            ->when($days, fn ($x) => $x->where('published_at', '>=', now()->subDays($days)))
+            ->when($featured, fn ($x) => $x->where('featured', true));
+
+        $jobs = $apply($base())->with(self::WITH)
+            ->when($sort === 'salary', fn ($x) => $x->orderByRaw('salary_max is null')->orderByDesc('salary_max'))
+            ->orderByDesc('featured')->latest('published_at')
+            ->paginate(config('wazafna.per_page'))->withQueryString();
+
+        $fieldCounts = $category ? collect() : $apply($base(), 'field')->whereNotNull('category_id')
+            ->selectRaw('category_id, count(*) as n')->groupBy('category_id')->pluck('n', 'category_id');
+        $facetFields = Category::whereIn('id', $fieldCounts->keys())->get(['id', 'name', 'slug'])
+            ->map(fn ($c) => ['slug' => $c->slug, 'name' => $c->name, 'n' => (int) $fieldCounts[$c->id]])
+            ->sortByDesc('n')->values();
+        $typeCounts = $apply($base(), 'type')->selectRaw('employment_type, count(*) as n')->groupBy('employment_type')->pluck('n', 'employment_type');
+
+        $countryCounts = JobListing::open()->when($category, fn ($w) => $w->where('category_id', $category->id))
+            ->selectRaw('country_id, count(*) as n')->groupBy('country_id')->pluck('n', 'country_id');
+        $chipUrl = $view['chipUrl'];
+        $chips = Country::where('active', true)->orderBy('sort')->get()
+            ->map(fn ($c) => ['name' => $c->name, 'slug' => $c->slug, 'code' => $c->code, 'n' => (int) ($countryCounts[$c->id] ?? 0),
+                'url' => $chipUrl($c->slug), 'on' => $country?->id === $c->id]);
+        $latest = $base()->max('published_at');
+        $filtered = $fieldIds->isNotEmpty() || $types || $days || $featured || $sort !== 'latest';
+        unset($view['chipUrl']);
+
+        return view('jobs.index', $view + [
+            'jobs' => $jobs,
+            'noindex' => ($view['noindex'] ?? false) || $filtered || $jobs->total() === 0 || $jobs->currentPage() > 1,
+            'showSearch' => $view['showSearch'] ?? true,
+            'facetFields' => $facetFields,
+            'typeCounts' => $typeCounts,
+            'chips' => $chips,
+            'allCount' => (int) $countryCounts->sum(),
+            'latestAt' => $latest ? \Illuminate\Support\Carbon::parse($latest) : null,
+            'f' => ['field' => $fieldSlugs, 'type' => $types, 'days' => $days, 'featured' => $featured, 'sort' => $sort, 'q' => $q],
+            'filtered' => $filtered,
+            'browseFields' => Category::whereHas('jobs', fn ($j) => $j->open())->withCount(['jobs' => fn ($j) => $j->open()])->orderByDesc('jobs_count')->take(16)->get(),
+            'category' => $category,
         ]);
     }
 

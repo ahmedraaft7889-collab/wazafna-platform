@@ -129,6 +129,20 @@ class PublicSiteTest extends TestCase
         $this->get('/does-not-exist')->assertNotFound();
     }
 
+    public function test_designed_wordpress_pages_render_on_our_site_with_our_form(): void
+    {
+        Page::create(['title' => 'تواصل معنا', 'slug' => 'contact', 'status' => 'published', 'body' => '<div class="wz-static"><a href="https://wazafna.com/about/">من نحن</a><img src="https://wazafna.com/wp-content/uploads/x.jpg"><main class="card"><div class="wpcf7 no-js" id="f1"><form action="/wp-json/x" method="post"><input name="_wpcf7"></form></div></main></div>']);
+        $this->get('/contact')->assertOk()
+            ->assertSee('href="/about"', false)->assertSee('https://wazafna.com/wp-content/uploads/x.jpg', false)
+            ->assertDontSee('_wpcf7', false)->assertSee('إرسال الرسالة')->assertSee('static.css', false);
+
+        \Illuminate\Support\Facades\Mail::fake();
+        $this->post('/contact', ['topic' => 'صاحب عمل', 'name' => 'منى', 'email' => 'm@test.test', 'message' => 'عايزة أنشر وظايف كتير'])
+            ->assertSessionHas('contact_ok');
+        $this->get('/login-register')->assertRedirect('/login')->assertStatus(301);
+        $this->get('/jobs-teachers-saudi-arabia')->assertRedirect('/jobs/saudi-arabia/education');
+    }
+
     public function test_robots_and_llms_are_open_to_ai_crawlers(): void
     {
         $this->makeJob();

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Page;
 use App\Models\Redirect;
+use App\Support\StaticPage;
 use Illuminate\Http\Request;
 
 /**
@@ -15,8 +16,12 @@ class FallbackController extends Controller
     {
         $path = Redirect::normalize($request->getPathInfo());
 
+        if ($to = config("wazafna.legacy_pages.{$path}")) {
+            return redirect($to, 301);
+        }
+
         if ($page = Page::where('slug', $path)->where('status', 'published')->first()) {
-            return response()->view('page', ['page' => $page]);
+            return response()->view(StaticPage::is($page->body) ? 'static-page' : 'page', ['page' => $page]);
         }
 
         if ($redirect = Redirect::responseFor($path)) {

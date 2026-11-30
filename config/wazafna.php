@@ -11,6 +11,26 @@ return [
     'tagline' => 'وظائف السعودية والخليج ومصر في مكان واحد',
     'description' => 'وظفنا: وظائف حقيقية من شركات موثّقة في السعودية والإمارات والكويت وقطر ودول الخليج ومصر. دوّر على وظيفتك بالمدينة والتخصص وقدّم مجانًا.',
 
+    // فورم تواصل معنا بيوصل هنا
+    'contact_email' => env('CONTACT_EMAIL', 'info@wazafna.com'),
+
+    // صفحات ووردبريس قديمة مالهاش مقابل (حسابات الثيم، صفحات SEO للقوائم): بتتحوّل 301
+    'legacy_pages' => [
+        'home' => '/', 'login-register' => '/login', 'register-candidate' => '/register', 'register-employer' => '/register?type=company',
+        'submit-job' => '/employer/jobs/create', 'my-jobs' => '/employer', 'applicants-jobs' => '/employer', 'shortlist-candidates' => '/employer',
+        'meetings-employer' => '/employer', 'meetings-candidate' => '/account', 'user-dashboard' => '/account', 'profile' => '/account',
+        'my-resume' => '/account', 'my-applied' => '/account', 'shortlist-jobs' => '/account', 'following-employers' => '/account',
+        'messages' => '/account', 'change-password' => '/account', 'delete-profile' => '/contact', 'candidate-alerts' => '/alerts',
+        'alerts-jobs' => '/alerts', 'candidates' => '/jobs', 'employers-2' => '/companies', 'cart' => '/employers',
+        'jobs-government' => '/field/government', 'jobs-teachers-saudi-arabia' => '/jobs/saudi-arabia/education',
+        'jobs-aviation-qatar' => '/jobs/qatar/aviation', 'jobs-hospitality-kuwait' => '/jobs/kuwait/hospitality',
+        'jobs-it-doha' => '/jobs/doha/it', 'jobs-engineering-dubai' => '/jobs/dubai/engineering',
+        'jobs-management-uae' => '/jobs/uae/management', 'jobs-hospitality-uae' => '/jobs/uae/hospitality',
+        'jobs-engineering-uae' => '/jobs/uae/engineering', 'jobs-accounting-saudi-arabia' => '/jobs/saudi-arabia/accounting',
+        'jobs-management-saudi-arabia' => '/jobs/saudi-arabia/management', 'jobs-hospitality-saudi-arabia' => '/jobs/saudi-arabia/hospitality',
+        'jobs-sales-saudi-arabia' => '/jobs/saudi-arabia/sales', 'jobs-engineering-saudi-arabia' => '/jobs/saudi-arabia/engineering',
+    ],
+
     // الموقع القديم (للنقل)
     'wp_url' => env('WP_SOURCE_URL', 'https://wazafna.com'),
 
