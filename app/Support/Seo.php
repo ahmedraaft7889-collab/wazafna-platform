@@ -10,15 +10,22 @@ use Illuminate\Support\Str;
 /** يبني بيانات Schema.org (JSON-LD) لكل نوع صفحة */
 class Seo
 {
+    /** اسم الموقع في نتايج جوجل بيتاخد من WebSite.name، والباقي بدائل */
+    public const ALT_NAMES = ['Wazafna', 'وظفنا دوت كوم', 'Wazafna.com', 'wazafna.com', 'موقع وظفنا'];
+
     public static function organization(): array
     {
         return [
             '@type' => 'Organization',
             '@id' => url('/') . '#org',
             'name' => config('wazafna.name'),
-            'alternateName' => 'Wazafna',
+            // كل الأسامي اللي الناس بتدوّر بيها علينا، عشان جوجل يربطها كلها بالموقع ده
+            'alternateName' => self::ALT_NAMES,
             'url' => url('/'),
-            'logo' => asset('images/logo.png'),
+            'logo' => ['@type' => 'ImageObject', '@id' => url('/').'#logo', 'url' => asset('images/logo.png'), 'width' => 512, 'height' => 512, 'caption' => config('wazafna.name')],
+            'image' => ['@id' => url('/').'#logo'],
+            'description' => 'وظفنا موقع وظائف عربي بينشر وظائف السعودية والخليج ومصر يوميًا من الشركات مباشرة.',
+            'areaServed' => array_map(fn ($c) => ['@type' => 'Country', 'name' => $c], ['السعودية', 'الإمارات', 'الكويت', 'قطر', 'البحرين', 'عُمان', 'مصر']),
             'sameAs' => array_values(array_filter(config('wazafna.social'))),
         ];
     }
@@ -29,6 +36,7 @@ class Seo
             '@type' => 'WebSite',
             '@id' => url('/') . '#website',
             'name' => config('wazafna.name'),
+            'alternateName' => self::ALT_NAMES,
             'url' => url('/'),
             'inLanguage' => 'ar',
             'publisher' => ['@id' => url('/') . '#org'],
