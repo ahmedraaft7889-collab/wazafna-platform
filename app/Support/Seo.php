@@ -114,8 +114,8 @@ class Seo
                 '@type' => 'Place',
                 'address' => array_filter([
                     '@type' => 'PostalAddress',
-                    'addressLocality' => $job->location?->name,
-                    'addressRegion' => $job->location?->name,
+                    'addressLocality' => $job->location?->name ?? $job->country?->name,
+                    'addressRegion' => $job->location?->name ?? $job->country?->name,
                     'addressCountry' => $job->country?->code ?? 'SA',
                 ]),
             ],
@@ -133,10 +133,31 @@ class Seo
                 ]),
             ];
         }
-        if ($job->experience) {
-            $data['experienceRequirements'] = $job->experience;
+        if ($exp = self::experience($job->experience)) {
+            $data['experienceRequirements'] = $exp;
         }
         return array_filter($data, fn ($v) => $v !== null);
+    }
+
+    /** نص الخبرة الحر («3 سنوات»، «سنتين»، «بدون خبرة») لصيغة جوجل، أو null لو مش مفهوم */
+    public static function experience(?string $text): array|string|null
+    {
+        $t = trim(strtr((string) $text, ['٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9']));
+        if ($t === '') return null;
+        if (preg_match('/(بدون|بلا|لا ?يشترط|غير مطلوب|مش مطلوب|حديث|no experience|fresh)/iu', $t)) return 'no requirements';
+        if (preg_match('/(\d+(?:\.\d+)?)/', $t, $m)) {
+            $n = (float) $m[1];
+            $months = preg_match('/(شهر|أشهر|اشهر|شهور|month)/iu', $t) ? $n : $n * 12;
+        } elseif (preg_match('/(سنتين|سنتان|عامين|عامان)/u', $t)) {
+            $months = 24;
+        } elseif (preg_match('/(سنة|سنه|عام|year)/iu', $t)) {
+            $months = 12;
+        } else {
+            return null;
+        }
+        if ($months <= 0) return 'no requirements';
+
+        return ['@type' => 'OccupationalExperienceRequirements', 'monthsOfExperience' => (int) round($months)];
     }
 
     public static function article(Post $post): array
