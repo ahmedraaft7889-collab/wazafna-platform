@@ -12,7 +12,7 @@
   <div><h2>{{ $hi }} يا {{ explode(' ', auth()->user()->name)[0] }}</h2><p>ده ملخص وظفنا النهارده.</p></div>
 </div>
 
-<div class="kpis">
+<div class="kpis k5">
   @foreach($kpis as [$label, $n, $url, $icon, $tone, $foot])
     <{{ $url ? 'a' : 'div' }} class="kpi" @if($url) href="{{ $url }}" @endif>
       <div class="k-top"><span class="k-ic {{ $tone && $n ? $tone : '' }}"><i class="i i-{{ $icon }}"></i></span>{{ $label }}</div>

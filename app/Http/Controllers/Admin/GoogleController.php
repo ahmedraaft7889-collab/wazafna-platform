@@ -24,13 +24,22 @@ class GoogleController extends Controller
         ]);
     }
 
-    public function analytics()
+    public const PERIODS = ['today' => ['النهارده', 'عن إمبارح'], 'yesterday' => ['إمبارح', 'عن اليوم اللي قبله'], '7d' => ['آخر 7 أيام', 'عن الـ 7 أيام اللي قبلهم'], '28d' => ['آخر 28 يوم', 'عن الـ 28 يوم اللي قبلهم']];
+
+    public function analytics(\Illuminate\Http\Request $request)
     {
         [$at, $error] = Reports::status('ga');
+        $period = array_key_exists($request->query('period'), self::PERIODS) ? $request->query('period') : '28d';
+        $totals = Reports::get('ga.totals');
+        if ($period !== '28d') {
+            $totals = (Reports::get('ga.periods') ?? [])[$period] ?? null;
+            if (! $totals) $period = '28d';
+            $totals ??= Reports::get('ga.totals');
+        }
 
         return view('admin.google.analytics', [
             'ready' => GoogleApi::configured(), 'at' => $at, 'error' => $error,
-            'totals' => Reports::get('ga.totals'), 'daily' => Reports::get('ga.daily') ?? [],
+            'totals' => $totals, 'period' => $period, 'periods' => self::PERIODS, 'daily' => Reports::get('ga.daily') ?? [],
             'sources' => Reports::get('ga.sources') ?? [], 'referrers' => Reports::get('ga.referrers') ?? [],
             'pages' => Reports::get('ga.pages') ?? [], 'countries' => Reports::get('ga.countries') ?? [],
             'devices' => Reports::get('ga.devices') ?? [], 'realtime' => Reports::realtime(),

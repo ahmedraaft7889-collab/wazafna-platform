@@ -162,6 +162,12 @@ class Reports
         $n = self::DAYS;
         $totals = fn ($s, $e) => array_combine(self::GA_TOTALS, self::ga([], self::GA_TOTALS, $s, $e, 1)[0]['m'] ?? array_fill(0, count(self::GA_TOTALS), 0));
         self::store('ga.totals', ['now' => $totals(($n - 1).'daysAgo', 'today'), 'prev' => $totals(($n * 2 - 1).'daysAgo', $n.'daysAgo')]);
+        // فترات أقصر لفلتر الصفحة: النهارده (مقارنة بإمبارح)، إمبارح، آخر 7 أيام
+        self::store('ga.periods', [
+            'today' => ['now' => $totals('today', 'today'), 'prev' => $totals('yesterday', 'yesterday')],
+            'yesterday' => ['now' => $totals('yesterday', 'yesterday'), 'prev' => $totals('2daysAgo', '2daysAgo')],
+            '7d' => ['now' => $totals('6daysAgo', 'today'), 'prev' => $totals('13daysAgo', '7daysAgo')],
+        ]);
 
         $rows = collect(self::ga(['date'], ['activeUsers', 'sessions', 'screenPageViews'], ($n - 1).'daysAgo', 'today', 100))->keyBy(fn ($r) => $r['d'][0]);
         $tz = 'Asia/Riyadh';

@@ -131,7 +131,7 @@ a.stat:hover{border-color:var(--blue-100);box-shadow:var(--sh);transform:transla
 .hello{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
 .hello h2{font-size:24px;margin:0;letter-spacing:-.01em}
 .hello p{margin:4px 0 0;color:var(--muted)}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}.kpis.k5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .kpi{position:relative;display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 20px;color:var(--ink);box-shadow:var(--sh-sm);transition:box-shadow .15s var(--ease),transform .15s var(--ease),border-color .15s var(--ease)}
 a.kpi:hover{color:var(--ink);box-shadow:var(--sh);transform:translateY(-1px);border-color:var(--blue-100)}
 .kpi .k-top{display:flex;align-items:center;gap:10px;color:var(--muted);font-weight:600;font-size:13.5px}

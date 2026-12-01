@@ -62,6 +62,25 @@ class AdminTest extends TestCase
             ->assertSee('كلمات قريبة من الصفحة الأولى')->assertSee('وظائف الرياض');
     }
 
+    public function test_dashboard_counts_posts_published_today(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        \App\Models\Post::create(['title' => 'مقال النهارده', 'slug' => 'today-post', 'body' => '<p>x</p>', 'status' => 'published', 'published_at' => now()->subMinute()]);
+        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('مقالات النهارده');
+    }
+
+    public function test_analytics_period_filter_uses_stored_today_numbers(): void
+    {
+        config(['services.google.ga4_property' => '1']);
+        config(['services.google.key' => json_encode(['client_email' => 'x@y.iam.gserviceaccount.com', 'private_key' => 'k'])]);
+        $t = fn ($u) => ['activeUsers' => $u, 'newUsers' => 0, 'sessions' => 0, 'screenPageViews' => 0, 'averageSessionDuration' => 0, 'engagementRate' => 0];
+        \App\Services\Google\Reports::store('ga.totals', ['now' => $t(900), 'prev' => $t(800)]);
+        \App\Services\Google\Reports::store('ga.periods', ['today' => ['now' => $t(37), 'prev' => $t(30)]]);
+        cache()->put('google.realtime', ['failed' => true], 60);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->get('/admin/analytics?period=today')->assertOk()->assertSee('النهارده')->assertSee('37')->assertSee('عن إمبارح');
+    }
+
     public function test_login_is_rate_limited(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

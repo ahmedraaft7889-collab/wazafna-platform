@@ -35,6 +35,7 @@ class DashboardController extends Controller
             'kpis' => [
                 ['وظائف شغالة', $openCount, route('admin.jobs.index'), 'jobs', '', 'منشورة ومفتوحة للتقديم'],
                 ['اتنشرت النهارده', $chart->last()['n'], route('admin.jobs.index'), 'sparkles', 'good', 'آخر 7 أيام: '.$week],
+                ['مقالات النهارده', $postsToday = Post::published()->where('published_at', '>=', now('Asia/Riyadh')->startOfDay()->utc())->count(), route('admin.posts.index'), 'posts', 'good', 'آخر 7 أيام: '.Post::published()->where('published_at', '>=', now('Asia/Riyadh')->subDays(6)->startOfDay()->utc())->count()],
                 ['مستنية مراجعة', JobListing::where('status', 'pending')->count(), route('admin.jobs.index', ['status' => 'pending']), 'clock', 'warn', 'وظايف من الشركات'],
                 ['مشتركين التنبيهات', Subscriber::active()->count(), auth()->user()->isAdmin() ? route('admin.subscribers.index') : null, 'bell', '', 'تنبيهات ونشرة بريدية'],
             ],
