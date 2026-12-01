@@ -54,16 +54,7 @@
         @if($job->category)<div><i class="ic i-layers"></i><span><small>التخصص</small><b><a href="{{ route('jobs.field', $job->category->slug) }}">{{ $job->category->name }}</a></b></span></div>@endif
         @if($job->expires_at)<div><i class="ic i-cal"></i><span><small>آخر موعد</small><b>{{ $job->expires_at->locale('ar')->translatedFormat('j F Y') }}</b></span></div>@endif
       </div>
-
-      @php $shareText = $job->title.($job->company ? ' | '.$job->company->name : ''); @endphp
-      <div class="share-row">
-        <button type="button" class="btn line share-native" data-title="{{ $shareText }}" data-url="{{ $job->url() }}" hidden><i class="ic i-share"></i>شارك الوظيفة</button>
-        <span class="share-lbl"><i class="ic i-share"></i>شارك الوظيفة:</span>
-        <a class="sh sh-wa" href="https://wa.me/?text={{ urlencode($shareText.' '.$job->url()) }}" target="_blank" rel="noopener">واتساب</a>
-        <a class="sh sh-tg" href="https://t.me/share/url?url={{ urlencode($job->url()) }}&text={{ urlencode($shareText) }}" target="_blank" rel="noopener">تليجرام</a>
-        <a class="sh sh-x" href="https://x.com/intent/post?text={{ urlencode($shareText) }}&url={{ urlencode($job->url()) }}" target="_blank" rel="noopener">X</a>
-        <button type="button" class="sh sh-copy" data-url="{{ $job->url() }}">نسخ الرابط</button>
-        @if($apply && !$expired)<a class="btn line btn-sm-hide" href="#alert-box" style="margin-inline-start:auto"><i class="ic i-bell"></i>نبّهني بوظائف زي دي</a>@endif
+      @if($apply && !$expired)<div class="cta-row"><a class="btn line btn-sm-hide" href="#alert-box"><i class="ic i-bell"></i>نبّهني بوظائف زي دي</a></div>@endif
       </div>
     </div>
 
@@ -85,6 +76,15 @@
           <a class="btn apply lg" href="{{ $apply }}" rel="nofollow noopener" target="_blank">{{ $applyLabel }}</a>
         </div>
       @endif
+
+      @php $shareText = $job->title.($job->company ? ' | '.$job->company->name : ''); @endphp
+      <div class="share-row">
+        <button type="button" class="btn line share-native" data-title="{{ $shareText }}" data-url="{{ $job->url() }}" hidden><i class="ic i-share"></i>شارك الوظيفة</button>
+        <span class="share-lbl"><i class="ic i-share"></i>شارك الوظيفة:</span>
+        <a class="sh sh-wa" href="https://wa.me/?text={{ urlencode($shareText.' '.$job->url()) }}" target="_blank" rel="noopener">واتساب</a>
+        <a class="sh sh-tg" href="https://t.me/share/url?url={{ urlencode($job->url()) }}&text={{ urlencode($shareText) }}" target="_blank" rel="noopener">تليجرام</a>
+        <a class="sh sh-x" href="https://x.com/intent/post?text={{ urlencode($shareText) }}&url={{ urlencode($job->url()) }}" target="_blank" rel="noopener">X</a>
+      </div>
       @include('partials.ad', ['key' => 'job_bottom'])
       <div class="note" style="margin-top:24px"><i class="ic i-shield"></i><span>وظفنا مابياخدش أي فلوس من الباحثين عن عمل. لو حد طلب منك فلوس مقابل الوظيفة، بلّغنا.</span></div>
     </div>
