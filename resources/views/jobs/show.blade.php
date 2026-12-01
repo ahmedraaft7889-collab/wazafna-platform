@@ -114,14 +114,4 @@
 </section>
 @endif
 
-@if($apply && !$expired)
-  @push('bottom')
-    <div class="apply-bar" id="apply-bar" aria-hidden="true"><a class="btn apply" href="{{ $apply }}" rel="nofollow noopener" target="_blank" tabindex="-1">{{ $applyLabel }}</a></div>
-    {{-- الشريط بيظهر بعد ما الزائر يبدأ يقرا التفاصيل، وبيختفي لما زرار آخر الوصف يبان --}}
-    <script>(function(){var bar=document.getElementById('apply-bar'),d=document.getElementById('job-details'),e=document.getElementById('apply-end');if(!bar||!d||!e||!('IntersectionObserver' in window))return;var read=false,endIn=false;function set(){var on=read&&!endIn;bar.classList.toggle('on',on);bar.setAttribute('aria-hidden',on?'false':'true');bar.firstChild.tabIndex=on?0:-1;}
-    new IntersectionObserver(function(x){x.forEach(function(i){if(i.boundingClientRect.top<0)read=true;});set();}).observe(d);
-    window.addEventListener('scroll',function(){if(!read&&d.getBoundingClientRect().top<window.innerHeight*.35){read=true;set();}},{passive:true});
-    new IntersectionObserver(function(x){endIn=x[0].isIntersecting;set();}).observe(e);})();</script>
-  @endpush
-@endif
 @endsection
