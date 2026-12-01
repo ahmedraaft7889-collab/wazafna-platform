@@ -16,7 +16,7 @@ h1{font-size:28px;margin:0 0 8px}h2{font-size:22px;margin:0}h3{font-size:16px;ma
 .wrap{max-width:1160px;margin:0 auto;padding-inline:16px}
 .ic{display:inline-block;width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;vertical-align:-3px}
 .muted{color:var(--muted)}.small{font-size:14px}
-header.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header.top{background:#E8EEF7;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 header.top .wrap{display:flex;align-items:center;gap:28px;height:68px}
 .logo img{display:block;height:38px;width:auto}
 nav.main{display:flex;gap:4px;flex:1}
@@ -195,7 +195,7 @@ a.cobox{display:flex;flex-direction:column;gap:12px;transition:border-color .15s
  .layout{grid-template-columns:1fr}.side{position:static}.apply-bar{display:flex}.apply-bar .btn{flex:1}
  header.top .wrap{flex-wrap:wrap;height:auto;padding-block:10px;gap:8px 12px}.logo{flex:1}.logo img{height:34px}
  nav.main{order:3;flex-basis:100%;display:none;flex-direction:column;gap:2px;padding:0 0 10px}nav.main a{padding:12px;font-size:16px}
- .burger{display:grid;order:2;width:44px;height:44px;place-content:center;gap:5px;border:1px solid #D5DDE9;background:#EEF2F8;border-radius:var(--r-sm);cursor:pointer}.burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink);transition:transform .2s ease-out,opacity .2s ease-out}
+ .burger{display:grid;order:2;width:44px;height:44px;place-content:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:var(--r-sm);cursor:pointer}.burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink);transition:transform .2s ease-out,opacity .2s ease-out}
  .nav-t:checked~nav.main{display:flex}.nav-t:focus-visible+.burger{outline:2px solid var(--brand);outline-offset:2px}
  .nav-t:checked+.burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}.nav-t:checked+.burger span:nth-child(2){opacity:0}.nav-t:checked+.burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
  .cta-row .btn.apply,.apply-card{display:none}body:has(.apply-bar) .fab{bottom:80px}
