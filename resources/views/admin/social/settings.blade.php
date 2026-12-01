@@ -5,8 +5,8 @@
 <form method="post" action="{{ route('admin.social.settings.update') }}" id="keys">@csrf @method('put')</form>
 @foreach($groups as $net => $fields)
   <div class="card">
-    <h2 style="display:flex;align-items:center;gap:8px">{{ $names[$net] ?? ($net === 'gemini' ? 'جيميناي (استوديو البوستات)' : $net) }}
-      @if(!in_array($net, ['whatsapp', 'gemini', 'google'], true))<span class="badge {{ ($enabled[$net] ?? false) ? 'good' : '' }}">{{ ($enabled[$net] ?? false) ? 'متفعّل' : 'ناقص مفاتيح' }}</span>@endif
+    <h2 style="display:flex;align-items:center;gap:8px">{{ $names[$net] ?? ($net === 'gemini' ? 'جيميناي (نص البوستات)' : ($net === 'backgrounds' ? 'خلفيات استوديو البوستات' : $net)) }}
+      @if(!in_array($net, ['whatsapp', 'gemini', 'google', 'backgrounds'], true))<span class="badge {{ ($enabled[$net] ?? false) ? 'good' : '' }}">{{ ($enabled[$net] ?? false) ? 'متفعّل' : 'ناقص مفاتيح' }}</span>@endif
     </h2>
     @foreach($fields as $key => $f)
       <div class="field">

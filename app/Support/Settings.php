@@ -40,6 +40,10 @@ class Settings
         'google_gsc_site' => ['google', ['services.google.gsc_site'], 'موقع سيرش كونسول', false, 'sc-domain:wazafna.com لو الموقع متوثّق بالدومين، أو https://wazafna.com/'],
         'google_ga4_property' => ['google', ['services.google.ga4_property'], 'رقم الـ Property في أناليتكس', false, 'رقم بس (مش G-XXXX)، من Admin ← Property details'],
         'gemini_key' => ['gemini', ['services.gemini.key'], 'مفتاح Gemini API', true, 'من aistudio.google.com ← Get API key. بيستخدمه استوديو البوستات بس'],
+        'pixabay_key' => ['backgrounds', ['services.pixabay.key'], 'مفتاح Pixabay', true, 'سجّل في pixabay.com، وبعدين pixabay.com/api/docs هتلاقي المفتاح مكتوب في الصفحة (key)'],
+        'cf_account_id' => ['backgrounds', ['services.cf_ai.account'], 'Cloudflare Account ID', false, 'من dash.cloudflare.com (صفحة الدومين ← API ← Account ID)'],
+        'cf_ai_token' => ['backgrounds', ['services.cf_ai.token'], 'Cloudflare API Token', true, 'My Profile ← API Tokens ← Create Token ← قالب Workers AI'],
+        'pollinations_token' => ['backgrounds', ['services.pollinations.token'], 'توكن Pollinations (اختياري)', true, 'شغال من غيره. من auth.pollinations.ai لو عاوزه أسرع'],
         'whatsapp_channel_url' => ['whatsapp', ['services.whatsapp.channel_url', 'wazafna.social.whatsapp'], 'رابط القناة', false, 'https://whatsapp.com/channel/...'],
     ];
 

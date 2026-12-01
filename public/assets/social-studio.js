@@ -48,7 +48,7 @@
 
   function draw(a) {
     var story = st.size === 'story', W = 1080, H = story ? 1920 : 1080, P = 80;
-    var bgImg = st.bg === 'ai' ? st.aiImg : st.bg === 'photo' ? a[2] : null;
+    var bgImg = REMOTE[st.bg] ? st.aiImg : st.bg === 'photo' ? a[2] : null;
     var t = T[bgImg && st.tpl === 'light' ? 'navy' : st.tpl];
     cv.width = W; cv.height = H; ctx.direction = 'rtl'; ctx.textAlign = 'right';
 
@@ -159,7 +159,7 @@
 
   function render() { assets.then(function (a) { draw(a); }); }
   document.querySelectorAll('[data-tpl]').forEach(function (b) { b.onclick = function () { st.tpl = b.dataset.tpl; document.querySelectorAll('[data-tpl]').forEach(function (x) { x.classList.toggle('on', x === b); }); render(); }; });
-  document.querySelectorAll('[data-size]').forEach(function (b) { b.onclick = function () { st.size = b.dataset.size; document.querySelectorAll('[data-size]').forEach(function (x) { x.classList.toggle('on', x === b); }); if (st.bg === 'ai') setBg('ai'); else render(); }; });
+  document.querySelectorAll('[data-size]').forEach(function (b) { b.onclick = function () { st.size = b.dataset.size; document.querySelectorAll('[data-size]').forEach(function (x) { x.classList.toggle('on', x === b); }); if (REMOTE[st.bg]) setBg(st.bg); else render(); }; });
   document.getElementById('st-next').onclick = function () { st.v++; setText(); };
   document.getElementById('st-copy').onclick = function () { var b = this; (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).catch(function () { ta.select(); document.execCommand('copy'); }).then(function () { b.textContent = 'اتنسخ ✓'; setTimeout(function () { b.textContent = 'نسخ النص'; }, 2000); }); };
   var cp = document.getElementById('st-cpimg');
@@ -176,19 +176,29 @@
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'حصلت مشكلة'); return j; }); });
   }
   function msg(id, text) { var m = document.getElementById(id); m.hidden = !text; m.textContent = text || ''; }
-  var aiCache = {};
-  function setBg(b) {
-    document.querySelectorAll('[data-bg]').forEach(function (x) { x.classList.toggle('on', x.dataset.bg === b); });
-    st.bg = b; msg('st-bgmsg', '');
-    if (b !== 'ai') return render();
-    if (aiCache[st.size]) { st.aiImg = aiCache[st.size]; return render(); }
-    msg('st-bgmsg', 'جيميناي بيرسم الخلفية… (ممكن ياخد 10-30 ثانية)');
-    var size = st.size;
-    post('bg', { size: size }).then(function (j) { return img(j.image); }).then(function (im) {
-      if (!im) throw new Error('الصورة مافتحتش'); aiCache[size] = im; if (st.size === size && st.bg === 'ai') { st.aiImg = im; render(); } msg('st-bgmsg', 'جاهزة. دوس تاني على «خلفية بجيميناي» لو عاوز واحدة جديدة.');
-    }).catch(function (e) { st.bg = 'plain'; document.querySelectorAll('[data-bg]').forEach(function (x) { x.classList.toggle('on', x.dataset.bg === 'plain'); }); render(); msg('st-bgmsg', e.message); });
+  var REMOTE = { pixabay: 1, cloudflare: 1, pollinations: 1 }, cache = {}, nth = {};
+  function api(url, body) {
+    var tok = (document.querySelector('meta[name=csrf-token]') || {}).content;
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': tok }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { throw new Error('السيرفر رجّع رد غريب (' + r.status + ')'); }).then(function (j) { if (!r.ok) throw new Error(j.error || j.message || 'حصلت مشكلة (' + r.status + ')'); return j; }); });
   }
-  document.querySelectorAll('[data-bg]').forEach(function (b) { b.onclick = function () { if (b.dataset.bg === 'ai' && st.bg === 'ai') delete aiCache[st.size]; setBg(b.dataset.bg); }; });
+  function mark(b) { document.querySelectorAll('[data-bg]').forEach(function (x) { x.classList.toggle('on', x.dataset.bg === b); }); }
+  function setBg(b, fresh) {
+    mark(b); st.bg = b; msg('st-bgmsg', '');
+    if (!REMOTE[b]) return render();
+    var key = b + ':' + st.size;
+    if (cache[key] && !fresh) { st.aiImg = cache[key].img; render(); return msg('st-bgmsg', cache[key].note); }
+    nth[b] = fresh ? (nth[b] || 0) + 1 : (nth[b] || 0);
+    var size = st.size, label = document.querySelector('[data-bg=' + b + ']').textContent;
+    msg('st-bgmsg', 'بجيب الخلفية من ' + label + '… (ممكن تاخد لحد 30 ثانية)');
+    api(J.bgUrl.replace('__S__', b), { size: size, n: nth[b] }).then(function (j) { return img(j.image).then(function (im) { return [im, j.credit]; }); }).then(function (r) {
+      if (!r[0]) throw new Error('الصورة مافتحتش');
+      var note = (r[1] ? r[1] + ' · ' : '') + 'دوس تاني على نفس الزرار عشان صورة تانية.';
+      cache[b + ':' + size] = { img: r[0], note: note };
+      if (st.size === size && st.bg === b) { st.aiImg = r[0]; render(); msg('st-bgmsg', note); }
+    }).catch(function (e) { if (st.bg === b) { st.bg = 'plain'; mark('plain'); render(); } msg('st-bgmsg', e.message); });
+  }
+  document.querySelectorAll('[data-bg]').forEach(function (b) { b.onclick = function () { setBg(b.dataset.bg, REMOTE[b.dataset.bg] && st.bg === b.dataset.bg); }; });
   var aiBtn = document.getElementById('st-ai');
   if (aiBtn) aiBtn.onclick = function () {
     aiBtn.disabled = true; msg('st-aimsg', 'جيميناي بيكتب…');

@@ -52,7 +52,11 @@ return [
     'whatsapp' => ['channel_url' => env('SOCIAL_WHATSAPP', 'https://whatsapp.com/channel/0029VbEaLtvGpLHIpfvbF52R')],
 
 
-    // استوديو البوستات: جيميناي بيرسم خلفية من غير كلام ويكتب النص. المفتاح من /admin/social/settings
+    // استوديو البوستات: جيميناي بيكتب نص البوست. المفتاح من /admin/social/settings
+    // خلفيات استوديو البوستات (مجانية)
+    'pixabay' => ['key' => env('PIXABAY_KEY')],
+    'cf_ai' => ['account' => env('CF_ACCOUNT_ID'), 'token' => env('CF_AI_TOKEN'), 'model' => env('CF_AI_MODEL', '@cf/black-forest-labs/flux-1-schnell')],
+    'pollinations' => ['token' => env('POLLINATIONS_TOKEN')],
     'gemini' => ['key' => env('GEMINI_API_KEY'), 'text_model' => env('GEMINI_TEXT_MODEL', 'gemini-2.5-flash'), 'image_model' => env('GEMINI_IMAGE_MODEL', 'gemini-2.5-flash-image')],
 
     // تقارير اللوحة: حساب خدمة جوجل (قراءة بس). المفتاح بيتحط من /admin/google/settings
