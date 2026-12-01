@@ -348,3 +348,12 @@ a.cobox{display:flex;flex-direction:column;gap:12px;transition:border-color .15s
  body:has(.apply-bar){padding-bottom:var(--tb)}body:has(.apply-bar.on){padding-bottom:calc(var(--tb) + 64px)}
  body:has(.apply-bar) .fab{bottom:calc(var(--tb) + 14px)}body:has(.apply-bar.on) .fab{bottom:calc(var(--tb) + 78px)}}
 @media(prefers-reduced-motion:reduce){.apply-bar{transition:none}}
+
+/* زرار تليجرام: بكلام واضح بدل أيقونة لوحدها */
+.fab{width:auto;height:auto;min-height:54px;border-radius:999px;padding:8px 18px 8px 10px;gap:10px;grid-auto-flow:column;place-items:center start}
+.fab .ic{width:22px;height:22px;margin:0 4px 0 0}
+.fab:before,.fab:after{animation-name:ring-soft}@keyframes ring-soft{0%{transform:scale(1);opacity:.45}100%{transform:scale(1.18,1.5);opacity:0}}
+.fab-t{display:flex;flex-direction:column;line-height:1.25;font-size:14px;font-weight:700;color:#fff;white-space:nowrap}
+.fab-t b{font-size:11.5px;font-weight:600;opacity:.85}
+.fab:before,.fab:after{border-radius:999px}
+@media(max-width:640px){.fab{min-height:46px;padding:6px 16px 6px 12px;gap:8px;width:auto;height:auto}.fab .ic{width:20px;height:20px}.fab-t{font-size:13px}.fab-t b{display:none}}
