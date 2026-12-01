@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Http;
  */
 class Backgrounds
 {
-    public const SOURCES = ['pexels' => 'صورة حقيقية (Pexels)', 'cloudflare' => 'ذكاء اصطناعي (Cloudflare)', 'pollinations' => 'ذكاء اصطناعي (Pollinations)'];
+    public const SOURCES = ['pixabay' => 'صورة حقيقية (Pixabay)', 'cloudflare' => 'ذكاء اصطناعي (Cloudflare)', 'pollinations' => 'ذكاء اصطناعي (Pollinations)'];
 
     /** كلمات البحث بالإنجليزي حسب slug التخصص */
     private const SCENES = [
@@ -25,7 +25,7 @@ class Backgrounds
     public static function available(): array
     {
         return [
-            'pexels' => filled(config('services.pexels.key')),
+            'pixabay' => filled(config('services.pixabay.key')),
             'cloudflare' => filled(config('services.cf_ai.account')) && filled(config('services.cf_ai.token')),
             'pollinations' => true,
         ];
@@ -59,28 +59,24 @@ class Backgrounds
         $story = $size === 'story';
 
         return match ($source) {
-            'pexels' => self::pexels($job, $story, $n),
+            'pixabay' => self::pixabay($job, $story, $n),
             'cloudflare' => self::cloudflare($job, $story, $n),
             'pollinations' => self::pollinations($job, $story, $n),
             default => throw new \InvalidArgumentException('مصدر مش معروف'),
         };
     }
 
-    private static function pexels(array $job, bool $story, int $n): array
+    private static function pixabay(array $job, bool $story, int $n): array
     {
-        $res = Http::timeout(20)->withHeaders(['Authorization' => config('services.pexels.key')])
-            ->get('https://api.pexels.com/v1/search', ['query' => self::scene($job), 'orientation' => $story ? 'portrait' : 'square', 'per_page' => 15])->throw();
-        $photos = $res->json('photos', []);
-        if (! $photos) {
-            $res = Http::timeout(20)->withHeaders(['Authorization' => config('services.pexels.key')])
-                ->get('https://api.pexels.com/v1/search', ['query' => 'modern office', 'orientation' => $story ? 'portrait' : 'square', 'per_page' => 15])->throw();
-            $photos = $res->json('photos', []);
-        }
-        if (! $photos) throw new \RuntimeException('Pexels مالقاش صور.');
-        $p = $photos[$n % count($photos)];
-        $url = $story ? ($p['src']['portrait'] ?? $p['src']['large2x']) : ($p['src']['large2x'] ?? $p['src']['large']);
+        $find = fn (string $q) => Http::timeout(20)->get('https://pixabay.com/api/', [
+            'key' => config('services.pixabay.key'), 'q' => $q, 'image_type' => 'photo', 'orientation' => $story ? 'vertical' : 'all',
+            'safesearch' => 'true', 'per_page' => 20, 'min_width' => 1080,
+        ])->throw()->json('hits', []);
+        $hits = $find(self::scene($job)) ?: $find('modern office');
+        if (! $hits) throw new \RuntimeException('Pixabay مالقاش صور.');
+        $h = $hits[$n % count($hits)];
 
-        return ['image' => self::dataUrl(Http::timeout(30)->get($url)->throw()), 'credit' => 'تصوير: '.($p['photographer'] ?? '').' (Pexels)'];
+        return ['image' => self::dataUrl(Http::timeout(30)->get($h['largeImageURL'] ?? $h['webformatURL'])->throw()), 'credit' => 'صورة: '.($h['user'] ?? '').' (Pixabay)'];
     }
 
     private static function cloudflare(array $job, bool $story, int $n): array

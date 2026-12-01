@@ -63,7 +63,7 @@ class SocialController extends Controller
         }
     }
 
-    /** خلفية مجانية: Pexels أو Cloudflare Workers AI أو Pollinations */
+    /** خلفية مجانية: Pixabay أو Cloudflare Workers AI أو Pollinations */
     public function studioBg(\Illuminate\Http\Request $request, \App\Models\JobListing $job, string $source)
     {
         if (! (\App\Services\Studio\Backgrounds::available()[$source] ?? false)) {
@@ -78,7 +78,7 @@ class SocialController extends Controller
 
             return response()->json(['error' => \App\Services\Studio\Backgrounds::SOURCES[$source].' رفض الطلب: '.\Illuminate\Support\Str::limit(is_string($msg) ? $msg : json_encode($msg), 200)], 422);
         } catch (\Throwable $e) {
-            return response()->json(['error' => 'مقدرتش أجيب الصورة: '.\Illuminate\Support\Str::limit($e->getMessage(), 200)], 422);
+            return response()->json(['error' => 'مقدرتش أجيب الصورة: '.\Illuminate\Support\Str::limit(preg_replace('/key=[^&\s]+/', 'key=***', $e->getMessage()), 200)], 422);
         }
     }
 

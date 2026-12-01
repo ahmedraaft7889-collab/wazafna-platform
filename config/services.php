@@ -54,7 +54,7 @@ return [
 
     // استوديو البوستات: جيميناي بيكتب نص البوست. المفتاح من /admin/social/settings
     // خلفيات استوديو البوستات (مجانية)
-    'pexels' => ['key' => env('PEXELS_KEY')],
+    'pixabay' => ['key' => env('PIXABAY_KEY')],
     'cf_ai' => ['account' => env('CF_ACCOUNT_ID'), 'token' => env('CF_AI_TOKEN'), 'model' => env('CF_AI_MODEL', '@cf/black-forest-labs/flux-1-schnell')],
     'pollinations' => ['token' => env('POLLINATIONS_TOKEN')],
     'gemini' => ['key' => env('GEMINI_API_KEY'), 'text_model' => env('GEMINI_TEXT_MODEL', 'gemini-2.5-flash'), 'image_model' => env('GEMINI_IMAGE_MODEL', 'gemini-2.5-flash-image')],

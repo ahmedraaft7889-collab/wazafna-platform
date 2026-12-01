@@ -123,21 +123,21 @@ class SocialPostTest extends TestCase
     {
         $job = $this->job();
         $admin = User::factory()->create(['role' => 'editor']);
-        $this->actingAs($admin)->postJson("/admin/social/studio/{$job->id}/bg/pexels")->assertStatus(422);
+        $this->actingAs($admin)->postJson("/admin/social/studio/{$job->id}/bg/pixabay")->assertStatus(422);
 
-        config(['services.pexels.key' => 'px', 'services.cf_ai.account' => 'acc', 'services.cf_ai.token' => 'cft']);
+        config(['services.pixabay.key' => 'px', 'services.cf_ai.account' => 'acc', 'services.cf_ai.token' => 'cft']);
         \Illuminate\Support\Facades\Http::fake([
-            'api.pexels.com/*' => \Illuminate\Support\Facades\Http::response(['photos' => [['photographer' => 'Ali', 'src' => ['large2x' => 'https://images.pexels.com/a.jpg', 'portrait' => 'https://images.pexels.com/p.jpg']]]]),
-            'images.pexels.com/*' => \Illuminate\Support\Facades\Http::response('IMG', 200, ['Content-Type' => 'image/jpeg']),
+            'pixabay.com/api/*' => \Illuminate\Support\Facades\Http::response(['hits' => [['user' => 'Ali', 'largeImageURL' => 'https://cdn.pixabay.com/a.jpg']]]),
+            'cdn.pixabay.com/*' => \Illuminate\Support\Facades\Http::response('IMG', 200, ['Content-Type' => 'image/jpeg']),
             'api.cloudflare.com/*' => \Illuminate\Support\Facades\Http::response(['result' => ['image' => 'QkFTRQ=='], 'success' => true]),
             'image.pollinations.ai/*' => \Illuminate\Support\Facades\Http::response('PNG', 200, ['Content-Type' => 'image/png']),
         ]);
-        $this->actingAs($admin)->get('/admin/social/studio')->assertSee('صورة حقيقية (Pexels)');
-        $this->actingAs($admin)->postJson("/admin/social/studio/{$job->id}/bg/pexels", ['size' => 'story'])->assertOk()
-            ->assertJson(['image' => 'data:image/jpeg;base64,'.base64_encode('IMG')])->assertJsonPath('credit', 'تصوير: Ali (Pexels)');
+        $this->actingAs($admin)->get('/admin/social/studio')->assertSee('صورة حقيقية (Pixabay)');
+        $this->actingAs($admin)->postJson("/admin/social/studio/{$job->id}/bg/pixabay", ['size' => 'story'])->assertOk()
+            ->assertJson(['image' => 'data:image/jpeg;base64,'.base64_encode('IMG')])->assertJsonPath('credit', 'صورة: Ali (Pixabay)');
         $this->actingAs($admin)->postJson("/admin/social/studio/{$job->id}/bg/cloudflare")->assertOk()->assertJson(['image' => 'data:image/jpeg;base64,QkFTRQ==']);
         $this->actingAs($admin)->postJson("/admin/social/studio/{$job->id}/bg/pollinations", ['size' => 'story'])->assertOk()->assertJson(['image' => 'data:image/png;base64,'.base64_encode('PNG')]);
-        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => str_contains($r->url(), 'api.pexels.com') && $r->hasHeader('Authorization', 'px') && str_contains($r->url(), 'orientation=portrait'));
+        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => str_contains($r->url(), 'pixabay.com/api') && str_contains($r->url(), 'key=px') && str_contains($r->url(), 'orientation=vertical'));
         \Illuminate\Support\Facades\Http::assertSent(fn ($r) => str_contains($r->url(), 'accounts/acc/ai/run/@cf/black-forest-labs/flux-1-schnell') && $r->hasHeader('Authorization', 'Bearer cft'));
         \Illuminate\Support\Facades\Http::assertSent(fn ($r) => str_contains($r->url(), 'pollinations') && str_contains($r->url(), 'height=1920'));
     }

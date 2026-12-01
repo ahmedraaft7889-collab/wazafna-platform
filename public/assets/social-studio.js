@@ -176,7 +176,7 @@
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'حصلت مشكلة'); return j; }); });
   }
   function msg(id, text) { var m = document.getElementById(id); m.hidden = !text; m.textContent = text || ''; }
-  var REMOTE = { pexels: 1, cloudflare: 1, pollinations: 1 }, cache = {}, nth = {};
+  var REMOTE = { pixabay: 1, cloudflare: 1, pollinations: 1 }, cache = {}, nth = {};
   function api(url, body) {
     var tok = (document.querySelector('meta[name=csrf-token]') || {}).content;
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': tok }, body: JSON.stringify(body) })
