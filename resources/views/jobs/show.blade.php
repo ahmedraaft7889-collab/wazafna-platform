@@ -55,11 +55,16 @@
         @if($job->expires_at)<div><i class="ic i-cal"></i><span><small>آخر موعد</small><b>{{ $job->expires_at->locale('ar')->translatedFormat('j F Y') }}</b></span></div>@endif
       </div>
 
-      @if($apply && !$expired)
-        <div class="cta-row">
-          <a class="btn line lg btn-sm-hide" href="#alert-box"><i class="ic i-bell"></i>نبّهني بوظائف زي دي</a>
-        </div>
-      @endif
+      @php $shareText = $job->title.($job->company ? ' | '.$job->company->name : ''); @endphp
+      <div class="share-row">
+        <button type="button" class="btn line share-native" data-title="{{ $shareText }}" data-url="{{ $job->url() }}" hidden><i class="ic i-share"></i>شارك الوظيفة</button>
+        <span class="share-lbl"><i class="ic i-share"></i>شارك الوظيفة:</span>
+        <a class="sh sh-wa" href="https://wa.me/?text={{ urlencode($shareText.' '.$job->url()) }}" target="_blank" rel="noopener">واتساب</a>
+        <a class="sh sh-tg" href="https://t.me/share/url?url={{ urlencode($job->url()) }}&text={{ urlencode($shareText) }}" target="_blank" rel="noopener">تليجرام</a>
+        <a class="sh sh-x" href="https://x.com/intent/post?text={{ urlencode($shareText) }}&url={{ urlencode($job->url()) }}" target="_blank" rel="noopener">X</a>
+        <button type="button" class="sh sh-copy" data-url="{{ $job->url() }}">نسخ الرابط</button>
+        @if($apply && !$expired)<a class="btn line btn-sm-hide" href="#alert-box" style="margin-inline-start:auto"><i class="ic i-bell"></i>نبّهني بوظائف زي دي</a>@endif
+      </div>
     </div>
 
     @include('partials.ad', ['key' => 'job_after_facts'])
@@ -114,4 +119,8 @@
 </section>
 @endif
 
+@push('bottom')
+<script>(function(){var n=document.querySelector('.share-native');if(n&&navigator.share){n.hidden=false;document.querySelector('.share-row').classList.add('has-native');n.onclick=function(){navigator.share({title:n.dataset.title,text:n.dataset.title,url:n.dataset.url}).catch(function(){});};}
+var c=document.querySelector('.sh-copy');if(c)c.onclick=function(){var u=c.dataset.url,done=function(){c.textContent='اتنسخ ✓';setTimeout(function(){c.textContent='نسخ الرابط';},2000);};if(navigator.clipboard)navigator.clipboard.writeText(u).then(done);else{var t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();done();}};})();</script>
+@endpush
 @endsection

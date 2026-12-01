@@ -357,3 +357,13 @@ a.cobox{display:flex;flex-direction:column;gap:12px;transition:border-color .15s
 .fab-t b{font-size:11.5px;font-weight:600;opacity:.85}
 .fab:before,.fab:after{border-radius:999px}
 @media(max-width:640px){.fab{min-height:46px;padding:6px 16px 6px 12px;gap:8px;width:auto;height:auto}.fab .ic{width:20px;height:20px}.fab-t{font-size:13px}.fab-t b{display:none}}
+
+/* مشاركة الوظيفة */
+.share-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.share-lbl{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--muted)}
+.share-lbl .ic,.share-native .ic{width:18px;height:18px}
+.sh{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;text-decoration:none}
+.sh:hover{border-color:var(--brand);color:var(--brand)}
+.sh-wa{color:#128C4B}.sh-tg{color:#229ED9}
+.sh:focus-visible,.share-native:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media(max-width:640px){.share-row.has-native .share-lbl,.share-row.has-native .sh-x{display:none}.share-row.has-native .share-native{flex:1 1 100%;justify-content:center}}
