@@ -17,6 +17,11 @@
 @include('admin.google._head', ['name' => 'أناليتكس', 'icon' => 'chart'])
 
 @if($ready && $n)
+<nav class="seg" aria-label="فترة الأرقام" style="margin-bottom:14px">
+  @foreach($periods as $key => [$plabel])
+    <a href="{{ route('admin.google.ga', $key === '28d' ? [] : ['period' => $key]) }}" @if($period === $key) aria-current="page" @endif>{{ $plabel }}</a>
+  @endforeach
+</nav>
 <div class="kpis">
   <div class="kpi">
     <div class="k-top"><span class="k-ic good"><span class="live-dot" style="padding:0;background:none"><i></i></span></span>على الموقع دلوقتي</div>
@@ -32,7 +37,7 @@
     <div class="kpi">
       <div class="k-top"><span class="k-ic"><i class="i {{ $icon }}"></i></span>{{ $label }}</div>
       <div class="k-n">{{ $fmt($n[$m]) }}</div>
-      <div class="k-foot">@if($ch !== null)<b style="color:var(--{{ $ch >= 0 ? 'green' : 'red' }})">{{ $ch > 0 ? '+' : '' }}{{ $ch }}%</b> عن الـ 28 يوم اللي قبلهم@else أول فترة@endif</div>
+      <div class="k-foot">@if($ch !== null)<b style="color:var(--{{ $ch >= 0 ? 'green' : 'red' }})">{{ $ch > 0 ? '+' : '' }}{{ $ch }}%</b> {{ $periods[$period][1] }}@else أول فترة@endif</div>
     </div>
   @endforeach
 </div>
