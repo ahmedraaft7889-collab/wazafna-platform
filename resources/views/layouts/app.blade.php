@@ -113,5 +113,6 @@
 @if($tgFab = config('wazafna.social.telegram'))<a class="fab" href="{{ $tgFab }}" target="_blank" rel="noopener" aria-label="قناة وظفنا على تليجرام"><i class="ic i-send"></i></a>@endif
 @stack('bottom')
 @include('partials.deferred-scripts')
+@if(request()->routeIs('login', 'register', 'password.*', 'account', 'account.*'))@include('partials.password-eye')@endif
 </body>
 </html>

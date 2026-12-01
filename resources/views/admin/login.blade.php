@@ -45,5 +45,6 @@
     </form>
   </div>
 </div>
+@include('partials.password-eye')
 </body>
 </html>

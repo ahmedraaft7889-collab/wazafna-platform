@@ -100,4 +100,10 @@ class AccountTest extends TestCase
         $this->actingAs($seeker)->get('/admin')->assertRedirect('/admin/login')->assertSessionHasErrors('email');
         $this->assertGuest();
     }
+
+    public function test_password_fields_get_show_toggle_only_where_needed(): void
+    {
+        $this->get('/login')->assertOk()->assertSee('pw-eye', false);
+        $this->get('/')->assertOk()->assertDontSee('pw-eye', false);
+    }
 }
