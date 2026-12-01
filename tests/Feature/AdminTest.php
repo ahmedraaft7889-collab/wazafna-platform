@@ -81,6 +81,25 @@ class AdminTest extends TestCase
         $this->actingAs($admin)->get('/admin/analytics?period=today')->assertOk()->assertSee('النهارده')->assertSee('37')->assertSee('عن إمبارح');
     }
 
+    public function test_removed_team_member_email_can_be_used_again(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $ed = User::factory()->create(['role' => 'editor', 'email' => 'sara@example.com']);
+        $this->actingAs($admin)->delete("/admin/users/{$ed->id}")->assertRedirect();
+        $this->assertDatabaseMissing('users', ['email' => 'sara@example.com']);
+        $this->actingAs($admin)->post('/admin/users', ['name' => 'سارة', 'email' => 'Sara@example.com', 'password' => 'long-password-1', 'role' => 'editor'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('users', ['email' => 'sara@example.com', 'role' => 'editor']);
+    }
+
+    public function test_adding_team_member_promotes_existing_site_account(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        User::factory()->create(['role' => 'seeker', 'email' => 'omar@example.com']);
+        $this->actingAs($admin)->post('/admin/users', ['name' => 'عمر', 'email' => 'omar@example.com', 'password' => 'long-password-1', 'role' => 'editor'])->assertSessionHasNoErrors();
+        $this->assertSame(1, User::where('email', 'omar@example.com')->count());
+        $this->assertSame('editor', User::where('email', 'omar@example.com')->value('role'));
+    }
+
     public function test_login_is_rate_limited(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
@@ -153,7 +172,7 @@ class AdminTest extends TestCase
 
         // المالك يقدر يشيل أي مدير تاني، وأي حد جديد مش بيبقى مدير لوحده
         $this->actingAs($owner)->delete('/admin/users/'.$other->id)->assertRedirect();
-        $this->assertSame('seeker', $other->fresh()->role);
+        $this->assertNull($other->fresh());
         $this->assertSame('seeker', User::factory()->create(['role' => 'seeker'])->role);
     }
 
