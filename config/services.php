@@ -52,6 +52,9 @@ return [
     'whatsapp' => ['channel_url' => env('SOCIAL_WHATSAPP', 'https://whatsapp.com/channel/0029VbEaLtvGpLHIpfvbF52R')],
 
 
+    // استوديو البوستات: جيميناي بيرسم خلفية من غير كلام ويكتب النص. المفتاح من /admin/social/settings
+    'gemini' => ['key' => env('GEMINI_API_KEY'), 'text_model' => env('GEMINI_TEXT_MODEL', 'gemini-2.5-flash'), 'image_model' => env('GEMINI_IMAGE_MODEL', 'gemini-2.5-flash-image')],
+
     // تقارير اللوحة: حساب خدمة جوجل (قراءة بس). المفتاح بيتحط من /admin/google/settings
     'google' => [
         'key' => env('GOOGLE_SERVICE_KEY'),

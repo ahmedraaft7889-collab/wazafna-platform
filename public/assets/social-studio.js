@@ -2,7 +2,7 @@
 (function () {
   var J = window.STUDIO; if (!J) return;
   var cv = document.getElementById('st-c'), ctx = cv.getContext('2d');
-  var st = { size: 'sq', tpl: 'navy', v: 0 };
+  var st = { size: 'sq', tpl: 'navy', v: 0, bg: 'plain', aiImg: null };
   var F = 'PlexS, Plex, "IBM Plex Sans Arabic", Tahoma, sans-serif';
   var T = {
     navy: { bg: ['#0F244E', '#163A7A'], ink: '#fff', sub: '#B9CCF0', acc: '#3C9AE9', chip: 'rgba(255,255,255,.10)', chipInk: '#fff', cta: '#105DC7', ctaInk: '#fff', dot: 'rgba(255,255,255,.06)', logoBox: '#fff' },
@@ -11,9 +11,23 @@
     bold: { bg: ['#0B1220', '#1E293B'], ink: '#fff', sub: '#CBD5E1', acc: '#F97316', chip: 'rgba(255,255,255,.10)', chipInk: '#fff', cta: '#F97316', ctaInk: '#fff', dot: 'rgba(255,255,255,.05)', logoBox: '#fff' }
   };
   function img(src) { return new Promise(function (ok) { if (!src) return ok(null); var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); }
-  var assets = Promise.all([img('/images/logo-email.png'), img(J.logo), document.fonts ? Promise.all([document.fonts.load('700 40px PlexS'), document.fonts.load('400 40px PlexS')]) : null]);
+  var assets = Promise.all([img('/images/logo-email.png'), img(J.logo), img(J.photo), document.fonts ? Promise.all([document.fonts.load('700 40px PlexS'), document.fonts.load('400 40px PlexS')]) : null]);
 
   function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+  var IC = {
+    pin: ['M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0', 'M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0'],
+    clock: ['M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0', 'M12 6v6l4 2'],
+    cash: ['M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z', 'M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0', 'M6 12h.01M18 12h.01'],
+    brief: ['M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16', 'M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z'],
+    check: ['M20 6 9 17l-5-5'],
+    arrow: ['m12 19-7-7 7-7', 'M19 12H5']
+  };
+  function icon(name, x, y, size, color) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(size / 24, size / 24); ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    IC[name].forEach(function (d) { ctx.stroke(new Path2D(d)); }); ctx.restore();
+  }
+  function cover(im, W, H) { var s = Math.max(W / im.width, H / im.height), w = im.width * s, h = im.height * s; ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); }
   function wrap(text, maxW, maxLines) {
     var words = String(text).split(/\s+/), lines = [], cur = '';
     words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
@@ -33,63 +47,86 @@
   }
 
   function draw(a) {
-    var W = 1080, H = st.size === 'story' ? 1920 : 1080, t = T[st.tpl], P = 80;
+    var story = st.size === 'story', W = 1080, H = story ? 1920 : 1080, P = 80;
+    var bgImg = st.bg === 'ai' ? st.aiImg : st.bg === 'photo' ? a[2] : null;
+    var t = T[bgImg && st.tpl === 'light' ? 'navy' : st.tpl];
     cv.width = W; cv.height = H; ctx.direction = 'rtl'; ctx.textAlign = 'right';
+
+    // الخلفية
     var g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, t.bg[0]); g.addColorStop(1, t.bg[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = t.dot; for (var x = 30; x < W; x += 44) for (var y = 30; y < H; y += 44) { ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill(); }
-    ctx.fillStyle = t.acc; ctx.globalAlpha = .18; ctx.beginPath(); ctx.arc(W - 40, H * 0.62, 260, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    if (bgImg) {
+      cover(bgImg, W, H);
+      var o = ctx.createLinearGradient(0, 0, 0, H);
+      o.addColorStop(0, hexA(t.bg[0], .55)); o.addColorStop(.45, hexA(t.bg[0], .78)); o.addColorStop(1, hexA(t.bg[0], .96));
+      ctx.fillStyle = o; ctx.fillRect(0, 0, W, H);
+    } else {
+      ctx.fillStyle = t.dot; for (var dx = 30; dx < W; dx += 44) for (var dy = 30; dy < H; dy += 44) { ctx.beginPath(); ctx.arc(dx, dy, 2.6, 0, 7); ctx.fill(); }
+      var rg = ctx.createRadialGradient(W * .12, H * .78, 10, W * .12, H * .78, 620); rg.addColorStop(0, hexA(t.acc, .35)); rg.addColorStop(1, hexA(t.acc, 0)); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    }
+    // شريط علوي رفيع بلون مميز
+    ctx.fillStyle = t.acc; ctx.fillRect(0, 0, W, 10);
 
-    var top = st.size === 'story' ? 160 : P;
-    // لوجو وظفنا
-    ctx.fillStyle = t.logoBox; rr(W - P - 300, top, 300, 96, 22); ctx.fill();
-    if (a[0]) { var lh = 60, lw = a[0].width * lh / a[0].height; ctx.drawImage(a[0], W - P - 150 - lw / 2, top + 16, lw, lh); }
-    // شارة
-    var badge = J.urgent ? 'عاجل' : 'وظيفة جديدة';
-    ctx.font = '700 34px ' + F; var bw = ctx.measureText(badge).width + 56;
-    ctx.fillStyle = J.urgent ? '#EF4444' : t.acc; rr(P, top + 18, bw, 60, 30); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(badge, P + bw / 2, top + 60); ctx.textAlign = 'right';
+    var top = story ? 150 : 70;
+    ctx.fillStyle = '#fff'; rr(W - P - 290, top, 290, 92, 22); ctx.fill();
+    if (a[0]) { var lh = 58, lw = a[0].width * lh / a[0].height; ctx.drawImage(a[0], W - P - 145 - lw / 2, top + 17, lw, lh); }
+    var badge = J.urgent ? 'توظيف عاجل' : 'وظيفة جديدة';
+    ctx.font = '700 32px ' + F; var bw = ctx.measureText(badge).width + 60;
+    ctx.fillStyle = J.urgent ? '#EF4444' : hexA('#ffffff', t === T.light ? 0 : .12); rr(P, top + 16, bw, 60, 30); ctx.fill();
+    if (!J.urgent && t === T.light) { ctx.strokeStyle = t.acc; ctx.lineWidth = 2; rr(P, top + 16, bw, 60, 30); ctx.stroke(); }
+    ctx.fillStyle = J.urgent ? '#fff' : t.ink; ctx.textAlign = 'center'; ctx.fillText(badge, P + bw / 2, top + 57); ctx.textAlign = 'right';
 
-    var story = st.size === 'story', y0 = story ? 460 : 290;
-    var by = H - (story ? 260 : 130), bh = story ? 120 : 100;
-    var chips = [J.place && '📍 ' + J.place, J.type && '🕒 ' + J.type, J.salary && '💰 ' + J.salary].filter(Boolean), ch = 66;
-    function chipRows() { ctx.font = '600 30px ' + F; var rows = 1, xr = W - P; chips.forEach(function (c) { var w = ctx.measureText(c).width + 60 + 14; if (xr - w < P) { rows++; xr = W - P; } xr -= w; }); return chips.length ? rows : 0; }
-    var rows = chipRows(), limit = by - (J.company ? 170 : 50) - rows * (ch + 16) - y0 - 90, ft;
-    for (var sz = story ? 100 : 84; sz >= 48; sz -= 4) { ctx.font = '700 ' + sz + 'px ' + F; var ls = wrap(J.title, W - P * 2, 99); ft = { s: sz, l: ls }; if (ls.length <= (story ? 4 : 3) && ls.length * sz * 1.32 <= (story ? 700 : limit)) break; }
+    var by = H - (story ? 250 : 120), bh = story ? 116 : 96;
+    var facts = [J.place && ['pin', J.place], J.type && ['clock', J.type], J.salary && ['cash', J.salary]].filter(Boolean);
+    var factsH = facts.length ? facts.length * 70 + 40 : 0, compH = J.company ? 130 : 0;
+    var y0 = story ? 470 : 250;
+    var room = (story ? 760 : by - 40 - compH - factsH - 40 - y0 - 60);
+    var ft; for (var sz = story ? 100 : 82; sz >= 46; sz -= 4) { ctx.font = '700 ' + sz + 'px ' + F; ft = { s: sz, l: wrap(J.title, W - P * 2, 99) }; if (ft.l.length <= (story ? 4 : 3) && ft.l.length * sz * 1.3 <= room) break; }
     if (ft.l.length > (story ? 4 : 3)) { ctx.font = '700 ' + ft.s + 'px ' + F; ft.l = wrap(J.title, W - P * 2, story ? 4 : 3); }
-    ctx.fillStyle = t.acc; ctx.font = '700 40px ' + F; ctx.fillText(wrap(J.company ? 'مطلوب لدى ' + J.company : 'مطلوب', W - P * 2, 1)[0], W - P, y0);
-    ctx.fillStyle = t.ink; ctx.font = '700 ' + ft.s + 'px ' + F;
-    var y = y0 + 30; ft.l.forEach(function (l) { y += ft.s * 1.32; ctx.fillText(l, W - P, y); });
 
-    y += 44; var xr = W - P;
-    chips.forEach(function (c) {
-      ctx.font = '600 30px ' + F; var w = ctx.measureText(c).width + 60; if (xr - w < P) { xr = W - P; y += ch + 16; }
-      xr -= chip(xr, y, c, t, ch) + 14;
-    });
-    if (chips.length) y += ch;
+    ctx.fillStyle = t.acc; ctx.fillRect(W - P - 70, y0 - 46, 70, 8);
+    ctx.font = '600 38px ' + F; ctx.fillText(wrap(J.company ? 'مطلوب لدى ' + J.company : 'مطلوب للعمل فورًا', W - P * 2, 1)[0], W - P, y0 + 10);
+    ctx.fillStyle = t.ink; ctx.font = '700 ' + ft.s + 'px ' + F;
+    var y = y0 + 20; ft.l.forEach(function (l) { y += ft.s * 1.3; ctx.fillText(l, W - P, y); });
+
+    // كارت التفاصيل
+    if (facts.length) {
+      y += 40; ctx.fillStyle = t === T.light ? '#fff' : 'rgba(255,255,255,.09)'; rr(P, y, W - P * 2, factsH, 26); ctx.fill();
+      if (t !== T.light) { ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 2; rr(P, y, W - P * 2, factsH, 26); ctx.stroke(); }
+      var fy = y + 20;
+      facts.forEach(function (f) {
+        ctx.fillStyle = hexA(t.acc, .22); ctx.beginPath(); ctx.arc(W - P - 58, fy + 35, 26, 0, 7); ctx.fill();
+        icon(f[0], W - P - 58 - 15, fy + 20, 30, t.acc);
+        ctx.fillStyle = t.ink; ctx.font = '600 36px ' + F; ctx.fillText(wrap(f[1], W - P * 2 - 140, 1)[0], W - P - 106, fy + 48);
+        fy += 70;
+      });
+      y += factsH;
+    }
 
     if (story) {
-      var items = (J.reqs.length ? J.reqs : J.tasks.length ? J.tasks : ['التقديم مجاني ومباشر مع صاحب الشغل', 'من غير تسجيل ولا رسوم', 'وظايف جديدة كل يوم على وظفنا']).slice(0, 4), maxY = by - 260;
-      if (items.length) {
-        y += 90; ctx.fillStyle = t.ink; ctx.font = '700 46px ' + F; ctx.fillText(J.reqs.length ? 'المطلوب:' : J.tasks.length ? 'المهام:' : 'ليه تقدّم من وظفنا؟', W - P, y);
-        ctx.font = '400 38px ' + F; ctx.fillStyle = t.sub;
-        items.forEach(function (it) { wrap(it, W - P * 2 - 40, 2).forEach(function (l, i) { if (y + 62 > maxY) return; y += 62; ctx.fillText((i ? '   ' : '•  ') + l, W - P, y); }); y += 10; });
-      }
+      var items = (J.reqs.length ? J.reqs : J.tasks.length ? J.tasks : ['التقديم مجاني ومباشر مع صاحب الشغل', 'من غير تسجيل ولا رسوم', 'وظايف جديدة كل يوم على وظفنا']).slice(0, 4), maxY = by - 210;
+      y += 90; ctx.fillStyle = t.ink; ctx.font = '700 46px ' + F; ctx.fillText(J.reqs.length ? 'المطلوب' : J.tasks.length ? 'المهام' : 'ليه تقدّم من وظفنا؟', W - P, y);
+      ctx.font = '400 38px ' + F;
+      items.forEach(function (it) { wrap(it, W - P * 2 - 60, 2).forEach(function (l, i) { if (y + 64 > maxY) return; y += 64; if (!i) icon('check', W - P - 34, y - 32, 34, t.acc); ctx.fillStyle = t.sub; ctx.fillText(l, W - P - 56, y); }); y += 8; });
     }
 
     // الشركة
-    var cy = story ? by - 200 : Math.min(y + 44, by - 140);
     if (J.company) {
-      ctx.fillStyle = '#fff'; rr(W - P - 100, cy, 100, 100, 22); ctx.fill();
-      if (a[1]) { var s = Math.min(80 / a[1].width, 80 / a[1].height), iw = a[1].width * s, ih = a[1].height * s; ctx.drawImage(a[1], W - P - 50 - iw / 2, cy + 50 - ih / 2, iw, ih); }
+      var cy = by - 40 - 100;
+      ctx.fillStyle = '#fff'; rr(W - P - 100, cy, 100, 100, 24); ctx.fill();
+      if (a[1]) { var sc = Math.min(78 / a[1].width, 78 / a[1].height); ctx.drawImage(a[1], W - P - 50 - a[1].width * sc / 2, cy + 50 - a[1].height * sc / 2, a[1].width * sc, a[1].height * sc); }
       else { ctx.fillStyle = '#105DC7'; ctx.font = '700 48px ' + F; ctx.textAlign = 'center'; ctx.fillText(J.company.trim().charAt(0), W - P - 50, cy + 68); ctx.textAlign = 'right'; }
-      ctx.fillStyle = t.ink; ctx.font = '700 38px ' + F; ctx.fillText(wrap(J.company, W - P * 2 - 140, 1)[0], W - P - 128, cy + 48);
-      ctx.fillStyle = t.sub; ctx.font = '400 30px ' + F; ctx.fillText(J.category ? 'مجال ' + J.category : 'التقديم مجاني', W - P - 128, cy + 90);
+      ctx.fillStyle = t.ink; ctx.font = '700 38px ' + F; ctx.fillText(wrap(J.company, W - P * 2 - 140, 1)[0], W - P - 128, cy + 46);
+      ctx.fillStyle = t.sub; ctx.font = '400 30px ' + F; ctx.fillText(J.category ? 'مجال ' + J.category : 'التقديم مجاني', W - P - 128, cy + 88);
     }
-    // زرار
+
+    // زرار التقديم
     ctx.fillStyle = t.cta; rr(P, by, W - P * 2, bh, bh / 2); ctx.fill();
-    ctx.fillStyle = t.ctaInk; ctx.font = '700 ' + (bh * 0.4 | 0) + 'px ' + F; ctx.textAlign = 'center';
-    ctx.fillText('قدّم مجانًا على wazafna.com', W / 2, by + bh * 0.64); ctx.textAlign = 'right';
+    ctx.fillStyle = t.ctaInk; ctx.font = '700 ' + (bh * 0.38 | 0) + 'px ' + F; ctx.textAlign = 'center';
+    var label = 'قدّم مجانًا على wazafna.com', lw2 = ctx.measureText(label).width;
+    ctx.fillText(label, W / 2 + 22, by + bh * 0.63); ctx.textAlign = 'right';
+    icon('arrow', W / 2 - lw2 / 2 - 30, by + bh / 2 - 17, 34, t.ctaInk);
   }
+  function hexA(h, al) { if (h.charAt(0) !== '#') return h; var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + al + ')'; }
 
   /* ===== النص ===== */
   var where = J.city || J.country || '';
@@ -122,10 +159,35 @@
 
   function render() { assets.then(function (a) { draw(a); }); }
   document.querySelectorAll('[data-tpl]').forEach(function (b) { b.onclick = function () { st.tpl = b.dataset.tpl; document.querySelectorAll('[data-tpl]').forEach(function (x) { x.classList.toggle('on', x === b); }); render(); }; });
-  document.querySelectorAll('[data-size]').forEach(function (b) { b.onclick = function () { st.size = b.dataset.size; document.querySelectorAll('[data-size]').forEach(function (x) { x.classList.toggle('on', x === b); }); render(); }; });
+  document.querySelectorAll('[data-size]').forEach(function (b) { b.onclick = function () { st.size = b.dataset.size; document.querySelectorAll('[data-size]').forEach(function (x) { x.classList.toggle('on', x === b); }); if (st.bg === 'ai') setBg('ai'); else render(); }; });
   document.getElementById('st-next').onclick = function () { st.v++; setText(); };
   document.getElementById('st-copy').onclick = function () { var b = this; (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).catch(function () { ta.select(); document.execCommand('copy'); }).then(function () { b.textContent = 'اتنسخ ✓'; setTimeout(function () { b.textContent = 'نسخ النص'; }, 2000); }); };
   document.getElementById('st-dl').onclick = function () { cv.toBlob(function (bl) { var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'wazafna-job-' + st.size + '.png'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); }, 'image/png'); };
+  function post(kind, body) {
+    var tok = (document.querySelector('meta[name=csrf-token]') || {}).content;
+    return fetch(J.ai.replace('__K__', kind), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': tok }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'حصلت مشكلة'); return j; }); });
+  }
+  function msg(id, text) { var m = document.getElementById(id); m.hidden = !text; m.textContent = text || ''; }
+  var aiCache = {};
+  function setBg(b) {
+    document.querySelectorAll('[data-bg]').forEach(function (x) { x.classList.toggle('on', x.dataset.bg === b); });
+    st.bg = b; msg('st-bgmsg', '');
+    if (b !== 'ai') return render();
+    if (aiCache[st.size]) { st.aiImg = aiCache[st.size]; return render(); }
+    msg('st-bgmsg', 'جيميناي بيرسم الخلفية… (ممكن ياخد 10-30 ثانية)');
+    var size = st.size;
+    post('bg', { size: size }).then(function (j) { return img(j.image); }).then(function (im) {
+      if (!im) throw new Error('الصورة مافتحتش'); aiCache[size] = im; if (st.size === size && st.bg === 'ai') { st.aiImg = im; render(); } msg('st-bgmsg', 'جاهزة. دوس تاني على «خلفية بجيميناي» لو عاوز واحدة جديدة.');
+    }).catch(function (e) { msg('st-bgmsg', e.message); setBg('plain'); });
+  }
+  document.querySelectorAll('[data-bg]').forEach(function (b) { b.onclick = function () { if (b.dataset.bg === 'ai' && st.bg === 'ai') delete aiCache[st.size]; setBg(b.dataset.bg); }; });
+  var aiBtn = document.getElementById('st-ai');
+  if (aiBtn) aiBtn.onclick = function () {
+    aiBtn.disabled = true; msg('st-aimsg', 'جيميناي بيكتب…');
+    post('text', { style: document.getElementById('st-style').value }).then(function (j) { ta.value = j.text; msg('st-aimsg', 'راجع النص قبل النشر.'); })
+      .catch(function (e) { msg('st-aimsg', e.message); }).then(function () { aiBtn.disabled = false; });
+  };
   if (J.urgent) st.tpl = 'navy';
   setText(); render();
 })();

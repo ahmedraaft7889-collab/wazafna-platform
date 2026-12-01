@@ -39,6 +39,7 @@ class Settings
         'google_key' => ['google', ['services.google.key'], 'ملف مفتاح حساب الخدمة (JSON)', true, 'افتح ملف الـ JSON اللي نزل من Google Cloud وانسخ كل اللي فيه هنا'],
         'google_gsc_site' => ['google', ['services.google.gsc_site'], 'موقع سيرش كونسول', false, 'sc-domain:wazafna.com لو الموقع متوثّق بالدومين، أو https://wazafna.com/'],
         'google_ga4_property' => ['google', ['services.google.ga4_property'], 'رقم الـ Property في أناليتكس', false, 'رقم بس (مش G-XXXX)، من Admin ← Property details'],
+        'gemini_key' => ['gemini', ['services.gemini.key'], 'مفتاح Gemini API', true, 'من aistudio.google.com ← Get API key. بيستخدمه استوديو البوستات بس'],
         'whatsapp_channel_url' => ['whatsapp', ['services.whatsapp.channel_url', 'wazafna.social.whatsapp'], 'رابط القناة', false, 'https://whatsapp.com/channel/...'],
     ];
 

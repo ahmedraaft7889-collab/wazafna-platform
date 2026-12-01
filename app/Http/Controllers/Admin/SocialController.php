@@ -37,7 +37,28 @@ class SocialController extends Controller
             ->latest('published_at')->take(40)->get();
         $job = $request->integer('job') ? \App\Models\JobListing::with(['company', 'location', 'country', 'category'])->find($request->integer('job')) : $jobs->first();
 
-        return view('admin.social.studio', ['jobs' => $jobs, 'job' => $job, 'q' => $q, 'data' => $job ? self::studioData($job) : null]);
+        return view('admin.social.studio', ['jobs' => $jobs, 'job' => $job, 'q' => $q, 'data' => $job ? self::studioData($job) : null, 'ai' => \App\Services\Studio\Gemini::enabled()]);
+    }
+
+    /** جيميناي: نص البوست أو خلفية للصورة */
+    public function studioAi(\Illuminate\Http\Request $request, \App\Models\JobListing $job, string $kind)
+    {
+        if (! \App\Services\Studio\Gemini::enabled()) {
+            return response()->json(['error' => 'حط مفتاح جيميناي الأول من «مفاتيح الشبكات».'], 422);
+        }
+        $job->loadMissing(['company', 'location', 'country', 'category']);
+        $data = self::studioData($job);
+        try {
+            return response()->json($kind === 'text'
+                ? ['text' => \App\Services\Studio\Gemini::copy($data, (string) $request->input('style', 'friendly'))]
+                : ['image' => \App\Services\Studio\Gemini::background($data, (string) $request->input('size', 'sq'))]);
+        } catch (\Illuminate\Http\Client\RequestException $e) {
+            $msg = $e->response->json('error.message') ?: 'HTTP '.$e->response->status();
+
+            return response()->json(['error' => 'جيميناي رفض الطلب: '.\Illuminate\Support\Str::limit($msg, 200)], 502);
+        } catch (\Throwable $e) {
+            return response()->json(['error' => 'مقدرتش أوصل لجيميناي: '.\Illuminate\Support\Str::limit($e->getMessage(), 200)], 502);
+        }
     }
 
     /** @return array<string, mixed> */
@@ -63,6 +84,7 @@ class SocialController extends Controller
             'perks' => array_values(array_slice((array) $job->perks, 0, 4)),
             'url' => $job->url(),
             'tags' => $m->hashtags,
+            'photo' => $job->country && is_file(public_path('images/countries/'.$job->country->slug.'.avif')) ? '/images/countries/'.$job->country->slug.'.avif' : null,
         ];
     }
 

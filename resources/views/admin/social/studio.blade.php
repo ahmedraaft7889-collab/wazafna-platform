@@ -29,6 +29,8 @@
       <h2 style="margin-top:0">الصورة</h2>
       <div class="st-size"><button type="button" class="btn ghost sm on" data-size="sq">مربع (فيسبوك/انستجرام)</button><button type="button" class="btn ghost sm" data-size="story">ستوري</button></div>
       <div class="st-tpl"><button type="button" class="btn ghost sm on" data-tpl="navy">كحلي</button><button type="button" class="btn ghost sm" data-tpl="blue">أزرق</button><button type="button" class="btn ghost sm" data-tpl="light">فاتح</button><button type="button" class="btn ghost sm" data-tpl="bold">عاجل/قوي</button></div>
+      <div class="st-size" id="st-bgs"><button type="button" class="btn ghost sm on" data-bg="plain">خلفية سادة</button>@if($data['photo'])<button type="button" class="btn ghost sm" data-bg="photo">صورة الدولة</button>@endif<button type="button" class="btn ghost sm" data-bg="ai" @unless($ai) disabled title="حط مفتاح جيميناي من «مفاتيح الشبكات»" @endunless>✨ خلفية بجيميناي</button></div>
+      <p class="muted small" id="st-bgmsg" hidden></p>
       <canvas id="st-c" width="1080" height="1080"></canvas>
       <div class="st-acts"><button type="button" class="btn" id="st-dl">⬇ تحميل الصورة</button></div>
     </div>
@@ -36,6 +38,8 @@
       <h2 style="margin-top:0">نص البوست</h2>
       <textarea id="st-t" spellcheck="false"></textarea>
       <div class="st-acts"><button type="button" class="btn" id="st-copy">نسخ النص</button><button type="button" class="btn ghost" id="st-next">↻ صيغة تانية</button></div>
+      <div class="st-acts" style="align-items:center">@if($ai)<select id="st-style"><option value="friendly">ودود بالمصري</option><option value="pro">احترافي فصحى</option><option value="urgent">حماسي ومستعجل</option></select><button type="button" class="btn ghost" id="st-ai">✨ اكتبه بجيميناي</button>@else<span class="muted small">عشان جيميناي يكتب النص ويرسم الخلفية، حط مفتاحه من <a href="{{ route('admin.social.settings') }}">مفاتيح الشبكات</a>.</span>@endif</div>
+      <p class="muted small" id="st-aimsg" hidden></p>
       <p class="muted small">تقدر تعدّل في النص قبل النسخ.</p>
     </div>
   </div>
@@ -43,7 +47,7 @@
   @endif
 </div>
 @if($data)
-<script>window.STUDIO={!! json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!};</script>
+<script>window.STUDIO={!! json_encode($data + ['ai' => $ai ? route('admin.social.studio.ai', [$job, '__K__']) : null], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!};</script>
 <script src="{{ asset('assets/social-studio.js') }}?v={{ @filemtime(public_path('assets/social-studio.js')) }}" defer></script>
 @endif
 @endsection
