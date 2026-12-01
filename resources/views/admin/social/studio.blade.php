@@ -2,6 +2,7 @@
 @push('head')
 <style>
 @font-face{font-family:PlexS;src:url(/fonts/plex-arabic-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:PlexS;src:url(/fonts/plex-arabic-600.woff2) format("woff2");font-weight:600}
 @font-face{font-family:PlexS;src:url(/fonts/plex-arabic-700.woff2) format("woff2");font-weight:700}
 .st{display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:start}
 .st-list{max-height:75vh;overflow:auto;padding:0}.st-list a{display:block;padding:10px 12px;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:14px}.st-list a.on{background:#EEF4FD;font-weight:700}.st-list small{display:block;color:#64748b}
@@ -30,6 +31,7 @@
       <h2 style="margin-top:0">الصورة</h2>
       <div class="st-size"><button type="button" class="btn ghost sm on" data-size="sq">مربع (فيسبوك/انستجرام)</button><button type="button" class="btn ghost sm" data-size="story">ستوري</button></div>
       <div class="st-tpl"><button type="button" class="btn ghost sm on" data-tpl="navy">كحلي</button><button type="button" class="btn ghost sm" data-tpl="blue">أزرق</button><button type="button" class="btn ghost sm" data-tpl="light">فاتح</button><button type="button" class="btn ghost sm" data-tpl="bold">عاجل/قوي</button></div>
+      <div class="st-size"><span class="small muted" style="align-self:center">لون العنوان:</span><button type="button" class="btn ghost sm on" data-tc="white">أبيض</button><button type="button" class="btn ghost sm" data-tc="sky">أزرق سماوي</button><button type="button" class="btn ghost sm" data-tc="gold">ذهبي</button><button type="button" class="btn ghost sm" data-tc="mint">أخضر نعناعي</button></div>
       <div class="st-size" id="st-bgs"><button type="button" class="btn ghost sm on" data-bg="plain">خلفية سادة</button>@if($data['photo'])<button type="button" class="btn ghost sm" data-bg="photo">صورة الدولة</button>@endif @foreach(\App\Services\Studio\Backgrounds::SOURCES as $k => $label)<button type="button" class="btn ghost sm" data-bg="{{ $k }}" @unless($bgs[$k]) disabled title="حط المفاتيح من «مفاتيح الشبكات»" @endunless >{{ $label }}</button>@endforeach</div>
       <p class="muted small" id="st-bgmsg" hidden></p>@unless($bgs['pixabay'] && $bgs['cloudflare'])<p class="muted small">مفاتيح Pixabay و Cloudflare بتتحط من <a href="{{ route('admin.social.settings') }}">مفاتيح الشبكات</a>. Pollinations شغال من غير مفتاح.</p>@endunless
       <canvas id="st-c" width="1080" height="1080"></canvas>
