@@ -193,9 +193,9 @@ a.cobox{display:flex;flex-direction:column;gap:12px;transition:border-color .15s
 .burger{display:none}
 @media(max-width:900px){
  .layout{grid-template-columns:1fr}.side{position:static}.apply-bar{display:flex}.apply-bar .btn{flex:1}
- header.top .wrap{flex-wrap:wrap;height:auto;padding-block:10px 0;gap:8px 12px}.logo{flex:1}.logo img{height:34px}
+ header.top .wrap{flex-wrap:wrap;height:auto;padding-block:10px;gap:8px 12px}.logo{flex:1}.logo img{height:34px}
  nav.main{order:3;flex-basis:100%;display:none;flex-direction:column;gap:2px;padding:0 0 10px}nav.main a{padding:12px;font-size:16px}
- .burger{display:grid;order:2;width:44px;height:44px;place-content:center;gap:5px;border:1px solid var(--line);border-radius:var(--r-sm);cursor:pointer}.burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink);transition:transform .2s ease-out,opacity .2s ease-out}
+ .burger{display:grid;order:2;width:44px;height:44px;place-content:center;gap:5px;border:1px solid #D5DDE9;background:#EEF2F8;border-radius:var(--r-sm);cursor:pointer}.burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink);transition:transform .2s ease-out,opacity .2s ease-out}
  .nav-t:checked~nav.main{display:flex}.nav-t:focus-visible+.burger{outline:2px solid var(--brand);outline-offset:2px}
  .nav-t:checked+.burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}.nav-t:checked+.burger span:nth-child(2){opacity:0}.nav-t:checked+.burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
  .cta-row .btn.apply,.apply-card{display:none}body:has(.apply-bar) .fab{bottom:80px}
@@ -335,7 +335,7 @@ a.cobox{display:flex;flex-direction:column;gap:12px;transition:border-color .15s
  body:has(.apply-bar){padding-bottom:calc(var(--tb) + 64px)}
  .fab{bottom:calc(var(--tb) + 14px)}body:has(.apply-bar) .fab{bottom:calc(var(--tb) + 78px)}
  header.top .acts{display:none}
- header.top .wrap{padding-block:8px 0}.logo img{height:30px}
+ header.top .wrap{padding-block:8px}.logo img{height:30px}
 }
 @media(display-mode:standalone){header.top{padding-top:env(safe-area-inset-top)}}
 
