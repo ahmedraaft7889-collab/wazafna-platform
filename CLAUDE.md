@@ -17,6 +17,7 @@ Claude هو اللي بيطوّر ويصون الكود. صاحب المشروع
 - الوظيفة المنتهية: الصفحة تفضل، بس من غير JobPosting و noindex.
 - لوحة التحكم `/admin` (routes/admin.php): Blade + `public/assets/admin.js` من غير مكتبات. محلل السيو في `App\Support\SeoAnalyzer`، وأي تغيير slug من اللوحة لازم يعدي على `Redirect::moved()`.
 - حسابات الشركات `/employer` (routes/employer.php، role=company). الرصيد بيتخصم من `App\Services\Billing::consume()`. الدفع Moyasar: مابنصدقش المتصفح ولا الـ webhook، دايمًا `Settle` بيسأل الـ API.
+- استوديو البوستات `/admin/social/studio`: صورة الوظيفة بتترسم في المتصفح (Canvas، `public/assets/social-studio.js`) عشان العربي يتشكّل صح، والنص من قوالب في نفس الملف. جيميناي اختياري (`App\Services\Studio\Gemini`، مفتاح `gemini_key` من مفاتيح الشبكات): بيكتب النص وبيرسم خلفية من غير كلام بس، والعربي دايمًا بيترسم فوقها بالكود.
 - السوشيال: `App\Services\Social\Poster` من الـ cron (`wazafna:social-post`). الوظايف اللي ليها `wp_id` (منقولة) مابتتنشرش.
 - مفاتيح السوشيال بتتحط من `/admin/social/settings` (جدول `settings` متشفّر بـ APP_KEY، `App\Support\Settings`) وبتغلب على `.env`. لو APP_KEY اتغير لازم تتحط تاني.
 - التنبيهات والنشرة: جدول `subscribers` (تأكيد بالإيميل، إلغاء بضغطة بـ List-Unsubscribe). الإرسال من الـ cron (`wazafna:send-alerts` كل ساعة، `wazafna:send-newsletter` كل 10 دقايق) في حدود `MAIL_PER_HOUR` عن طريق `App\Support\MailBudget`.

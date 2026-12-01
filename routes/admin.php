@@ -32,6 +32,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // السوشيال
         Route::get('social', [Admin\SocialController::class, 'index'])->name('social.index');
+        Route::get('social/studio', [Admin\SocialController::class, 'studio'])->name('social.studio');
+        Route::post('social/studio/{job}/ai/{kind}', [Admin\SocialController::class, 'studioAi'])->whereIn('kind', ['text', 'bg'])->middleware('throttle:20,1')->name('social.studio.ai');
         Route::post('social/{post}/retry', [Admin\SocialController::class, 'retry'])->name('social.retry');
         Route::post('social/{post}/whatsapp/{action}', [Admin\SocialController::class, 'whatsapp'])->name('social.whatsapp');
 

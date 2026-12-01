@@ -1,5 +1,6 @@
 @extends('admin.layout', ['title' => 'النشر على السوشيال'])
 @section('content')
+<p><a class="btn" href="{{ route('admin.social.studio') }}">اعمل بوست لوظيفة (صورة + نص)</a></p>
 @if(auth()->user()->isAdmin())<p><a class="btn" href="{{ route('admin.social.settings') }}">مفاتيح الشبكات</a></p>@endif
 <p class="muted">كل وظيفة جديدة بتتنشر لوحدها خلال 5 دقايق على الشبكات المتفعّلة. الوظايف المنقولة من الموقع القديم مش بتتنشر تاني.</p>
 <div class="stats">

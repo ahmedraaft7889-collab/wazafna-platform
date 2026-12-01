@@ -94,4 +94,29 @@ class SocialPostTest extends TestCase
         $this->actingAs($admin)->post("/admin/social/{$post->id}/whatsapp/done");
         $this->assertSame('manual', $post->fresh()->status);
     }
+
+    public function test_post_studio_shows_job_data_for_canvas(): void
+    {
+        $job = $this->job();
+        $admin = User::factory()->create(['role' => 'editor']);
+        $this->actingAs($admin)->get('/admin/social/studio')->assertOk()->assertSee('window.STUDIO', false)->assertSee($job->url(), false);
+        $this->actingAs($admin)->get('/admin/social/studio?q=مهندس')->assertOk()->assertSee('مفيش نتايج');
+    }
+
+    public function test_studio_gemini_text_and_background(): void
+    {
+        $job = $this->job();
+        $admin = User::factory()->create(['role' => 'editor']);
+        $this->actingAs($admin)->postJson("/admin/social/studio/{$job->id}/ai/text")->assertStatus(422);
+
+        config(['services.gemini.key' => 'test-key']);
+        \Illuminate\Support\Facades\Http::fake([
+            '*gemini-2.5-flash:generateContent' => \Illuminate\Support\Facades\Http::response(['candidates' => [['content' => ['parts' => [['text' => 'بوست تجريبي']]]]]]),
+            '*gemini-2.5-flash-image:generateContent' => \Illuminate\Support\Facades\Http::response(['candidates' => [['content' => ['parts' => [['inlineData' => ['mimeType' => 'image/png', 'data' => 'AAAA']]]]]]]),
+        ]);
+        $this->actingAs($admin)->get('/admin/social/studio')->assertSee('اكتبه بجيميناي');
+        $this->actingAs($admin)->postJson("/admin/social/studio/{$job->id}/ai/text", ['style' => 'pro'])->assertOk()->assertJson(['text' => 'بوست تجريبي']);
+        $this->actingAs($admin)->postJson("/admin/social/studio/{$job->id}/ai/bg", ['size' => 'story'])->assertOk()->assertJson(['image' => 'data:image/png;base64,AAAA']);
+        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => $r->hasHeader('x-goog-api-key', 'test-key') && (! str_contains($r->url(), 'image') || $r['generationConfig']['imageConfig']['aspectRatio'] === '9:16'));
+    }
 }
