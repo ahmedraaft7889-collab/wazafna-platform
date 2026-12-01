@@ -145,16 +145,21 @@ class Seo
         $t = trim(strtr((string) $text, ['٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9']));
         if ($t === '') return null;
         if (preg_match('/(بدون|بلا|لا ?يشترط|غير مطلوب|مش مطلوب|حديث|no experience|fresh)/iu', $t)) return 'no requirements';
-        if (preg_match('/(\d+(?:\.\d+)?)/', $t, $m)) {
+        // عمر المتقدم («طلاب 17-23 سنة») مش خبرة
+        if (preg_match('/(عمر|العمر|السن|سن |طلاب|طالب|age)/iu', $t)) return null;
+        // الرقم لازم يكون جنب كلمة سنة/شهر، علشان «Microsoft 365» مايتحسبش
+        $unit = '(سنوات|سنين|سنة|سنه|أعوام|اعوام|عام|years?|yrs?|أشهر|اشهر|شهور|شهر|months?)';
+        if (preg_match('/(\d+(?:\.\d+)?)\s*(?:[-–إلىلحد ]+\s*\d+(?:\.\d+)?\s*)?\+?\s*'.$unit.'/iu', $t, $m)) {
             $n = (float) $m[1];
-            $months = preg_match('/(شهر|أشهر|اشهر|شهور|month)/iu', $t) ? $n : $n * 12;
+            $months = preg_match('/(شهر|أشهر|اشهر|شهور|month)/iu', $m[2]) ? $n : $n * 12;
         } elseif (preg_match('/(سنتين|سنتان|عامين|عامان)/u', $t)) {
             $months = 24;
-        } elseif (preg_match('/(سنة|سنه|عام|year)/iu', $t)) {
+        } elseif (preg_match('/^(سنة|سنه|عام)\b|خبرة سنة|year/iu', $t)) {
             $months = 12;
         } else {
             return null;
         }
+        if ($months > 360) return null; // أكتر من 30 سنة = غالبًا قراية غلط
         if ($months <= 0) return 'no requirements';
 
         return ['@type' => 'OccupationalExperienceRequirements', 'monthsOfExperience' => (int) round($months)];

@@ -18,5 +18,11 @@ class SeoExperienceTest extends TestCase
         $this->assertSame('no requirements', $m('بدون خبرة'));
         $this->assertNull(Seo::experience('خبرة مناسبة'));
         $this->assertNull(Seo::experience(null));
+        $this->assertSame(144, $m('خبرة 12 سنة في مشاريع الطاقة وإجادة Microsoft 365'));
+        $this->assertNull(Seo::experience('Microsoft 365 و Excel'));
+        $this->assertNull(Seo::experience('طلاب جامعيين (17-23 سنة)'));
+        $this->assertSame(24, $m('2-5 سنوات'));
+        $this->assertSame(36, $m('3+ years'));
+        $this->assertNull(Seo::experience('400 سنة'));
     }
 }
