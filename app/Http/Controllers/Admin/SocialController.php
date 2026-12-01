@@ -59,9 +59,9 @@ class SocialController extends Controller
                 $msg = 'الحصة خلصت أو الموديل ده مش متاح في الباقة المجانية (رسم الصور في جيميناي محتاج تفعيل الدفع في Google AI Studio). التفاصيل: '.$msg;
             }
 
-            return response()->json(['error' => 'جيميناي رفض الطلب: '.\Illuminate\Support\Str::limit($msg, 200)], 502);
+            return response()->json(['error' => 'جيميناي رفض الطلب: '.\Illuminate\Support\Str::limit($msg, 200)], 422);
         } catch (\Throwable $e) {
-            return response()->json(['error' => 'مقدرتش أوصل لجيميناي: '.\Illuminate\Support\Str::limit($e->getMessage(), 200)], 502);
+            return response()->json(['error' => 'مقدرتش أوصل لجيميناي: '.\Illuminate\Support\Str::limit($e->getMessage(), 200)], 422);
         }
     }
 
