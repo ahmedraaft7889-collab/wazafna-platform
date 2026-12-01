@@ -367,3 +367,4 @@ a.cobox{display:flex;flex-direction:column;gap:12px;transition:border-color .15s
 .sh-wa{color:#128C4B}.sh-tg{color:#229ED9}
 .sh:focus-visible,.share-native:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 @media(max-width:640px){.share-row.has-native .share-lbl,.share-row.has-native .sh-x{display:none}.share-row.has-native .share-native{flex:1 1 100%;justify-content:center}}
+.share-native[hidden]{display:none}
