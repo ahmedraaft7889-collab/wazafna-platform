@@ -338,3 +338,13 @@ a.cobox{display:flex;flex-direction:column;gap:12px;transition:border-color .15s
  header.top .wrap{padding-block:8px 0}.logo img{height:30px}
 }
 @media(display-mode:standalone){header.top{padding-top:env(safe-area-inset-top)}}
+
+/* زرار التقديم: مرة واحدة آخر الوصف، وعلى الموبايل شريط بيظهر بعد ما يبدأ يقرا */
+.apply-end{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:24px;padding:18px 20px;border-radius:var(--r);background:var(--brand-50);border:1px solid #D6E4FA}
+.apply-end b{display:block;color:var(--ink);font-size:17px}.apply-end span{font-size:14px;color:var(--muted)}
+@media(max-width:900px){.apply-end .btn{flex:1 1 100%}
+ .apply-bar{transform:translateY(calc(100% + var(--tb)));opacity:0;transition:transform .25s ease-out,opacity .2s ease-out;pointer-events:none}
+ .apply-bar.on{transform:none;opacity:1;pointer-events:auto}
+ body:has(.apply-bar){padding-bottom:var(--tb)}body:has(.apply-bar.on){padding-bottom:calc(var(--tb) + 64px)}
+ body:has(.apply-bar) .fab{bottom:calc(var(--tb) + 14px)}body:has(.apply-bar.on) .fab{bottom:calc(var(--tb) + 78px)}}
+@media(prefers-reduced-motion:reduce){.apply-bar{transition:none}}

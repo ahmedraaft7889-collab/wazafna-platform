@@ -57,7 +57,6 @@
 
       @if($apply && !$expired)
         <div class="cta-row">
-          <a class="btn apply lg" href="{{ $apply }}" rel="nofollow noopener" target="_blank">{{ $applyLabel }}</a>
           <a class="btn line lg btn-sm-hide" href="#alert-box"><i class="ic i-bell"></i>نبّهني بوظائف زي دي</a>
         </div>
       @endif
@@ -65,7 +64,7 @@
 
     @include('partials.ad', ['key' => 'job_after_facts'])
 
-    <div class="card" style="margin-top:16px">
+    <div class="card" style="margin-top:16px" id="job-details">
       <h2 style="font-size:19px;margin-bottom:12px">تفاصيل الوظيفة</h2>
       <div class="prose">{!! \App\Support\Prose::clean($job->description, $job->title) !!}</div>
 
@@ -75,19 +74,18 @@
         @endif
       @endforeach
 
+      @if($apply && !$expired)
+        <div class="apply-end" id="apply-end">
+          <div><b>مهتم بالوظيفة؟</b><span>التقديم مجاني ومباشر مع صاحب الوظيفة.</span></div>
+          <a class="btn apply lg" href="{{ $apply }}" rel="nofollow noopener" target="_blank">{{ $applyLabel }}</a>
+        </div>
+      @endif
       @include('partials.ad', ['key' => 'job_bottom'])
       <div class="note" style="margin-top:24px"><i class="ic i-shield"></i><span>وظفنا مابياخدش أي فلوس من الباحثين عن عمل. لو حد طلب منك فلوس مقابل الوظيفة، بلّغنا.</span></div>
     </div>
   </article>
 
   <aside class="side">
-    @if($apply && !$expired)
-      <div class="card apply-card">
-        <b style="color:var(--ink);font-size:17px">مهتم بالوظيفة؟</b>
-        <p class="small muted" style="margin:4px 0 12px">التقديم مجاني ومباشر مع صاحب الوظيفة.</p>
-        <a class="btn apply block" href="{{ $apply }}" rel="nofollow noopener" target="_blank">{{ $applyLabel }}</a>
-      </div>
-    @endif
     @if($job->company)
       <div class="card">
         <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">
@@ -118,7 +116,12 @@
 
 @if($apply && !$expired)
   @push('bottom')
-    <div class="apply-bar"><a class="btn apply" href="{{ $apply }}" rel="nofollow noopener" target="_blank">{{ $applyLabel }}</a></div>
+    <div class="apply-bar" id="apply-bar" aria-hidden="true"><a class="btn apply" href="{{ $apply }}" rel="nofollow noopener" target="_blank" tabindex="-1">{{ $applyLabel }}</a></div>
+    {{-- الشريط بيظهر بعد ما الزائر يبدأ يقرا التفاصيل، وبيختفي لما زرار آخر الوصف يبان --}}
+    <script>(function(){var bar=document.getElementById('apply-bar'),d=document.getElementById('job-details'),e=document.getElementById('apply-end');if(!bar||!d||!e||!('IntersectionObserver' in window))return;var read=false,endIn=false;function set(){var on=read&&!endIn;bar.classList.toggle('on',on);bar.setAttribute('aria-hidden',on?'false':'true');bar.firstChild.tabIndex=on?0:-1;}
+    new IntersectionObserver(function(x){x.forEach(function(i){if(i.boundingClientRect.top<0)read=true;});set();}).observe(d);
+    window.addEventListener('scroll',function(){if(!read&&d.getBoundingClientRect().top<window.innerHeight*.35){read=true;set();}},{passive:true});
+    new IntersectionObserver(function(x){endIn=x[0].isIntersecting;set();}).observe(e);})();</script>
   @endpush
 @endif
 @endsection
