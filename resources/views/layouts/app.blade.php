@@ -110,7 +110,7 @@
     <a href="{{ $href }}" @if($rt && request()->routeIs($rt)) aria-current="page" @endif><i class="ic i-{{ $ic }}"></i><span>{{ $label }}</span></a>
   @endforeach
 </nav>
-@if($tgFab = config('wazafna.social.telegram'))<a class="fab" href="{{ $tgFab }}" target="_blank" rel="noopener" aria-label="قناة وظفنا على تليجرام"><i class="ic i-send"></i></a>@endif
+@if($tgFab = config('wazafna.social.telegram'))<a class="fab" href="{{ $tgFab }}" target="_blank" rel="noopener" ><i class="ic i-send"></i><span class="fab-t"><b>وظايف جديدة كل يوم</b>تابعنا على تليجرام</span></a>@endif
 @stack('bottom')
 @include('partials.deferred-scripts')
 @if(request()->routeIs('login', 'register', 'password.*', 'account', 'account.*'))@include('partials.password-eye')@endif
