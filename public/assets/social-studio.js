@@ -162,6 +162,13 @@
   document.querySelectorAll('[data-size]').forEach(function (b) { b.onclick = function () { st.size = b.dataset.size; document.querySelectorAll('[data-size]').forEach(function (x) { x.classList.toggle('on', x === b); }); if (st.bg === 'ai') setBg('ai'); else render(); }; });
   document.getElementById('st-next').onclick = function () { st.v++; setText(); };
   document.getElementById('st-copy').onclick = function () { var b = this; (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).catch(function () { ta.select(); document.execCommand('copy'); }).then(function () { b.textContent = 'اتنسخ ✓'; setTimeout(function () { b.textContent = 'نسخ النص'; }, 2000); }); };
+  var cp = document.getElementById('st-cpimg');
+  if (cp) cp.onclick = function () {
+    if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) { cp.textContent = 'المتصفح مش بيدعم النسخ، حمّلها'; return; }
+    navigator.clipboard.write([new ClipboardItem({ 'image/png': new Promise(function (ok) { cv.toBlob(ok, 'image/png'); }) })])
+      .then(function () { cp.textContent = 'اتنسخت ✓'; }, function () { cp.textContent = 'مقدرتش أنسخ، حمّلها'; })
+      .then(function () { setTimeout(function () { cp.textContent = 'نسخ الصورة'; }, 2500); });
+  };
   document.getElementById('st-dl').onclick = function () { cv.toBlob(function (bl) { var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'wazafna-job-' + st.size + '.png'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); }, 'image/png'); };
   function post(kind, body) {
     var tok = (document.querySelector('meta[name=csrf-token]') || {}).content;
@@ -179,7 +186,7 @@
     var size = st.size;
     post('bg', { size: size }).then(function (j) { return img(j.image); }).then(function (im) {
       if (!im) throw new Error('الصورة مافتحتش'); aiCache[size] = im; if (st.size === size && st.bg === 'ai') { st.aiImg = im; render(); } msg('st-bgmsg', 'جاهزة. دوس تاني على «خلفية بجيميناي» لو عاوز واحدة جديدة.');
-    }).catch(function (e) { msg('st-bgmsg', e.message); setBg('plain'); });
+    }).catch(function (e) { st.bg = 'plain'; document.querySelectorAll('[data-bg]').forEach(function (x) { x.classList.toggle('on', x.dataset.bg === 'plain'); }); render(); msg('st-bgmsg', e.message); });
   }
   document.querySelectorAll('[data-bg]').forEach(function (b) { b.onclick = function () { if (b.dataset.bg === 'ai' && st.bg === 'ai') delete aiCache[st.size]; setBg(b.dataset.bg); }; });
   var aiBtn = document.getElementById('st-ai');
