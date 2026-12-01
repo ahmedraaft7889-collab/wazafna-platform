@@ -16,7 +16,7 @@
           </form>
           @endif
         </td>
-        <td>@unless($u->is(auth()->user()) || $u->isOwner())<form method="post" action="{{ route('admin.users.destroy', $u) }}" data-confirm="هتشيل {{ $u->name }} من الفريق؟ مش هيقدر يدخل لوحة التحكم.">@csrf @method('delete')<button class="btn danger sm">شيله</button></form>@endunless</td>
+        <td>@unless($u->is(auth()->user()) || $u->isOwner())<form method="post" action="{{ route('admin.users.destroy', $u) }}" data-confirm="هتمسح حساب {{ $u->name }}؟ مش هيقدر يدخل تاني، والإيميل هيبقى متاح يتسجل بيه من جديد.">@csrf @method('delete')<button class="btn danger sm">امسحه</button></form>@endunless</td>
       </tr>
     @endforeach
   </table></div>

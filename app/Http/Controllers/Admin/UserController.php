@@ -19,11 +19,17 @@ class UserController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:120',
-            'email' => 'required|email|max:255|unique:users,email',
+            'email' => 'required|email|max:255',
             'password' => 'required|string|min:10',
             'role' => 'required|in:admin,editor',
         ]);
-        User::create(['email' => strtolower($data['email'])] + $data);
+        $data['email'] = strtolower(trim($data['email']));
+        $existing = User::whereRaw('LOWER(email) = ?', [$data['email']])->first();
+        if ($existing?->isStaff()) {
+            return back()->withInput()->withErrors(['email' => 'الإيميل ده في الفريق بالفعل.']);
+        }
+        // لو صاحب الإيميل عنده حساب عادي على الموقع، بنرقّيه بدل ما نرفض الإيميل
+        $existing ? $existing->update($data) : User::create($data);
 
         return back()->with('ok', 'اتضاف للفريق.');
     }
@@ -42,8 +48,10 @@ class UserController extends Controller
     {
         abort_if($user->is($request->user()), 422, 'ماينفعش تمسح حسابك.');
         abort_if($user->isOwner(), 403, 'ده حساب صاحب الموقع، ماحدش يقدر يشيله من الفريق.');
-        $user->update(['role' => 'seeker']);
+        // بنمسح الحساب نفسه، علشان الإيميل يرجع متاح يتسجل بيه تاني
+        \Illuminate\Support\Facades\DB::table('sessions')->where('user_id', $user->id)->delete();
+        $user->delete();
 
-        return back()->with('ok', 'اتشال من الفريق.');
+        return back()->with('ok', 'اتمسح من الفريق، والإيميل بقى متاح يتسجل بيه تاني.');
     }
 }
