@@ -143,6 +143,5 @@
 <div class="sec">@include('partials.alert-box', ['alertFor' => ['label' => 'الوظايف الجديدة']])</div>
 
 @if($tg)
-@push('bottom')<a class="fab" href="{{ $tg }}" target="_blank" rel="noopener" aria-label="قناة وظفنا على تليجرام"><i class="ic i-send"></i></a>@endpush
 @endif
 @endsection

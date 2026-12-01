@@ -110,6 +110,7 @@
     <a href="{{ $href }}" @if($rt && request()->routeIs($rt)) aria-current="page" @endif><i class="ic i-{{ $ic }}"></i><span>{{ $label }}</span></a>
   @endforeach
 </nav>
+@if($tgFab = config('wazafna.social.telegram'))<a class="fab" href="{{ $tgFab }}" target="_blank" rel="noopener" aria-label="قناة وظفنا على تليجرام"><i class="ic i-send"></i></a>@endif
 @stack('bottom')
 @include('partials.deferred-scripts')
 </body>
