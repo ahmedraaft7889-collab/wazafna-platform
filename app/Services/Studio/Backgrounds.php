@@ -21,6 +21,9 @@ class Backgrounds
         'customer-service' => 'call center customer service', 'design' => 'graphic designer studio', 'law' => 'law office',
     ];
 
+    /** تنويع الصورة كل مرة (Cloudflare مابيقبلش seed) */
+    private const VARIANTS = ['Morning light.', 'Golden hour light.', 'Wide angle view.', 'Close-up details.', 'Evening ambience.', 'Bright airy mood.', 'Dramatic lighting.', 'Aerial perspective.'];
+
     /** @return array<string, bool> */
     public static function available(): array
     {
@@ -83,7 +86,7 @@ class Backgrounds
     {
         $url = 'https://api.cloudflare.com/client/v4/accounts/'.rawurlencode((string) config('services.cf_ai.account')).'/ai/run/'.config('services.cf_ai.model');
         $res = Http::timeout(60)->withToken((string) config('services.cf_ai.token'))
-            ->post($url, ['prompt' => self::prompt($job).($story ? ' Vertical portrait composition.' : ''), 'steps' => 6, 'seed' => random_int(1, 999999)])->throw();
+            ->post($url, ['prompt' => self::prompt($job).($story ? ' Vertical portrait composition.' : '').' '.self::VARIANTS[random_int(0, count(self::VARIANTS) - 1)], 'steps' => 6])->throw();
         $b64 = $res->json('result.image');
         if (! $b64) throw new \RuntimeException('Cloudflare مارجعش صورة.');
 

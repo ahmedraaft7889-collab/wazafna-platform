@@ -138,7 +138,7 @@ class SocialPostTest extends TestCase
         $this->actingAs($admin)->postJson("/admin/social/studio/{$job->id}/bg/cloudflare")->assertOk()->assertJson(['image' => 'data:image/jpeg;base64,QkFTRQ==']);
         $this->actingAs($admin)->postJson("/admin/social/studio/{$job->id}/bg/pollinations", ['size' => 'story'])->assertOk()->assertJson(['image' => 'data:image/png;base64,'.base64_encode('PNG')]);
         \Illuminate\Support\Facades\Http::assertSent(fn ($r) => str_contains($r->url(), 'pixabay.com/api') && str_contains($r->url(), 'key=px') && str_contains($r->url(), 'orientation=vertical'));
-        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => str_contains($r->url(), 'accounts/acc/ai/run/@cf/black-forest-labs/flux-1-schnell') && $r->hasHeader('Authorization', 'Bearer cft'));
+        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => str_contains($r->url(), 'accounts/acc/ai/run/@cf/black-forest-labs/flux-1-schnell') && $r->hasHeader('Authorization', 'Bearer cft') && ! isset($r['seed']));
         \Illuminate\Support\Facades\Http::assertSent(fn ($r) => str_contains($r->url(), 'pollinations') && str_contains($r->url(), 'height=1920'));
     }
 }
