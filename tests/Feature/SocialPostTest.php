@@ -94,4 +94,12 @@ class SocialPostTest extends TestCase
         $this->actingAs($admin)->post("/admin/social/{$post->id}/whatsapp/done");
         $this->assertSame('manual', $post->fresh()->status);
     }
+
+    public function test_post_studio_shows_job_data_for_canvas(): void
+    {
+        $job = $this->job();
+        $admin = User::factory()->create(['role' => 'editor']);
+        $this->actingAs($admin)->get('/admin/social/studio')->assertOk()->assertSee('window.STUDIO', false)->assertSee($job->url(), false);
+        $this->actingAs($admin)->get('/admin/social/studio?q=مهندس')->assertOk()->assertSee('مفيش نتايج');
+    }
 }

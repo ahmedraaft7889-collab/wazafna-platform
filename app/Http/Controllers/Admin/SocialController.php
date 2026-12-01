@@ -28,6 +28,44 @@ class SocialController extends Controller
         ]);
     }
 
+    /** استوديو البوستات: صورة + نص جاهزين لأي وظيفة (الرسم في المتصفح) */
+    public function studio(\Illuminate\Http\Request $request)
+    {
+        $q = trim((string) $request->query('q'));
+        $jobs = \App\Models\JobListing::published()->with(['company', 'location', 'country', 'category'])
+            ->when($q !== '', fn ($w) => $w->where('title', 'like', '%'.$q.'%'))
+            ->latest('published_at')->take(40)->get();
+        $job = $request->integer('job') ? \App\Models\JobListing::with(['company', 'location', 'country', 'category'])->find($request->integer('job')) : $jobs->first();
+
+        return view('admin.social.studio', ['jobs' => $jobs, 'job' => $job, 'q' => $q, 'data' => $job ? self::studioData($job) : null]);
+    }
+
+    /** @return array<string, mixed> */
+    public static function studioData(\App\Models\JobListing $job): array
+    {
+        $logo = $job->company?->logo;
+        $local = $logo && ! str_starts_with($logo, 'http') ? '/'.ltrim($logo, '/') : ($logo && str_starts_with($logo, url('/')) ? substr($logo, strlen(url('/'))) : null);
+        $m = new Message($job);
+
+        return [
+            'title' => $job->title,
+            'company' => $job->company?->name,
+            'logo' => $local,
+            'city' => $job->location?->name,
+            'country' => $job->country?->name,
+            'place' => $job->placeLabel(),
+            'salary' => $job->salaryLabel(),
+            'type' => $job->typeLabel(),
+            'category' => $job->category?->name,
+            'urgent' => $job->isUrgent(),
+            'tasks' => array_values(array_slice((array) $job->tasks, 0, 4)),
+            'reqs' => array_values(array_slice((array) $job->requirements, 0, 4)),
+            'perks' => array_values(array_slice((array) $job->perks, 0, 4)),
+            'url' => $job->url(),
+            'tags' => $m->hashtags,
+        ];
+    }
+
     public function retry(SocialPost $post, Poster $poster)
     {
         $net = $poster->networks()[$post->network] ?? null;
