@@ -54,6 +54,10 @@ class SocialController extends Controller
                 : ['image' => \App\Services\Studio\Gemini::background($data, (string) $request->input('size', 'sq'))]);
         } catch (\Illuminate\Http\Client\RequestException $e) {
             $msg = $e->response->json('error.message') ?: 'HTTP '.$e->response->status();
+            \Illuminate\Support\Facades\Log::warning('gemini '.$kind.': '.$e->response->status().' '.\Illuminate\Support\Str::limit($e->response->body(), 500));
+            if ($e->response->status() === 429) {
+                $msg = 'الحصة خلصت أو الموديل ده مش متاح في الباقة المجانية (رسم الصور في جيميناي محتاج تفعيل الدفع في Google AI Studio). التفاصيل: '.$msg;
+            }
 
             return response()->json(['error' => 'جيميناي رفض الطلب: '.\Illuminate\Support\Str::limit($msg, 200)], 502);
         } catch (\Throwable $e) {
