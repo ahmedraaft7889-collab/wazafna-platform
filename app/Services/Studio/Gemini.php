@@ -5,8 +5,7 @@ namespace App\Services\Studio;
 use Illuminate\Support\Facades\Http;
 
 /**
- * جيميناي لاستوديو البوستات: نص البوست، وخلفية للصورة من غير أي كلام
- * (الكلام العربي بيترسم فوقها في المتصفح عشان يطلع صح).
+ * جيميناي لاستوديو البوستات: نص البوست بس (الصور من Backgrounds).
  */
 class Gemini
 {
@@ -50,34 +49,5 @@ class Gemini
         }
 
         return $text;
-    }
-
-    /**
-     * خلفية من غير كلام، بترجع data URL.
-     *
-     * @param array<string, mixed> $job
-     */
-    public static function background(array $job, string $size): string
-    {
-        $scene = $job['category'] ? 'the '.$job['category'].' field (Arabic name given), e.g. its typical workplace and tools' : 'a modern professional workplace';
-        $prompt = 'Create a premium, modern social-media background photo for a job advertisement in '.$scene
-            .'. Job title (Arabic, for context only): '.$job['title'].'. Location: '.($job['place'] ?? 'Gulf region').'. '
-            .'Style: cinematic, softly blurred depth of field, clean composition, deep navy and blue color grading (#0F244E, #105DC7), '
-            .'calm empty negative space in the upper and middle areas for text overlay. Realistic, high quality. '
-            .'ABSOLUTELY NO text, letters, numbers, words, logos, watermarks, signs or captions anywhere in the image. No faces looking at camera.';
-
-        $res = Http::timeout(90)->withHeaders(['x-goog-api-key' => config('services.gemini.key')])
-            ->post(self::API.config('services.gemini.image_model').':generateContent', [
-                'contents' => [['parts' => [['text' => $prompt]]]],
-                'generationConfig' => ['responseModalities' => ['IMAGE'], 'imageConfig' => ['aspectRatio' => $size === 'story' ? '9:16' : '1:1']],
-            ])->throw();
-
-        foreach ($res->json('candidates.0.content.parts', []) as $part) {
-            $d = $part['inlineData'] ?? $part['inline_data'] ?? null;
-            if ($d && ! empty($d['data'])) {
-                return 'data:'.($d['mimeType'] ?? $d['mime_type'] ?? 'image/png').';base64,'.$d['data'];
-            }
-        }
-        throw new \RuntimeException('جيميناي مارجعش صورة.');
     }
 }

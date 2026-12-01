@@ -37,7 +37,7 @@ class SocialController extends Controller
             ->latest('published_at')->take(40)->get();
         $job = $request->integer('job') ? \App\Models\JobListing::with(['company', 'location', 'country', 'category'])->find($request->integer('job')) : $jobs->first();
 
-        return view('admin.social.studio', ['jobs' => $jobs, 'job' => $job, 'q' => $q, 'data' => $job ? self::studioData($job) : null, 'ai' => \App\Services\Studio\Gemini::enabled()]);
+        return view('admin.social.studio', ['jobs' => $jobs, 'job' => $job, 'q' => $q, 'data' => $job ? self::studioData($job) : null, 'ai' => \App\Services\Studio\Gemini::enabled(), 'bgs' => \App\Services\Studio\Backgrounds::available()]);
     }
 
     /** جيميناي: نص البوست أو خلفية للصورة */
@@ -49,9 +49,7 @@ class SocialController extends Controller
         $job->loadMissing(['company', 'location', 'country', 'category']);
         $data = self::studioData($job);
         try {
-            return response()->json($kind === 'text'
-                ? ['text' => \App\Services\Studio\Gemini::copy($data, (string) $request->input('style', 'friendly'))]
-                : ['image' => \App\Services\Studio\Gemini::background($data, (string) $request->input('size', 'sq'))]);
+            return response()->json(['text' => \App\Services\Studio\Gemini::copy($data, (string) $request->input('style', 'friendly'))]);
         } catch (\Illuminate\Http\Client\RequestException $e) {
             $msg = $e->response->json('error.message') ?: 'HTTP '.$e->response->status();
             \Illuminate\Support\Facades\Log::warning('gemini '.$kind.': '.$e->response->status().' '.\Illuminate\Support\Str::limit($e->response->body(), 500));
@@ -62,6 +60,25 @@ class SocialController extends Controller
             return response()->json(['error' => 'جيميناي رفض الطلب: '.\Illuminate\Support\Str::limit($msg, 200)], 422);
         } catch (\Throwable $e) {
             return response()->json(['error' => 'مقدرتش أوصل لجيميناي: '.\Illuminate\Support\Str::limit($e->getMessage(), 200)], 422);
+        }
+    }
+
+    /** خلفية مجانية: Pexels أو Cloudflare Workers AI أو Pollinations */
+    public function studioBg(\Illuminate\Http\Request $request, \App\Models\JobListing $job, string $source)
+    {
+        if (! (\App\Services\Studio\Backgrounds::available()[$source] ?? false)) {
+            return response()->json(['error' => 'حط مفاتيح المصدر ده الأول من «مفاتيح الشبكات».'], 422);
+        }
+        $job->loadMissing(['company', 'location', 'country', 'category']);
+        try {
+            return response()->json(\App\Services\Studio\Backgrounds::fetch($source, self::studioData($job), (string) $request->input('size', 'sq'), $request->integer('n')));
+        } catch (\Illuminate\Http\Client\RequestException $e) {
+            \Illuminate\Support\Facades\Log::warning("studio bg $source: ".$e->response->status().' '.\Illuminate\Support\Str::limit($e->response->body(), 500));
+            $msg = $e->response->json('error.message') ?: $e->response->json('errors.0.message') ?: $e->response->json('error') ?: 'HTTP '.$e->response->status();
+
+            return response()->json(['error' => \App\Services\Studio\Backgrounds::SOURCES[$source].' رفض الطلب: '.\Illuminate\Support\Str::limit(is_string($msg) ? $msg : json_encode($msg), 200)], 422);
+        } catch (\Throwable $e) {
+            return response()->json(['error' => 'مقدرتش أجيب الصورة: '.\Illuminate\Support\Str::limit($e->getMessage(), 200)], 422);
         }
     }
 
@@ -82,6 +99,7 @@ class SocialController extends Controller
             'salary' => $job->salaryLabel(),
             'type' => $job->typeLabel(),
             'category' => $job->category?->name,
+            'category_slug' => $job->category?->slug,
             'urgent' => $job->isUrgent(),
             'tasks' => array_values(array_slice((array) $job->tasks, 0, 4)),
             'reqs' => array_values(array_slice((array) $job->requirements, 0, 4)),
