@@ -143,5 +143,6 @@
   document.addEventListener('visibilitychange', function () { ping(); refresh(); });
 })();
 </script>
+@include('partials.password-eye')
 </body>
 </html>
