@@ -47,7 +47,16 @@ class GeoController extends Controller
             return implode("\n", $out);
         });
 
-        return response($body, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        return response($body, 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=1800, s-maxage=3600',
+            'ETag' => '"'.md5($body).'"',
+        ]);
+    }
+
+    public function statsMd()
+    {
+        return Markdown::response(MarketStats::markdown());
     }
 
     public function stats()

@@ -57,6 +57,7 @@ class JobController extends Controller
             'heading' => "وظائف {$name}",
             'hl' => $name,
             'intro' => $location?->intro,
+            'customSeoTitle' => $location?->seo_title,
             'seoTitle' => $location?->seo_title ?: "وظائف {$name} اليوم ".now()->year.' | جميع التخصصات',
             'seoDescription' => $location?->seo_description ?: "أحدث وظائف {$name} اليوم ".now()->year." من شركات موثقة في كل التخصصات، بالشروط والمرتب وطريقة التقديم. محدثة يوميًا، فلتر حسب التخصص وقدّم مجانًا على وظفنا.",
             'canonical' => route('jobs.place', $place),
@@ -102,6 +103,7 @@ class JobController extends Controller
             'heading' => "وظائف {$category->name}",
             'hl' => $category->name,
             'intro' => $category->intro,
+            'customSeoTitle' => $category->seo_title,
             'seoTitle' => $category->seo_title ?: "وظائف {$category->name} في السعودية والخليج ومصر ".now()->year,
             'seoDescription' => $category->seo_description ?: "أحدث وظائف {$category->name} في السعودية ودول الخليج ومصر ".now()->year." من شركات موثقة، بالشروط والمرتب وطريقة التقديم. محدثة يوميًا، وقدّم مجانًا على وظفنا.",
             'canonical' => route('jobs.field', $field),
@@ -172,7 +174,17 @@ class JobController extends Controller
                 'url' => $chipUrl($c->slug), 'on' => $country?->id === $c->id]);
         $latest = $base()->max('published_at');
         $filtered = $fieldIds->isNotEmpty() || $types || $days || $featured || $sort !== 'latest';
-        unset($view['chipUrl']);
+        if (empty($view['customSeoTitle']) && ! $filtered && $q === '' && $jobs->total() > 0 && ($location || $country || $category)) {
+            $countTxt = '('.number_format($jobs->total()).' وظيفة متاحة)';
+            if ($category && ($location || $country)) {
+                $view['seoTitle'] = "وظائف {$category->name} في ".($location?->name ?? $country->name).' '.now()->year." {$countTxt}";
+            } elseif ($location || $country) {
+                $view['seoTitle'] = 'وظائف '.($location?->name ?? $country->name).' اليوم '.now()->year." {$countTxt} | جميع التخصصات";
+            } elseif ($category) {
+                $view['seoTitle'] = "وظائف {$category->name} في السعودية والخليج ومصر ".now()->year." {$countTxt}";
+            }
+        }
+        unset($view['chipUrl'], $view['customSeoTitle']);
 
         return view('jobs.index', $view + [
             'jobs' => $jobs,
