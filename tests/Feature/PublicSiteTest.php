@@ -320,4 +320,32 @@ class PublicSiteTest extends TestCase
         $this->makeJob(['title' => 'وظيفة قربت تنتهي', 'slug' => 'expiring-job', 'expires_at' => now()->addDays(2)]);
         $this->get('/jobs')->assertOk()->assertSee('قربت تنتهي');
     }
+
+    public function test_seo_and_geo_enhancements(): void
+    {
+        $job = $this->makeJob();
+
+        // ItemList schema & CTR title on place page
+        $html = $this->get('/jobs/riyadh')->assertOk()->assertSee('1 وظيفة متاحة')->getContent();
+        preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
+        $graph = collect(json_decode($m[1], true)['@graph'])->keyBy('@type');
+        $this->assertArrayHasKey('ItemList', $graph->all());
+        $this->assertSame(1, $graph['ItemList']['numberOfItems']);
+        $this->assertSame($job->url(), $graph['ItemList']['itemListElement'][0]['url']);
+
+        // JobPosting occupationalCategory & directApply
+        $jobHtml = $this->get($job->url())->assertOk()->getContent();
+        preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $jobHtml, $jm);
+        $posting = collect(json_decode($jm[1], true)['@graph'])->firstWhere('@type', 'JobPosting');
+        $this->assertSame('التعليم', $posting['occupationalCategory']);
+        $this->assertTrue($posting['directApply']);
+
+        // /jobs-stats.md & alternate link
+        $this->get('/jobs-stats')->assertOk()->assertSee(route('stats.md'), false);
+        $this->get('/jobs-stats.md')->assertOk()->assertHeader('Content-Type', 'text/markdown; charset=UTF-8');
+
+        // ETag & Cache-Control on llms.txt & llms-full.txt
+        $this->get('/llms.txt')->assertOk()->assertHeader('ETag');
+        $this->get('/llms-full.txt')->assertOk()->assertHeader('ETag');
+    }
 }

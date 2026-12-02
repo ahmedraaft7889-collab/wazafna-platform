@@ -102,8 +102,9 @@ class Seo
             // تاريخ الإغلاق الحقيقي بس، مش الـ 30 يوم الافتراضية
             'validThrough' => $job->expires_at?->toIso8601String(),
             'employmentType' => $job->employment_type ?: 'FULL_TIME',
+            'occupationalCategory' => $job->category?->name,
             'url' => $job->url(),
-            'directApply' => false,
+            'directApply' => (bool) ($job->apply_url || $job->apply_email || $job->apply_whatsapp),
             'hiringOrganization' => array_filter([
                 '@type' => 'Organization',
                 'name' => $company?->name ?? config('wazafna.name'),
@@ -202,6 +203,30 @@ class Seo
             'sameAs' => $c->website,
             'description' => self::cutWords(html_entity_decode(strip_tags($c->aboutBody())), 300),
         ]);
+    }
+
+    /** قائمة الوظائف في صفحات القوائم (/jobs، /jobs/{place}، /field/{field}) */
+    public static function itemList(iterable $jobs): ?array
+    {
+        $items = [];
+        $pos = 1;
+        foreach ($jobs as $job) {
+            $items[] = [
+                '@type' => 'ListItem',
+                'position' => $pos++,
+                'url' => $job->url(),
+                'name' => $job->title,
+            ];
+        }
+        if ($items === []) {
+            return null;
+        }
+
+        return [
+            '@type' => 'ItemList',
+            'numberOfItems' => count($items),
+            'itemListElement' => $items,
+        ];
     }
 
     /** يجمع كل الأجزاء في @graph واحد */

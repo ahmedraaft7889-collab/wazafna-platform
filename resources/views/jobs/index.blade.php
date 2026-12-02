@@ -1,6 +1,6 @@
 @extends('layouts.app', [
   'title' => $seoTitle, 'description' => $seoDescription, 'canonical' => $canonical, 'noindex' => $noindex,
-  'schema' => \App\Support\Seo::graph(\App\Support\Seo::organization(), \App\Support\Seo::breadcrumbs($crumbs)),
+  'schema' => \App\Support\Seo::graph(\App\Support\Seo::organization(), \App\Support\Seo::breadcrumbs($crumbs), \App\Support\Seo::itemList($jobs->items()) ?? []),
   'hideCrumbs' => true,
 ])
 

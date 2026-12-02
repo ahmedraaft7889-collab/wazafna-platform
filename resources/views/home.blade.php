@@ -123,7 +123,7 @@
   <div class="sec-h"><div><h2>شركات بتوظف دلوقتي</h2><p>شركات موثّقة نزّلت وظايف على وظفنا</p></div><a class="more" href="{{ route('companies.index') }}">كل الشركات<i class="ic i-back"></i></a></div>
   <div class="grid g4">
     @foreach($companies as $company)
-      <a class="card cocard" href="{{ $company->url() }}">@if($company->logo)<span class="logo-box"><img src="{{ $company->logo }}" alt="شعار {{ $company->name }}" width="52" height="52" loading="lazy"></span>@else<span class="logo-box mono" aria-hidden="true">{{ mb_substr($company->name, 0, 1) }}</span>@endif<span><b>{{ $company->name }}@if($company->verified)<i class="ic i-check" role="img" aria-label="شركة موثّقة"></i>@endif</b><small>{{ $company->jobs_count }} وظيفة</small></span></a>
+      <a class="card cocard" href="{{ $company->url() }}">@if($company->logo)<span class="logo-box"><img src="{{ $company->logo }}" alt="شعار {{ $company->name }}" width="52" height="52" loading="lazy" decoding="async"></span>@else<span class="logo-box mono" aria-hidden="true">{{ mb_substr($company->name, 0, 1) }}</span>@endif<span><b>{{ $company->name }}@if($company->verified)<i class="ic i-check" role="img" aria-label="شركة موثّقة"></i>@endif</b><small>{{ $company->jobs_count }} وظيفة</small></span></a>
     @endforeach
   </div>
 </section>
@@ -134,7 +134,7 @@
   <div class="sec-h"><div><h2>نصايح للباحثين عن عمل</h2><p>من مقالات وظفنا</p></div><a class="more" href="{{ route('blog.index') }}">كل المقالات<i class="ic i-back"></i></a></div>
   <div class="grid g3">
     @foreach($posts as $post)
-      <a class="card post" href="{{ $post->url() }}">@if($post->cover)<img src="{{ $post->cover }}" alt="{{ $post->title }}" width="640" height="336" loading="lazy">@else<span class="ph"><i class="ic i-file"></i></span>@endif<div><h3>{{ $post->title }}</h3><p>{{ \Illuminate\Support\Str::limit(strip_tags((string) $post->excerpt), 110) }}</p></div></a>
+      <a class="card post" href="{{ $post->url() }}">@if($post->cover)<img src="{{ $post->cover }}" alt="{{ $post->title }}" width="640" height="336" loading="lazy" decoding="async">@else<span class="ph"><i class="ic i-file"></i></span>@endif<div><h3>{{ $post->title }}</h3><p>{{ \Illuminate\Support\Str::limit(strip_tags((string) $post->excerpt), 110) }}</p></div></a>
     @endforeach
   </div>
 </section>

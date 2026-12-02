@@ -92,7 +92,11 @@ class SeoFilesController extends Controller
             return implode("\n", $lines)."\n";
         });
 
-        return response($body, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        return response($body, 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=1800, s-maxage=3600',
+            'ETag' => '"'.md5($body).'"',
+        ]);
     }
 
     public function index()

@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => 'أرقام سوق العمل في السعودية والخليج ومصر', 'description' => 'كام وظيفة مفتوحة في كل دولة ومدينة وتخصص، وأكثر الشركات توظيفًا، ومتوسط الرواتب الشهرية. أرقام حقيقية من وظفنا بتتحدث كل ساعة.', 'canonical' => route('stats'), 'schema' => $schema])
+@extends('layouts.app', ['title' => 'أرقام سوق العمل في السعودية والخليج ومصر', 'description' => 'كام وظيفة مفتوحة في كل دولة ومدينة وتخصص، وأكثر الشركات توظيفًا، ومتوسط الرواتب الشهرية. أرقام حقيقية من وظفنا بتتحدث كل ساعة.', 'canonical' => route('stats'), 'schema' => $schema, 'markdown' => route('stats.md')])
 @php
   $date = \Illuminate\Support\Carbon::parse($s['updated'])->timezone('Asia/Riyadh')->locale('ar');
   $bars = function ($rows) { $max = max(1, max($rows ?: [1])); return collect($rows)->map(fn ($v, $k) => [$k, $v, round($v / $max * 100)]); };
