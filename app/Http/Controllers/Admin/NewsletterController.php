@@ -18,6 +18,10 @@ class NewsletterController extends Controller
         return view('admin.newsletters.index', [
             'items' => Newsletter::latest('id')->paginate(30),
             'audience' => Subscriber::active()->where('newsletter', true)->count(),
+            'mailUsed' => \App\Support\MailBudget::used(),
+            'mailLeft' => \App\Support\MailBudget::left(),
+            'mailLimit' => \App\Support\MailBudget::limit(),
+            'sendingCount' => Newsletter::where('status', 'sending')->count(),
         ]);
     }
 

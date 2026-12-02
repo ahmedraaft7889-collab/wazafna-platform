@@ -90,11 +90,22 @@ class JobController extends Controller
     {
         return view('admin.jobs.form', [
             'job' => $job,
+            'duplicates' => $job->exists ? $this->duplicates($job) : collect(),
             'companies' => Company::orderBy('name')->get(['id', 'name']),
             'categories' => Category::orderBy('name')->get(['id', 'name']),
             'locations' => Location::with('country:id,name')->orderBy('country_id')->orderBy('name')->get(['id', 'name', 'country_id']),
             'countries' => Country::orderBy('sort')->get(['id', 'name', 'currency']),
         ]);
+    }
+
+    /** وظائف بنفس العنوان (والشركة لو محددة) خلال آخر 7 أيام */
+    private function duplicates(JobListing $job)
+    {
+        return JobListing::whereKeyNot($job->id)
+            ->where('created_at', '>=', now()->subDays(7))
+            ->where('title', $job->title)
+            ->when($job->company_id, fn ($q) => $q->where('company_id', $job->company_id))
+            ->latest('id')->take(5)->get(['id', 'title', 'status', 'created_at']);
     }
 
     /** تخصصات إضافية (زي «حكومية») جنب التخصص الأساسي */
