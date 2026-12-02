@@ -11,6 +11,14 @@
   @endif
 @endsection
 @section('content')
+@if(!empty($duplicates) && $duplicates->isNotEmpty())
+  <div class="card" style="margin-bottom:16px;background:#FFFBEB;border-color:#F59E0B;color:#92400E">
+    <b>تنبيه تكرار:</b> فيه {{ $duplicates->count() }} وظيفة بنفس العنوان{{ $job->company_id ? ' والشركة' : '' }} خلال آخر 7 أيام:
+    @foreach($duplicates as $d)
+      <a href="{{ route('admin.jobs.edit', $d) }}" style="margin-inline-start:8px;text-decoration:underline">#{{ $d->id }} ({{ $d->status === 'published' ? 'منشورة' : 'مسودة/معلقة' }})</a>
+    @endforeach
+  </div>
+@endif
 <form method="post" action="{{ $job->exists ? route('admin.jobs.update', $job) : route('admin.jobs.store') }}" data-guard>
   @csrf @if($job->exists) @method('put') @endif
   <div class="edit-grid">

@@ -329,4 +329,17 @@ class AdminTest extends TestCase
         $admin = $this->staff();
         $this->actingAs($admin)->put("/admin/users/{$admin->id}", ['role' => 'seeker'])->assertStatus(422);
     }
+
+    public function test_admin_studio_duplicate_warning_and_mail_budget(): void
+    {
+        $admin = $this->staff();
+        $sa = Country::where('code', 'SA')->first();
+        $j1 = JobListing::create(['title' => 'محاسب مالي بالرياض', 'slug' => 'acc-1', 'country_id' => $sa->id, 'published_at' => now()]);
+        $j2 = JobListing::create(['title' => 'محاسب مالي بالرياض', 'slug' => 'acc-2', 'country_id' => $sa->id, 'published_at' => now()]);
+
+        $this->actingAs($admin)->get("/admin/jobs/{$j2->id}/edit")->assertOk()->assertSee('تنبيه تكرار')->assertSee("#{$j1->id}");
+        $this->actingAs($admin)->get('/admin/social/studio')->assertOk()->assertSee('st-cpboth', false);
+        \App\Support\MailBudget::spend(7);
+        $this->actingAs($admin)->get('/admin/newsletters')->assertOk()->assertSee('حصة الإرسال الساعة دي:')->assertSee('7 /');
+    }
 }

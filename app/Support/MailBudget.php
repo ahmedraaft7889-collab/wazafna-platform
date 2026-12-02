@@ -15,9 +15,19 @@ class MailBudget
         return 'mail_budget:'.now()->format('YmdH');
     }
 
+    public static function limit(): int
+    {
+        return (int) config('wazafna.mail_per_hour');
+    }
+
+    public static function used(): int
+    {
+        return (int) Cache::get(self::key(), 0);
+    }
+
     public static function left(): int
     {
-        return max(0, (int) config('wazafna.mail_per_hour') - (int) Cache::get(self::key(), 0));
+        return max(0, self::limit() - self::used());
     }
 
     public static function spend(int $n = 1): void
