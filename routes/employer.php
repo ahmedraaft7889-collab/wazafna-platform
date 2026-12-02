@@ -12,9 +12,9 @@ Route::post('/webhooks/moyasar', MoyasarController::class)->middleware('throttle
 Route::prefix('employer')->name('employer.')->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('register', [Employer\AuthController::class, 'showRegister'])->name('register');
-        Route::post('register', [Employer\AuthController::class, 'register'])->name('register.post');
+        Route::post('register', [Employer\AuthController::class, 'register'])->middleware('throttle:5,1')->name('register.post');
         Route::get('login', [Employer\AuthController::class, 'showLogin'])->name('login');
-        Route::post('login', [Employer\AuthController::class, 'login'])->name('login.post');
+        Route::post('login', [Employer\AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.post');
     });
 
     Route::middleware(['auth', 'employer'])->group(function () {
