@@ -20,7 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->redirectGuestsTo(fn (Request $r) => $r->is('admin*') ? '/admin/login' : '/login');
         $middleware->redirectUsersTo(fn (Request $r) => $r->user()?->isStaff() ? '/admin' : ($r->user()?->isEmployer() ? '/employer' : '/account'));
-        $middleware->web(append: [\App\Http\Middleware\MarkLoggedIn::class]);
+        $middleware->web(append: [
+            \App\Http\Middleware\MarkLoggedIn::class,
+            \App\Http\Middleware\SecurityHeaders::class,
+        ]);
         // Moyasar بيبعت الإشعار من برا، من غير CSRF.
         // فورم التنبيهات والتواصل في صفحات عامة ممكن Cloudflare يكاشها بتوكن زائر تاني، فمن غير CSRF (عليهم throttle و honeypot)
         $middleware->preventRequestForgery(except: ['webhooks/*', 'alerts/unsubscribe/*', 'ad-event', 'alerts', 'contact']);

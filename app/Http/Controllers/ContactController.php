@@ -21,6 +21,16 @@ class ContactController extends Controller
             'website' => 'nullable|max:0', // فخ للبوتات
         ], [], ['name' => 'الاسم بالكامل', 'email' => 'البريد الإلكتروني', 'job_link' => 'رابط الوظيفة', 'message' => 'الرسالة']);
 
+        $cleanHeader = fn (?string $v) => trim((string) preg_replace('/[\r\n\0]+/', ' ', (string) $v));
+        $data['name'] = $cleanHeader($data['name']);
+        $data['subject'] = $cleanHeader($data['subject'] ?? '');
+
+        $dupKey = 'contact_dup:'.sha1(mb_strtolower($data['email']).'|'.$data['message']);
+        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($dupKey, 1)) {
+            return back()->with('contact_ok', true);
+        }
+        \Illuminate\Support\Facades\RateLimiter::hit($dupKey, 600);
+
         $body = "النوع: {$data['topic']}\nالاسم: {$data['name']}\nالبريد: {$data['email']}\n"
             .(! empty($data['job_link']) ? "رابط الوظيفة: {$data['job_link']}\n" : '')
             ."\n{$data['message']}\n";

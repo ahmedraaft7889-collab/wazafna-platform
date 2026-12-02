@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # منع الوصول للملفات المخفية (.env, .git, ...) ما عدا .well-known
+    RewriteRule ^\.(?!well-known/) - [F,L]
+
     # بعد النقل: نسخة التجربة القديمة new.wazafna.com بتحوّل للدومين الأساسي
     RewriteCond %{HTTP_HOST} ^new\.wazafna\.com$ [NC]
     RewriteRule ^(.*)$ https://wazafna.com/$1 [R=301,L]

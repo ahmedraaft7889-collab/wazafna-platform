@@ -46,7 +46,10 @@ class BillingController extends Controller
     {
         abort_unless($payment->receipt && \Illuminate\Support\Facades\Storage::disk('local')->exists($payment->receipt), 404);
 
-        return \Illuminate\Support\Facades\Storage::disk('local')->response($payment->receipt);
+        return \Illuminate\Support\Facades\Storage::disk('local')->response($payment->receipt, null, [
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'",
+        ]);
     }
 
     /** موافقة أو رفض تحويل المحفظة */
