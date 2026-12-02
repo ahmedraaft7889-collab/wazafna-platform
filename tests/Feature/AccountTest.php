@@ -106,4 +106,37 @@ class AccountTest extends TestCase
         $this->get('/login')->assertOk()->assertSee('pw-eye', false);
         $this->get('/')->assertOk()->assertDontSee('pw-eye', false);
     }
+
+    public function test_seeker_can_save_and_track_applied_jobs(): void
+    {
+        $sa = Country::where('code', 'SA')->first();
+        $job = JobListing::create([
+            'title' => 'مهندس شبكات في الرياض', 'slug' => 'network-engineer',
+            'country_id' => $sa->id, 'apply_url' => 'https://example.com/apply', 'published_at' => now(),
+        ]);
+
+        $this->post(route('account.jobs.save', $job))->assertRedirect('/login');
+
+        $seeker = User::create(['name' => 'كريم', 'email' => 'kareem@example.com', 'password' => 'secret-123', 'role' => 'seeker']);
+        $this->actingAs($seeker)->post(route('account.jobs.save', $job))->assertRedirect();
+        $this->assertDatabaseHas('saved_jobs', ['user_id' => $seeker->id, 'job_listing_id' => $job->id]);
+
+        $this->actingAs($seeker)->post(route('account.jobs.apply', $job))->assertRedirect();
+        $this->assertDatabaseHas('job_applications', ['user_id' => $seeker->id, 'job_listing_id' => $job->id]);
+
+        $this->actingAs($seeker)->get('/account')->assertOk()
+            ->assertSee('الوظائف المحفوظة (1)')
+            ->assertSee('سجل التقديمات (1)')
+            ->assertSee('مهندس شبكات في الرياض');
+
+        $this->actingAs($seeker)->get($job->url())->assertOk()
+            ->assertSee('محفوظة ✓')
+            ->assertSee('قدّمت عليها ✓');
+
+        // إعادة الضغط بتشيل الحفظ والتقديم
+        $this->actingAs($seeker)->post(route('account.jobs.save', $job))->assertRedirect();
+        $this->actingAs($seeker)->post(route('account.jobs.apply', $job))->assertRedirect();
+        $this->assertDatabaseMissing('saved_jobs', ['user_id' => $seeker->id, 'job_listing_id' => $job->id]);
+        $this->assertDatabaseMissing('job_applications', ['user_id' => $seeker->id, 'job_listing_id' => $job->id]);
+    }
 }

@@ -24,6 +24,50 @@
       @endif
     </section>
 
+    <section class="sec" style="margin-top:24px" id="saved">
+      <div class="sec-h"><h2>الوظائف المحفوظة ({{ $savedJobs->count() }})</h2></div>
+      @if($savedJobs->isEmpty())
+        <p class="card muted">لسه ماحفظتش وظايف. دوس على «احفظ الوظيفة» في أي وظيفة تعجبك علشان ترجع لها بسهولة.</p>
+      @else
+        <div class="list">
+          @foreach($savedJobs as $job)
+            <div>
+              @include('partials.job-card')
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;padding-inline:4px">
+                <span class="small muted">
+                  @if($job->isExpired())
+                    <span class="tag mute">انتهت</span>
+                  @elseif($job->expires_at?->lte(now()->addDays(3)))
+                    <span class="tag hot">قربت تنتهي</span>
+                  @endif
+                </span>
+                <form method="post" action="{{ route('account.jobs.save', $job) }}">@csrf<button class="btn line" type="submit" style="min-height:34px;padding:4px 12px;font-size:13px">إزالة من المحفوظات</button></form>
+              </div>
+            </div>
+          @endforeach
+        </div>
+      @endif
+    </section>
+
+    <section class="sec" style="margin-top:24px" id="applied">
+      <div class="sec-h"><h2>سجل التقديمات ({{ $appliedJobs->count() }})</h2></div>
+      @if($appliedJobs->isEmpty())
+        <p class="card muted">لما تقدّم على وظيفة دوس «علّم إني قدّمت» علشان تتابع تقديماتك هنا.</p>
+      @else
+        <div class="list">
+          @foreach($appliedJobs as $job)
+            <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+              <div>
+                <a href="{{ $job->url() }}" style="font-weight:700;color:var(--ink)">{{ $job->title }}</a>
+                <div class="small muted">@if($job->company){{ $job->company->name }} · @endif قدّمت {{ $job->pivot->applied_at ? \Illuminate\Support\Carbon::parse($job->pivot->applied_at)->locale('ar')->diffForHumans() : '' }}</div>
+              </div>
+              <form method="post" action="{{ route('account.jobs.apply', $job) }}">@csrf<button class="btn line" type="submit" style="min-height:34px;padding:4px 12px;font-size:13px">إزالة</button></form>
+            </div>
+          @endforeach
+        </div>
+      @endif
+    </section>
+
     <section class="sec" style="margin-top:24px">
       <div class="sec-h"><h2>وظايف جديدة ليك</h2><a class="more" href="{{ route('jobs.index') }}">كل الوظائف<i class="ic i-back"></i></a></div>
       <div class="list">@foreach($jobs as $job) @include('partials.job-card') @endforeach</div>

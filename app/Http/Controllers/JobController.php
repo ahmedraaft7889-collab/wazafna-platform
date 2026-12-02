@@ -129,14 +129,20 @@ class JobController extends Controller
         $sort = $request->query('sort') === 'salary' ? 'salary' : 'latest';
         $fieldIds = $fieldSlugs ? Category::whereIn('slug', $fieldSlugs)->pluck('id') : collect();
 
+        $terms = $q !== '' ? \App\Support\ArabicSearch::variants($q) : [];
         $base = fn () => JobListing::open()
             ->when($location || $country, fn ($w) => $this->scopePlace($w, $location, $country))
             ->when($category, fn ($w) => $w->inCategory([$category->id]))
-            // البحث في العنوان والتخصص والشركة والوصف (وظايف المحاسبة مثلًا عناوينها "مدقق" أو "Controller")
-            ->when($q !== '', fn ($w) => $w->where(fn ($s) => $s->where('title', 'like', "%{$q}%")
-                ->orWhereHas('categories', fn ($c) => $c->where('name', 'like', "%{$q}%"))
-                ->orWhereHas('company', fn ($c) => $c->where('name', 'like', "%{$q}%"))
-                ->orWhere('description', 'like', "%{$q}%")));
+            // البحث في العنوان والتخصص والشركة والوصف مع توحيد الهمزات/التاء المربوطة ومرادفات المسميات
+            ->when($terms !== [], fn ($w) => $w->where(function ($s) use ($terms) {
+                foreach ($terms as $term) {
+                    $like = "%{$term}%";
+                    $s->orWhere('title', 'like', $like)
+                        ->orWhereHas('categories', fn ($c) => $c->where('name', 'like', $like))
+                        ->orWhereHas('company', fn ($c) => $c->where('name', 'like', $like))
+                        ->orWhere('description', 'like', $like);
+                }
+            }));
         $apply = fn ($w, ?string $except = null) => $w
             ->when($except !== 'field' && $fieldIds->isNotEmpty(), fn ($x) => $x->inCategory($fieldIds))
             ->when($except !== 'type' && $types, fn ($x) => $x->whereIn('employment_type', $types))
@@ -214,10 +220,14 @@ class JobController extends Controller
         }
         $crumbs[] = [$listing->title, $listing->url()];
 
+        $user = auth()->user();
+
         return view('jobs.show', [
             'job' => $listing,
             'similar' => $similar,
             'crumbs' => $crumbs,
+            'isSaved' => $user ? $user->hasSavedJob($listing->id) : false,
+            'isApplied' => $user ? $user->hasAppliedJob($listing->id) : false,
             'schema' => Seo::graph(Seo::organization(), Seo::breadcrumbs($crumbs), Seo::jobPosting($listing) ?? []),
         ]);
     }

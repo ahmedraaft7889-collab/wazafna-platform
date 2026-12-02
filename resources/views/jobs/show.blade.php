@@ -17,6 +17,7 @@
 @endphp
 
 @section('content')
+@if(session('ok'))<p class="card ok-msg" role="status" style="margin-bottom:16px">{{ session('ok') }}</p>@endif
 <div class="layout">
   <article>
     <div class="card">
@@ -54,7 +55,15 @@
         @if($job->category)<div><i class="ic i-layers"></i><span><small>التخصص</small><b><a href="{{ route('jobs.field', $job->category->slug) }}">{{ $job->category->name }}</a></b></span></div>@endif
         @if($job->expires_at)<div><i class="ic i-cal"></i><span><small>آخر موعد</small><b>{{ $job->expires_at->locale('ar')->translatedFormat('j F Y') }}</b></span></div>@endif
       </div>
-      @if($apply && !$expired)<div class="cta-row"><a class="btn line btn-sm-hide" href="#alert-box"><i class="ic i-bell"></i>نبّهني بوظائف زي دي</a></div>@endif
+      @if(!$expired)
+        <div class="cta-row">
+          @if($apply)<a class="btn line btn-sm-hide" href="#alert-box"><i class="ic i-bell"></i>نبّهني بوظائف زي دي</a>@endif
+          <form method="post" action="{{ route('account.jobs.save', $job) }}" style="display:inline">
+            @csrf
+            <button type="submit" class="btn {{ ($isSaved ?? false) ? 'ghost' : 'line' }}"><i class="ic i-heart"></i>{{ ($isSaved ?? false) ? 'محفوظة ✓' : 'احفظ الوظيفة' }}</button>
+          </form>
+        </div>
+      @endif
     </div>
 
     @include('partials.ad', ['key' => 'job_after_facts'])
@@ -72,7 +81,13 @@
       @if($apply && !$expired)
         <div class="apply-end" id="apply-end">
           <div><b>مهتم بالوظيفة؟</b><span>التقديم مجاني ومباشر مع صاحب الوظيفة.</span></div>
-          <a class="btn apply lg" href="{{ $apply }}" rel="nofollow noopener" target="_blank">{{ $applyLabel }}</a>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <a class="btn apply lg" href="{{ $apply }}" rel="nofollow noopener" target="_blank">{{ $applyLabel }}</a>
+            <form method="post" action="{{ route('account.jobs.apply', $job) }}" style="display:inline">
+              @csrf
+              <button type="submit" class="btn {{ ($isApplied ?? false) ? 'ghost' : 'line' }}">{{ ($isApplied ?? false) ? 'قدّمت عليها ✓' : 'علّم إني قدّمت' }}</button>
+            </form>
+          </div>
         </div>
       @endif
 

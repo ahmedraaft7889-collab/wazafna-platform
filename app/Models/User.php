@@ -50,6 +50,30 @@ class User extends Authenticatable
         return $this->belongsTo(Company::class);
     }
 
+    public function savedJobs(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(JobListing::class, 'saved_jobs')
+            ->withPivot('created_at')
+            ->orderByDesc('saved_jobs.created_at');
+    }
+
+    public function appliedJobs(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(JobListing::class, 'job_applications')
+            ->withPivot(['applied_at', 'note'])
+            ->orderByDesc('job_applications.applied_at');
+    }
+
+    public function hasSavedJob(int $jobId): bool
+    {
+        return $this->savedJobs()->where('job_listings.id', $jobId)->exists();
+    }
+
+    public function hasAppliedJob(int $jobId): bool
+    {
+        return $this->appliedJobs()->where('job_listings.id', $jobId)->exists();
+    }
+
     public function isEmployer(): bool
     {
         return $this->role === 'company' && $this->company_id !== null;

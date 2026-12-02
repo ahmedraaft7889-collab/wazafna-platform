@@ -52,6 +52,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/account', [AccountController::class, 'show'])->name('account');
     Route::put('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile');
     Route::put('/account/password', [AccountController::class, 'updatePassword'])->middleware('throttle:10,10')->name('account.password');
+    Route::post('/account/jobs/{job}/save', [AccountController::class, 'toggleSave'])->middleware('throttle:60,1')->name('account.jobs.save');
+    Route::post('/account/jobs/{job}/apply', [AccountController::class, 'toggleApply'])->middleware('throttle:60,1')->name('account.jobs.apply');
     Route::post('/logout', [AccountController::class, 'logout'])->name('logout');
 });
 

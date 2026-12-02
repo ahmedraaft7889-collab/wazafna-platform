@@ -303,4 +303,21 @@ class PublicSiteTest extends TestCase
         config(['wazafna.adsense_client' => 'ca-pub-4802229915398944']);
         $this->get('/')->assertSee('<meta name="google-adsense-account" content="ca-pub-4802229915398944">', false);
     }
+
+    public function test_arabic_search_matches_spelling_variants_and_synonyms(): void
+    {
+        $this->makeJob(['title' => 'مطور برمجيات Laravel', 'slug' => 'laravel-dev']);
+        $this->makeJob(['title' => 'وظيفة معلمة لغة عربية', 'slug' => 'arabic-teacher-2']);
+
+        // بحث بتاء مربوطة أو هاء
+        $this->get('/jobs?q=معلمه')->assertOk()->assertSee('وظيفة معلمة لغة عربية');
+        // بحث بمرادف (مبرمج -> مطور)
+        $this->get('/jobs?q=مبرمج')->assertOk()->assertSee('مطور برمجيات Laravel');
+    }
+
+    public function test_expiring_soon_badge_shows_on_job_card(): void
+    {
+        $this->makeJob(['title' => 'وظيفة قربت تنتهي', 'slug' => 'expiring-job', 'expires_at' => now()->addDays(2)]);
+        $this->get('/jobs')->assertOk()->assertSee('قربت تنتهي');
+    }
 }
