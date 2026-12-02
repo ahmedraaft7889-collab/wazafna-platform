@@ -176,20 +176,6 @@
       .then(function () { cp.textContent = 'اتنسخت ✓'; }, function () { cp.textContent = 'مقدرتش أنسخ، حمّلها'; })
       .then(function () { setTimeout(function () { cp.textContent = 'نسخ الصورة'; }, 2500); });
   };
-  var cpb = document.getElementById('st-cpboth');
-  if (cpb) cpb.onclick = function () {
-    if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) { cpb.textContent = 'المتصفح مش بيدعم النسخ، حمّلها'; return; }
-    var imgP = new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
-    var txtB = new Blob([ta.value], { type: 'text/plain' });
-    navigator.clipboard.write([new ClipboardItem({ 'image/png': imgP, 'text/plain': txtB })])
-      .then(function () { cpb.textContent = 'اتنسخوا سوا ✓'; })
-      .catch(function () {
-        return navigator.clipboard.write([new ClipboardItem({ 'image/png': new Promise(function (ok) { cv.toBlob(ok, 'image/png'); }) })])
-          .then(function () { cpb.textContent = 'اتنسخت الصورة بس (انسخ النص لوحده)'; })
-          .catch(function () { cpb.textContent = 'مقدرتش أنسخ، حمّلها'; });
-      })
-      .then(function () { setTimeout(function () { cpb.textContent = '📋 نسخ الصورة + النص'; }, 3000); });
-  };
   document.getElementById('st-dl').onclick = function () { cv.toBlob(function (bl) { var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'wazafna-job-' + st.size + '.png'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); }, 'image/png'); };
   function post(kind, body) {
     var tok = (document.querySelector('meta[name=csrf-token]') || {}).content;
