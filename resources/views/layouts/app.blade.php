@@ -45,7 +45,7 @@
     <input type="checkbox" id="nav-t" class="sr nav-t" aria-label="فتح القائمة">
     <label for="nav-t" class="burger" aria-hidden="true"><span></span><span></span><span></span></label>
     <nav class="main" aria-label="القائمة الرئيسية">
-      @foreach([[url('/'), 'الرئيسية', 'home'], [route('jobs.index'), 'الوظائف', 'jobs.index'], [route('companies.index'), 'الشركات', 'companies.*'], [route('blog.index'), 'المقالات', 'blog.*'], [route('jobs.field', 'education'), 'وظائف التعليم', null], [route('jobs.field', 'government'), 'وظائف حكومية', null]] as [$href, $label, $rt])
+      @foreach([[url('/'), 'الرئيسية', 'home'], [route('jobs.index'), 'الوظائف', 'jobs.index'], [route('companies.index'), 'الشركات', 'companies.*'], [route('blog.index'), 'المقالات', 'blog.*'], [route('jobs.field', 'education'), 'وظائف التعليم', null], [route('jobs.field', 'government'), 'وظائف حكومية', null], [route('tools.cv'), 'السيرة الذاتية', 'tools.cv'], [route('tools.eos'), 'نهاية الخدمة', 'tools.eos']] as [$href, $label, $rt])
         <a href="{{ $href }}" @if(($rt && request()->routeIs($rt)) || url()->current() === $href) aria-current="page" @endif>{{ $label }}</a>
       @endforeach
     </nav>
