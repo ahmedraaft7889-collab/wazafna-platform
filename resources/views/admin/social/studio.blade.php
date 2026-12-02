@@ -35,7 +35,7 @@
       <div class="st-size" id="st-bgs"><button type="button" class="btn ghost sm on" data-bg="plain">خلفية سادة</button>@if($data['photo'])<button type="button" class="btn ghost sm" data-bg="photo">صورة الدولة</button>@endif @foreach(\App\Services\Studio\Backgrounds::SOURCES as $k => $label)<button type="button" class="btn ghost sm" data-bg="{{ $k }}" @unless($bgs[$k]) disabled title="حط المفاتيح من «مفاتيح الشبكات»" @endunless >{{ $label }}</button>@endforeach</div>
       <p class="muted small" id="st-bgmsg" hidden></p>@unless($bgs['pixabay'] && $bgs['cloudflare'])<p class="muted small">مفاتيح Pixabay و Cloudflare بتتحط من <a href="{{ route('admin.social.settings') }}">مفاتيح الشبكات</a>. Pollinations شغال من غير مفتاح.</p>@endunless
       <canvas id="st-c" width="1080" height="1080"></canvas>
-      <div class="st-acts"><button type="button" class="btn" id="st-dl">⬇ تحميل الصورة</button><button type="button" class="btn ghost" id="st-cpimg">نسخ الصورة</button><button type="button" class="btn ghost" id="st-cpboth">📋 نسخ الصورة + النص</button></div>
+      <div class="st-acts"><button type="button" class="btn" id="st-dl">⬇ تحميل الصورة</button><button type="button" class="btn ghost" id="st-cpimg">نسخ الصورة</button></div>
     </div>
     <div class="card">
       <h2 style="margin-top:0">نص البوست</h2>
