@@ -7,12 +7,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * نسخة احتياطية مضغوطة لقاعدة البيانات في storage/app/private/backups (تحتفظ بآخر 7 نسخ).
+ * نسخة احتياطية مضغوطة لقاعدة البيانات في storage/app/private/backups (تحتفظ بآخر 4 نسخ).
  * شغالة عبر PDO مباشرة علشان تشتغل على الاستضافة المشتركة حتى لو mysqldump مقفول.
  */
 class BackupDatabase extends Command
 {
-    protected $signature = 'wazafna:backup-db {--keep=7 : عدد النسخ المحتفظ بها}';
+    protected $signature = 'wazafna:backup-db {--keep=4 : عدد النسخ المحتفظ بها}';
 
     protected $description = 'حفظ نسخة احتياطية مضغوطة لقاعدة البيانات';
 
