@@ -102,7 +102,51 @@ class AccountController extends Controller
             $jobs = JobListing::open()->with(['company', 'location', 'country', 'category'])->latest('published_at')->take(6)->get();
         }
 
-        return view('account.show', ['user' => $user, 'sub' => $sub, 'jobs' => $jobs]);
+        $with = ['company', 'location', 'country', 'category'];
+
+        return view('account.show', [
+            'user' => $user,
+            'sub' => $sub,
+            'jobs' => $jobs,
+            'savedJobs' => $user->savedJobs()->with($with)->take(20)->get(),
+            'appliedJobs' => $user->appliedJobs()->with($with)->take(20)->get(),
+        ]);
+    }
+
+    public function toggleSave(Request $request, JobListing $job)
+    {
+        abort_unless($job->status === 'published', 404);
+        $user = $request->user();
+        $saved = $user->hasSavedJob($job->id);
+        if ($saved) {
+            $user->savedJobs()->detach($job->id);
+        } else {
+            $user->savedJobs()->syncWithoutDetaching([$job->id => ['created_at' => now()]]);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['saved' => ! $saved]);
+        }
+
+        return back()->with('ok', $saved ? 'اتشالت الوظيفة من المحفوظات.' : 'اتحفظت الوظيفة في حسابك.');
+    }
+
+    public function toggleApply(Request $request, JobListing $job)
+    {
+        abort_unless($job->status === 'published', 404);
+        $user = $request->user();
+        $applied = $user->hasAppliedJob($job->id);
+        if ($applied) {
+            $user->appliedJobs()->detach($job->id);
+        } else {
+            $user->appliedJobs()->syncWithoutDetaching([$job->id => ['applied_at' => now()]]);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['applied' => ! $applied]);
+        }
+
+        return back()->with('ok', $applied ? 'اتشالت علامة التقديم.' : 'اتسجّل إنك قدّمت على الوظيفة.');
     }
 
     public function updateProfile(Request $request)
