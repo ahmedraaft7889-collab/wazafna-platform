@@ -12,6 +12,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\ReelJobsController;
 use App\Http\Controllers\SeoFilesController;
+use App\Http\Controllers\ToolController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -23,6 +24,8 @@ Route::get('/jobs/{place}/{job}.md', [\App\Http\Controllers\GeoController::class
 Route::get('/blog/{slug}.md', [\App\Http\Controllers\GeoController::class, 'postMd'])->where('slug', '[a-z0-9-]+')->name('blog.md');
 Route::get('/jobs-stats.md', [\App\Http\Controllers\GeoController::class, 'statsMd'])->name('stats.md');
 Route::get('/jobs-stats', [\App\Http\Controllers\GeoController::class, 'stats'])->name('stats');
+Route::get('/cv-builder', [ToolController::class, 'cvBuilder'])->name('tools.cv');
+Route::get('/end-of-service', [ToolController::class, 'endOfService'])->name('tools.eos');
 
 Route::get('/jobs', [JobController::class, 'index'])->name('jobs.index');
 Route::get('/jobs/{place}', [JobController::class, 'place'])->where('place', '[a-z0-9-]+')->name('jobs.place');

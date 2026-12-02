@@ -86,6 +86,8 @@
       <li><a href="{{ route('companies.index') }}">الشركات</a></li>
       <li><a href="{{ route('blog.index') }}">المقالات</a></li>
       <li><a href="{{ route('stats') }}">أرقام سوق العمل</a></li>
+      <li><a href="{{ route('tools.cv') }}">منشئ السيرة الذاتية</a></li>
+      <li><a href="{{ route('tools.eos') }}">حاسبة نهاية الخدمة</a></li>
       <li><a href="{{ route('alerts.create') }}">تنبيهات الوظائف بالإيميل</a></li>
       <li><a href="{{ route('employers') }}">للشركات: الباقات والأسعار</a></li>
       <li><a href="{{ route('register', ['type' => 'company']) }}">سجّل شركتك</a></li>
