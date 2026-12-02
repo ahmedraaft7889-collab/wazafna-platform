@@ -96,7 +96,7 @@ class Seo
         $data = [
             '@type' => 'JobPosting',
             'title' => Str::of($job->title)->replaceMatches('/^وظيفة\s+/u', '')->limit(110, '')->toString(),
-            'description' => $job->description ?: e($job->title),
+            'description' => $job->description ? Prose::clean($job->description, $job->title) : e($job->title),
             'identifier' => ['@type' => 'PropertyValue', 'name' => config('wazafna.name'), 'value' => (string) $job->id],
             'datePosted' => $job->published_at?->toIso8601String(),
             // تاريخ الإغلاق الحقيقي بس، مش الـ 30 يوم الافتراضية

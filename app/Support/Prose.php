@@ -18,8 +18,8 @@ class Prose
         }
 
         // تنضيف XSS: شيل التاجات الخطرة (script, iframe, svg...) وخصائص on*= وروابط javascript:
-        $html = (string) preg_replace('#<(script|style|iframe|object|embed|applet|form|svg|math|base|meta|link)\b[^>]*>.*?</\1>#is', '', $html);
-        $html = (string) preg_replace('#<(script|style|iframe|object|embed|applet|form|input|button|textarea|select|svg|math|base|meta|link)\b[^>]*/?>#is', '', $html);
+        $html = (string) preg_replace('#<(script|style|iframe|object|embed|applet|svg|math|base|meta|link)\b[^>]*>.*?</\1>#is', '', $html);
+        $html = (string) preg_replace('#<(script|style|iframe|object|embed|applet|svg|math|base|meta|link)\b[^>]*/?>#is', '', $html);
         $html = (string) preg_replace('#\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)#iu', '', $html);
         $html = (string) preg_replace('#\s+(href|src|action|formaction)\s*=\s*(["\'])\s*(?:javascript|vbscript|data\s*:\s*text/html)\s*:[^"\']*\2#iu', ' $1=$2#$2', $html);
 

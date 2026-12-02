@@ -67,7 +67,7 @@ class SecurityTest extends TestCase
         $this->actingAs($userA)->post("/employer/jobs/{$jobB->id}/close")->assertNotFound();
 
         // باحث ماينفعش يدخل لوحة الشركة ولا لوحة الأدمن
-        $this->actingAs($seeker)->get('/employer')->assertRedirect('/login');
+        $this->actingAs($seeker)->get('/employer')->assertForbidden();
         $this->actingAs($seeker)->get('/admin/users')->assertRedirect('/admin/login');
 
         // ماينفعش حفظ أو تقديم على وظيفة مسودة
