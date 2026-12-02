@@ -70,6 +70,8 @@ class SeoFilesController extends Controller
                 '- [الشركات]('.route('companies.index').'): صفحة لكل شركة بوظائفها المفتوحة',
                 '- [المقالات]('.route('blog.index').'): نصايح السيرة الذاتية والمقابلات وقوانين العمل',
                 '- [أرقام سوق العمل]('.route('stats').'): عدد الوظائف المفتوحة حسب الدولة والمدينة والتخصص ومتوسط الرواتب، بيتحدث كل ساعة',
+                '- [منشئ السيرة الذاتية]('.route('tools.cv').'): أداة مجانية لإنشاء سيرة ذاتية متوافقة مع ATS وتحميلها PDF',
+                '- [حاسبة نهاية الخدمة]('.route('tools.eos').'): حساب مكافأة نهاية الخدمة وفق قانون العمل في السعودية والإمارات ومصر',
                 '- [المحتوى الكامل]('.url('/llms-full.txt').'): كل الوظائف المفتوحة والمقالات بنص كامل', '',
                 'كل وظيفة ومقالة ليها نسخة Markdown: ضيف .md في آخر الرابط.', '',
                 '## الوظائف حسب الدولة', ''];
@@ -121,7 +123,7 @@ class SeoFilesController extends Controller
             'companies' => Company::withCount(['jobs' => fn ($q) => $q->open()])->get()
                 ->filter(fn ($c) => $c->isIndexable($c->jobs_count))->map(fn ($c) => [$c->url(), $c->updated_at]),
             'posts' => Post::published()->get()->map(fn ($p) => [$p->url(), $p->updated_at]),
-            'pages' => Page::where('status', 'published')->whereNotIn('slug', array_keys(config('wazafna.legacy_pages')))->get()->map(fn ($p) => [$p->url(), $p->updated_at])->prepend([route('stats'), now()])->prepend([url('/'), null]),
+            'pages' => Page::where('status', 'published')->whereNotIn('slug', array_keys(config('wazafna.legacy_pages')))->get()->map(fn ($p) => [$p->url(), $p->updated_at])->prepend([route('tools.eos'), null])->prepend([route('tools.cv'), null])->prepend([route('stats'), now()])->prepend([url('/'), null]),
             default => abort(404),
         };
 

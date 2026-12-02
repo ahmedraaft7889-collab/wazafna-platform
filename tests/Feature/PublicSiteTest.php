@@ -348,4 +348,21 @@ class PublicSiteTest extends TestCase
         $this->get('/llms.txt')->assertOk()->assertHeader('ETag');
         $this->get('/llms-full.txt')->assertOk()->assertHeader('ETag');
     }
+
+    public function test_free_seeker_tools_render_with_schemas_and_sitemap(): void
+    {
+        $this->get('/cv-builder')->assertOk()
+            ->assertSee('منشئ السيرة الذاتية مجانًا')
+            ->assertSee('WebApplication', false)
+            ->assertSee('FAQPage', false);
+
+        $this->get('/end-of-service')->assertOk()
+            ->assertSee('حاسبة مكافأة نهاية الخدمة')
+            ->assertSee('WebApplication', false)
+            ->assertSee('FAQPage', false);
+
+        $this->get('/sitemap-pages.xml')->assertOk()
+            ->assertSee('/cv-builder')
+            ->assertSee('/end-of-service');
+    }
 }
