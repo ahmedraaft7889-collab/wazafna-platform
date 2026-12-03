@@ -232,7 +232,7 @@ class JobController extends Controller
         }
         $crumbs[] = [$listing->title, $listing->url()];
 
-        $user = auth()->user();
+        $user = \App\Support\Viewer::user();
 
         return view('jobs.show', [
             'job' => $listing,

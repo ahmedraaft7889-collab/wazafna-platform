@@ -50,12 +50,12 @@
       @endforeach
     </nav>
     <div class="acts">
-      @auth
-        <a class="btn ghost" href="{{ auth()->user()->isStaff() ? route('admin.dashboard') : route('account') }}"><i class="ic i-user"></i>{{ auth()->user()->isEmployer() ? 'لوحة الشركة' : (auth()->user()->isStaff() ? 'لوحة التحكم' : 'حسابي') }}</a>
+      @if($me = \App\Support\Viewer::user())
+        <a class="btn ghost" href="{{ $me->isStaff() ? route('admin.dashboard') : route('account') }}"><i class="ic i-user"></i>{{ $me->isEmployer() ? 'لوحة الشركة' : ($me->isStaff() ? 'لوحة التحكم' : 'حسابي') }}</a>
       @else
         <a class="btn line" href="{{ route('login') }}">دخول</a>
         <a class="btn" href="{{ route('register') }}">إنشاء حساب</a>
-      @endauth
+      @endif
     </div>
   </div>
 </header>

@@ -92,7 +92,7 @@
         @foreach($fields->take(6) as $field)<li><a href="{{ $field->url() }}"><i class="ic {{ $fieldIcon($field->name) }}"></i>{{ $field->name }}<small>{{ $field->jobs_count }}</small></a></li>@endforeach
       </ul></div>
       @endif
-      @guest<div class="card promo dark"><b>بتدوّر على موظفين؟</b><p>سجّل شركتك مجانًا وانشر وظايفك لآلاف الباحثين في السعودية والخليج ومصر.</p><a class="btn block" href="{{ route('register', ['type' => 'company']) }}">سجّل شركتك</a></div>@endguest
+      @if(! \App\Support\Viewer::user())<div class="card promo dark"><b>بتدوّر على موظفين؟</b><p>سجّل شركتك مجانًا وانشر وظايفك لآلاف الباحثين في السعودية والخليج ومصر.</p><a class="btn block" href="{{ route('register', ['type' => 'company']) }}">سجّل شركتك</a></div>@endif
       @include('partials.ad', ['key' => 'home_side_2'])
     </aside>
   </div>
