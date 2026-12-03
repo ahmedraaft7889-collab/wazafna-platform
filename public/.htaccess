@@ -44,3 +44,14 @@
         Header set Cache-Control "public, max-age=2592000"
     </FilesMatch>
 </IfModule>
+
+# رؤوس الحماية للملفات الثابتة (الصور والـ CSS/JS) اللي Apache بيرجّعها من غير Laravel
+# وإخفاء نسخة PHP من كل الردود
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+    <FilesMatch "\.(css|js|woff2?|ttf|webp|avif|png|jpe?g|gif|svg|ico|txt|xml|webmanifest)$">
+        Header always set X-Content-Type-Options "nosniff"
+        Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    </FilesMatch>
+</IfModule>

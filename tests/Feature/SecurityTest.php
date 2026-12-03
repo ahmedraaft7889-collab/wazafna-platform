@@ -27,7 +27,9 @@ class SecurityTest extends TestCase
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
-            ->assertHeader('X-Permitted-Cross-Domain-Policies', 'none');
+            ->assertHeader('X-Permitted-Cross-Domain-Policies', 'none')
+            ->assertHeader('Content-Security-Policy', "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests")
+            ->assertHeaderMissing('X-Powered-By');
 
         $admin = User::create(['name' => 'Admin', 'email' => 'sec-admin@example.com', 'password' => 'secret-123', 'role' => 'admin']);
         $cc = (string) $this->actingAs($admin)->get('/admin')->assertOk()->headers->get('Cache-Control');
