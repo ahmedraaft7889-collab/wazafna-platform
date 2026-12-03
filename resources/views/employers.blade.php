@@ -12,7 +12,7 @@
     <h1>انشر وظيفتك ووصل لأفضل المرشحين في الخليج</h1>
     <p class="muted" style="font-size:18px">@if($jobs >= 50){{ number_format($jobs) }} وظيفة متاحة دلوقتي من {{ number_format($companies) }} شركة. @endif وظيفتين مجانًا كل شهر لأي شركة.</p>
     <a class="btn" href="{{ route('register', ['type' => 'company']) }}">سجّل شركتك مجانًا</a>
-    @auth @if(auth()->user()->isEmployer())<a class="btn ghost" href="{{ route('employer.dashboard') }}">لوحة شركتك</a>@endif @else<a class="btn ghost" href="{{ route('login') }}">عندي حساب</a>@endauth
+    @php($me = \App\Support\Viewer::user())@if($me)@if($me->isEmployer())<a class="btn ghost" href="{{ route('employer.dashboard') }}">لوحة شركتك</a>@endif @else<a class="btn ghost" href="{{ route('login') }}">عندي حساب</a>@endif
   </div>
 </section>
 <div class="why">

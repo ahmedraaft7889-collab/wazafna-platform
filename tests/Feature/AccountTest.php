@@ -129,7 +129,8 @@ class AccountTest extends TestCase
             ->assertSee('سجل التقديمات (1)')
             ->assertSee('مهندس شبكات في الرياض');
 
-        $this->actingAs($seeker)->get($job->url())->assertOk()
+        // الصفحة العامة بتتخصّص بس لما كوكي wz_user موجودة (يعني Cloudflare عدّاها من غير كاش)
+        $this->actingAs($seeker)->withUnencryptedCookie('wz_user', '1')->get($job->url())->assertOk()
             ->assertSee('محفوظة ✓')
             ->assertSee('قدّمت عليها ✓');
 
