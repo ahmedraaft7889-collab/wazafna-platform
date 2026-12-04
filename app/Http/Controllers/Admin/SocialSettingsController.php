@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\SocialPost;
 use App\Services\Social\Poster;
+use App\Services\Social\Whatsapp;
 use App\Support\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -34,8 +35,10 @@ class SocialSettingsController extends Controller
             $rules["s.$key"] = 'nullable|string|max:2000';
         }
         $rules['s.whatsapp_channel_url'] = 'nullable|url|max:300';
+        $rules['s.waha_url'] = 'nullable|url|max:300';
+        $rules['s.waha_channel'] = ['nullable', 'string', 'max:100', 'regex:/^\d+@newsletter$/'];
         $rules['s.telegram_channel'] = ['nullable', 'string', 'max:100', 'regex:/^(@[A-Za-z0-9_]{4,}|-100\d+)$/'];
-        $request->validate($rules, ['s.telegram_channel.regex' => 'القناة لازم تبدأ بـ @ زي @wazafnaa.'], ['s.whatsapp_channel_url' => 'رابط قناة الواتساب', 's.telegram_channel' => 'قناة تليجرام']);
+        $request->validate($rules, ['s.telegram_channel.regex' => 'القناة لازم تبدأ بـ @ زي @wazafnaa.', 's.waha_channel.regex' => 'رقم القناة شكله 1203...@newsletter. اضغط «جرّب» وهيطلعلك.'], ['s.whatsapp_channel_url' => 'رابط قناة الواتساب', 's.telegram_channel' => 'قناة تليجرام', 's.waha_url' => 'رابط سيرفر WAHA', 's.waha_channel' => 'رقم القناة']);
 
         $in = $request->input('s', []);
         $clear = $request->input('clear', []);
@@ -60,7 +63,11 @@ class SocialSettingsController extends Controller
     public function check(string $network)
     {
         try {
-            [$ok, $msg] = $network === 'telegram' ? $this->checkTelegram() : $this->checkFacebook();
+            [$ok, $msg] = match ($network) {
+                'telegram' => $this->checkTelegram(),
+                'whatsapp' => $this->checkWhatsapp(),
+                default => $this->checkFacebook(),
+            };
         } catch (\Throwable $e) {
             [$ok, $msg] = [false, 'مقدرتش أوصل للسيرفر بتاعهم: '.$e->getMessage()];
         }
@@ -90,6 +97,38 @@ class SocialSettingsController extends Controller
         }
 
         return [true, 'تليجرام تمام: البوت @'.$me->json('result.username').' أدمن في '.$channel.' ويقدر ينشر.'];
+    }
+
+    private function checkWhatsapp(): array
+    {
+        if (blank(config('services.waha.url')) || blank(config('services.waha.key'))) {
+            return [false, 'حط رابط سيرفر WAHA والمفتاح الأول.'];
+        }
+        $session = Whatsapp::session();
+        $s = Whatsapp::http()->timeout(15)->get(Whatsapp::api('sessions/'.$session));
+        if ($s->status() === 401) {
+            return [false, 'السيرفر رفض المفتاح (401). اتأكد إنه نفس WAHA_API_KEY.'];
+        }
+        if ($s->failed()) {
+            return [false, 'مش لاقي الجلسة «'.$session.'» على السيرفر (HTTP '.$s->status().'). افتح لوحة WAHA (/dashboard) وابدأ الجلسة.'];
+        }
+        if ($s->json('status') !== 'WORKING') {
+            return [false, 'الجلسة «'.$session.'» حالتها '.$s->json('status').'. افتح لوحة WAHA وامسح الـ QR من واتساب الرقم.'];
+        }
+        $channels = collect(Whatsapp::http()->timeout(15)->get(Whatsapp::api($session.'/channels'))->json() ?: [])
+            ->filter(fn ($c) => is_array($c) && in_array($c['role'] ?? '', ['OWNER', 'ADMIN'], true));
+        $list = $channels->map(fn ($c) => ($c['name'] ?? '?').': '.$c['id'])->implode(' — ');
+        $want = config('services.waha.channel');
+        if (blank($want)) {
+            return [$channels->isNotEmpty(), $channels->isNotEmpty()
+                ? 'الجلسة شغالة. انسخ رقم قناتك من هنا وحطه في «رقم القناة»: '.$list
+                : 'الجلسة شغالة، بس الرقم ده مش أدمن في أي قناة. خليه أدمن في قناة وظفنا.'];
+        }
+        if (! $channels->contains('id', $want)) {
+            return [false, 'الجلسة شغالة، بس الرقم مش أدمن في '.$want.'.'.($list ? ' القنوات اللي هو أدمن فيها: '.$list : '')];
+        }
+
+        return [true, 'واتساب تمام: الجلسة شغالة والرقم أدمن في القناة، والنشر التلقائي هيشتغل مع أول وظيفة جديدة.'];
     }
 
     private function checkFacebook(): array

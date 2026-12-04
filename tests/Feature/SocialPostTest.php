@@ -51,6 +51,38 @@ class SocialPostTest extends TestCase
         $this->assertSame(1, SocialPost::where('network', 'whatsapp')->where('status', 'pending')->count());
     }
 
+    public function test_whatsapp_channel_posts_through_waha_including_queued_jobs(): void
+    {
+        config(['services.telegram.token' => null, 'services.waha.url' => 'https://waha.test/', 'services.waha.key' => 'K',
+            'services.waha.session' => 'default', 'services.waha.channel' => '120363000000000000@newsletter']);
+        Http::fake(['waha.test/api/sendText' => Http::response(['id' => ['_serialized' => 'true_120363@newsletter_ABC']])]);
+        $job = $this->job();
+        SocialPost::create(['job_listing_id' => $job->id, 'network' => 'whatsapp', 'status' => 'pending']); // من الطابور اليدوي
+
+        $this->artisan('wazafna:social-post')->assertSuccessful();
+        $this->artisan('wazafna:social-post')->assertSuccessful();
+
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($r) => $r->url() === 'https://waha.test/api/sendText' && $r->hasHeader('X-Api-Key', 'K')
+            && $r['chatId'] === '120363000000000000@newsletter' && $r['session'] === 'default'
+            && str_contains($r['text'], '*💼 ') && str_contains($r['text'], $job->url()));
+        $row = SocialPost::where('network', 'whatsapp')->sole();
+        $this->assertSame('sent', $row->status);
+        $this->assertSame('true_120363@newsletter_ABC', $row->external_id);
+    }
+
+    public function test_whatsapp_check_lists_admin_channels(): void
+    {
+        $admin = \App\Models\User::create(['name' => 'A', 'email' => 'wa-admin@example.com', 'password' => 'secret-123', 'role' => 'admin']);
+        config(['services.waha.url' => 'https://waha.test', 'services.waha.key' => 'K', 'services.waha.channel' => null]);
+        Http::fake([
+            'waha.test/api/sessions/default' => Http::response(['name' => 'default', 'status' => 'WORKING']),
+            'waha.test/api/default/channels' => Http::response([['id' => '1203@newsletter', 'name' => 'وظفنا', 'role' => 'OWNER'], ['id' => '9@newsletter', 'name' => 'x', 'role' => 'SUBSCRIBER']]),
+        ]);
+        $this->actingAs($admin)->from('/admin/social/settings')->post('/admin/social/settings/check/whatsapp')
+            ->assertSessionHas('ok', fn ($m) => str_contains($m, '1203@newsletter') && ! str_contains($m, '9@newsletter'));
+    }
+
     public function test_failures_are_recorded_and_retried_up_to_three_times(): void
     {
         config(['services.telegram.token' => 'T', 'services.telegram.channel' => '@wazafna']);
