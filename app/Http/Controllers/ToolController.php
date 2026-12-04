@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Support\SalaryGuide;
 use App\Support\Seo;
+use Illuminate\Http\Request;
 
 /** أدوات مجانية للباحثين عن عمل (منشئ السيرة الذاتية + حاسبة نهاية الخدمة) */
 class ToolController extends Controller
@@ -57,6 +59,40 @@ class ToolController extends Controller
         return view('tools.end-of-service', [
             'crumbs' => $crumbs,
             'faq' => $faq,
+            'schema' => Seo::graph(Seo::organization(), Seo::breadcrumbs($crumbs), $app, Seo::faq($faq) ?? []),
+        ]);
+    }
+
+    public function salaries(Request $request)
+    {
+        $countries = SalaryGuide::countries();
+        $code = strtoupper((string) $request->query('country', 'SA'));
+        if (! isset($countries[$code])) {
+            $code = array_key_first($countries) ?? 'SA';
+        }
+        $r = SalaryGuide::lookup((string) $request->query('q', ''), $code);
+        $place = $countries[$code] ?? '';
+
+        $crumbs = [['الرئيسية', url('/')], ['دليل الرواتب', route('tools.salaries')]];
+        $faq = [
+            ['q' => 'من أين تأتي أرقام دليل الرواتب؟', 'a' => 'من الرواتب المكتوبة في الوظائف المنشورة على وظفنا خلال آخر 12 شهر. نحوّل الراتب السنوي أو الأسبوعي أو بالساعة لراتب شهري تقريبي، ونحسب المتوسط والنطاق الشائع لكل وظيفة في كل دولة ومدينة، والأرقام تتحدث كل ساعة.'],
+            ['q' => 'هل الراتب شامل البدلات؟', 'a' => 'الرقم هو الراتب المكتوب في إعلان الوظيفة. بعض الشركات تكتب الراتب الأساسي فقط وبعضها تكتب الإجمالي مع السكن والمواصلات، فاعتبر الرقم مؤشر تقريبي واسأل عن تفاصيل البدلات في المقابلة.'],
+            ['q' => 'كيف أستخدم هذه الأرقام في التفاوض على الراتب؟', 'a' => 'اعرف النطاق الشائع لوظيفتك في مدينتك، واطلب رقم قريب من الحد الأعلى لو خبرتك أكثر من المطلوب. وقارن بين المدن والدول قبل قبول عرض انتقال.'],
+        ];
+        $app = [
+            '@type' => 'WebApplication', 'name' => 'دليل الرواتب في الخليج ومصر', 'url' => route('tools.salaries'),
+            'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'All', 'inLanguage' => 'ar',
+            'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'SAR'],
+        ];
+        $filtered = $request->hasAny(['q', 'country']);
+
+        return view('tools.salaries', $r + [
+            'countries' => $countries,
+            'place' => $place,
+            'suggest' => SalaryGuide::suggestions(),
+            'faq' => $faq,
+            'crumbs' => $crumbs,
+            'noindex' => $filtered,
             'schema' => Seo::graph(Seo::organization(), Seo::breadcrumbs($crumbs), $app, Seo::faq($faq) ?? []),
         ]);
     }
