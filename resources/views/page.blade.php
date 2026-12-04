@@ -8,7 +8,7 @@
   </div>
 </section>
 <div class="pg">
-  <article class="card prose art">{!! \App\Support\Prose::clean($page->body, $page->title) !!}</article>
+  <article class="card prose art">{!! \App\Support\Prose::clean($page->body, $page->title, false, true) !!}</article>
   <aside class="card pg-s">
     <b class="side-h">روابط مهمة</b>
     <ul class="rank">

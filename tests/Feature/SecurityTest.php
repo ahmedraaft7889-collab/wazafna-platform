@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Company;
 use App\Models\Country;
 use App\Models\JobListing;
+use App\Models\Page;
 use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\User;
@@ -34,6 +35,17 @@ class SecurityTest extends TestCase
         $admin = User::create(['name' => 'Admin', 'email' => 'sec-admin@example.com', 'password' => 'secret-123', 'role' => 'admin']);
         $cc = (string) $this->actingAs($admin)->get('/admin')->assertOk()->headers->get('Cache-Control');
         $this->assertStringContainsString('no-store', $cc);
+    }
+
+    public function test_admin_pages_keep_their_tool_scripts(): void
+    {
+        // أداة الرواتب (/salaries) صفحة من جدول pages وشغالة بسكربت جوه المحتوى
+        Page::create(['title' => 'دليل الرواتب', 'slug' => 'salaries', 'status' => 'published',
+            'body' => '<div class="wz-sal"><style>.wz-sal{color:red}</style><button id="sbtn">اعرف الراتب</button><script>window.salTool=1</script></div>']);
+
+        $html = $this->get('/salaries')->assertOk()->getContent();
+        $this->assertStringContainsString('<script>window.salTool=1</script>', $html);
+        $this->assertStringContainsString('.wz-sal{color:red}', $html);
     }
 
     public function test_xss_payloads_are_stripped_from_job_descriptions(): void
