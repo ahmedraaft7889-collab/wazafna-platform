@@ -40,10 +40,10 @@ class SecurityTest extends TestCase
     public function test_admin_pages_keep_their_tool_scripts(): void
     {
         // أداة الرواتب (/salaries) صفحة من جدول pages وشغالة بسكربت جوه المحتوى
-        Page::create(['title' => 'دليل الرواتب', 'slug' => 'salaries', 'status' => 'published',
+        Page::create(['title' => 'دليل الرواتب', 'slug' => 'tool-page', 'status' => 'published',
             'body' => '<div class="wz-sal"><style>.wz-sal{color:red}</style><button id="sbtn">اعرف الراتب</button><script>window.salTool=1</script></div>']);
 
-        $html = $this->get('/salaries')->assertOk()->getContent();
+        $html = $this->get('/tool-page')->assertOk()->getContent();
         $this->assertStringContainsString('<script>window.salTool=1</script>', $html);
         $this->assertStringContainsString('.wz-sal{color:red}', $html);
     }

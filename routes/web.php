@@ -26,6 +26,7 @@ Route::get('/jobs-stats.md', [\App\Http\Controllers\GeoController::class, 'stats
 Route::get('/jobs-stats', [\App\Http\Controllers\GeoController::class, 'stats'])->name('stats');
 Route::get('/cv-builder', [ToolController::class, 'cvBuilder'])->name('tools.cv');
 Route::get('/end-of-service', [ToolController::class, 'endOfService'])->name('tools.eos');
+Route::get('/salaries', [ToolController::class, 'salaries'])->name('tools.salaries');
 
 Route::get('/jobs', [JobController::class, 'index'])->name('jobs.index');
 Route::get('/jobs/{place}', [JobController::class, 'place'])->where('place', '[a-z0-9-]+')->name('jobs.place');
