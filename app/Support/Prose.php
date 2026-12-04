@@ -9,19 +9,25 @@ namespace App\Support;
  */
 class Prose
 {
-    /** $keepFirstH1: للصفحات اللي عنوانها جوه المحتوى نفسه (من غير H1 في القالب) */
-    public static function clean(?string $html, string $alt = '', bool $keepFirstH1 = false): string
+    /**
+     * $keepFirstH1: للصفحات اللي عنوانها جوه المحتوى نفسه (من غير H1 في القالب)
+     * $trusted: محتوى كاتبه فريق الموقع بس (جدول pages) زي أداة الرواتب، فالسكربت والستايل بتوعه بيفضلوا.
+     * الوظايف والشركات والمقالات دايمًا بتتنضف.
+     */
+    public static function clean(?string $html, string $alt = '', bool $keepFirstH1 = false, bool $trusted = false): string
     {
         $html = (string) $html;
         if ($html === '') {
             return '';
         }
 
+        if (! $trusted) {
         // تنضيف XSS: شيل التاجات الخطرة (script, iframe, svg...) وخصائص on*= وروابط javascript:
         $html = (string) preg_replace('#<(script|style|iframe|object|embed|applet|svg|math|base|meta|link)\b[^>]*>.*?</\1>#is', '', $html);
         $html = (string) preg_replace('#<(script|style|iframe|object|embed|applet|svg|math|base|meta|link)\b[^>]*/?>#is', '', $html);
         $html = (string) preg_replace('#\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)#iu', '', $html);
         $html = (string) preg_replace('#\s+(href|src|action|formaction)\s*=\s*(["\'])\s*(?:javascript|vbscript|data\s*:\s*text/html)\s*:[^"\']*\2#iu', ' $1=$2#$2', $html);
+        }
 
         $seen = 0;
         $html = preg_replace_callback('#<h1(\s[^>]*)?>(.*?)</h1>#isu', function ($m) use (&$seen, $keepFirstH1) {
