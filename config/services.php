@@ -49,6 +49,8 @@ return [
     ],
     'linkedin' => ['token' => env('LINKEDIN_TOKEN'), 'organization' => env('LINKEDIN_ORGANIZATION_ID'), 'version' => env('LINKEDIN_VERSION', '202501')],
     'pinterest' => ['token' => env('PINTEREST_TOKEN'), 'board' => env('PINTEREST_BOARD_ID')],
+    // WAHA: سيرفر واتساب مفتوح المصدر للنشر في القناة (الرسمي مالوش API للقنوات)
+    'waha' => ['url' => env('WAHA_URL'), 'key' => env('WAHA_API_KEY'), 'session' => env('WAHA_SESSION', 'default'), 'channel' => env('WAHA_CHANNEL')],
     'whatsapp' => ['channel_url' => env('SOCIAL_WHATSAPP', 'https://whatsapp.com/channel/0029VbEaLtvGpLHIpfvbF52R')],
 
 

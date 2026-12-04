@@ -51,7 +51,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('newsletters/{newsletter}/cancel', [Admin\NewsletterController::class, 'cancel'])->name('newsletters.cancel');
             Route::get('social/settings', [Admin\SocialSettingsController::class, 'edit'])->name('social.settings');
             Route::put('social/settings', [Admin\SocialSettingsController::class, 'update'])->name('social.settings.update');
-            Route::post('social/settings/check/{network}', [Admin\SocialSettingsController::class, 'check'])->whereIn('network', ['telegram', 'facebook'])->name('social.settings.check');
+            Route::post('social/settings/check/{network}', [Admin\SocialSettingsController::class, 'check'])->whereIn('network', ['telegram', 'facebook', 'whatsapp'])->name('social.settings.check');
             Route::get('mail/settings', [Admin\MailSettingsController::class, 'edit'])->name('mail.settings');
             Route::put('mail/settings', [Admin\MailSettingsController::class, 'update'])->name('mail.settings.update');
             Route::post('mail/settings/test', [Admin\MailSettingsController::class, 'test'])->middleware('throttle:5,10')->name('mail.settings.test');

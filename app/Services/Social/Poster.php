@@ -14,7 +14,7 @@ class Poster
     /** @return array<string,Network> */
     public function networks(): array
     {
-        return ['telegram' => new Telegram, 'facebook' => new Facebook, 'x' => new X, 'linkedin' => new LinkedIn, 'pinterest' => new Pinterest];
+        return ['telegram' => new Telegram, 'facebook' => new Facebook, 'x' => new X, 'linkedin' => new LinkedIn, 'pinterest' => new Pinterest, 'whatsapp' => new Whatsapp];
     }
 
     /** الوظايف اللي تستاهل تتنشر: منشورة، مفتوحة، اتنشرت آخر يومين، ومش جاية من الموقع القديم */
@@ -32,14 +32,18 @@ class Poster
                 continue;
             }
             $done[$key] = 0;
+            // واتساب: اللي في طابور النشر اليدوي (pending) بيتنشر تلقائي، وبحد أقل عشان الرقم مايتقفلش
+            $open = $key === 'whatsapp' ? ['failed', 'pending'] : ['failed'];
             $jobs = $this->candidates()->whereDoesntHave('socialPosts', fn ($q) => $q->where('network', $key)
-                ->where(fn ($w) => $w->where('status', '!=', 'failed')->orWhere('attempts', '>=', self::MAX_ATTEMPTS)))
-                ->take($perNetwork)->get();
+                ->where(fn ($w) => $w->whereNotIn('status', $open)->orWhere('attempts', '>=', self::MAX_ATTEMPTS)))
+                ->take($key === 'whatsapp' ? min($perNetwork, 2) : $perNetwork)->get();
             foreach ($jobs as $job) {
                 $this->postOne($job, $key, $net) && $done[$key]++;
             }
         }
-        $this->queueWhatsapp();
+        if (! (new Whatsapp)->enabled()) {
+            $this->queueWhatsapp();
+        }
 
         return $done;
     }
@@ -62,7 +66,7 @@ class Poster
         return false;
     }
 
-    /** واتساب مالوش API للقنوات: بنحط الوظيفة في طابور ينشره الأدمن بضغطة */
+    /** من غير سيرفر WAHA: بنحط الوظيفة في طابور ينشره الأدمن بضغطة */
     public function queueWhatsapp(): void
     {
         $this->candidates()->whereDoesntHave('socialPosts', fn ($q) => $q->where('network', 'whatsapp'))->take(50)->get()

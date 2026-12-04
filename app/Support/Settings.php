@@ -44,7 +44,11 @@ class Settings
         'cf_account_id' => ['backgrounds', ['services.cf_ai.account'], 'Cloudflare Account ID', false, 'من dash.cloudflare.com (صفحة الدومين ← API ← Account ID)'],
         'cf_ai_token' => ['backgrounds', ['services.cf_ai.token'], 'Cloudflare API Token', true, 'My Profile ← API Tokens ← Create Token ← قالب Workers AI'],
         'pollinations_token' => ['backgrounds', ['services.pollinations.token'], 'توكن Pollinations (اختياري)', true, 'شغال من غيره. من auth.pollinations.ai لو عاوزه أسرع'],
-        'whatsapp_channel_url' => ['whatsapp', ['services.whatsapp.channel_url', 'wazafna.social.whatsapp'], 'رابط القناة', false, 'https://whatsapp.com/channel/...'],
+        'whatsapp_channel_url' => ['whatsapp', ['services.whatsapp.channel_url', 'wazafna.social.whatsapp'], 'رابط القناة', false, 'https://whatsapp.com/channel/... (بيظهر للزوار في الموقع)'],
+        'waha_url' => ['whatsapp', ['services.waha.url'], 'رابط سيرفر WAHA', false, 'للنشر التلقائي. زي https://waha.example.com (من غير /api)'],
+        'waha_key' => ['whatsapp', ['services.waha.key'], 'مفتاح WAHA (X-Api-Key)', true, 'الـ WAHA_API_KEY اللي في ملف .env على السيرفر'],
+        'waha_session' => ['whatsapp', ['services.waha.session'], 'اسم الجلسة', false, 'سيبه default لو ماغيرتوش'],
+        'waha_channel' => ['whatsapp', ['services.waha.channel'], 'رقم القناة', false, 'بينتهي بـ @newsletter. احفظ الرابط والمفتاح الأول، واضغط «جرّب» وهيطلعلك رقم قناتك'],
     ];
 
     /** بيتنده في أول كل طلب: يحط القيم المحفوظة فوق config */
