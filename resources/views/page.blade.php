@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => $page->seo_title ?: $page->title, 'description' => $page->seo_description, 'canonical' => $page->url(), 'crumbs' => [['الرئيسية', route('home')], [$page->title, $page->url()]]])
+@extends('layouts.app', ['title' => $page->seo_title ?: $page->title, 'description' => $page->seo_description ?: \App\Support\Seo::cutWords(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $page->body)))), 155), 'canonical' => $page->url(), 'crumbs' => [['الرئيسية', route('home')], [$page->title, $page->url()]]])
 
 @section('content')
 <section class="band-h pg-h">

@@ -24,7 +24,7 @@ class ToolController extends Controller
             'name' => 'منشئ السيرة الذاتية مجانًا (ATS)',
             'url' => route('tools.cv'),
             'applicationCategory' => 'BusinessApplication',
-            'operatingSystem' => 'All',
+            'operatingSystem' => 'Windows, macOS, Linux, Android, iOS',
             'inLanguage' => 'ar',
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'SAR'],
         ];
@@ -51,7 +51,7 @@ class ToolController extends Controller
             'name' => 'حاسبة مكافأة نهاية الخدمة (السعودية والإمارات ومصر)',
             'url' => route('tools.eos'),
             'applicationCategory' => 'FinanceApplication',
-            'operatingSystem' => 'All',
+            'operatingSystem' => 'Windows, macOS, Linux, Android, iOS',
             'inLanguage' => 'ar',
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'SAR'],
         ];
@@ -81,7 +81,7 @@ class ToolController extends Controller
         ];
         $app = [
             '@type' => 'WebApplication', 'name' => 'دليل الرواتب في الخليج ومصر', 'url' => route('tools.salaries'),
-            'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'All', 'inLanguage' => 'ar',
+            'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Windows, macOS, Linux, Android, iOS', 'inLanguage' => 'ar',
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'SAR'],
         ];
         $filtered = $request->hasAny(['q', 'country']);
