@@ -76,6 +76,20 @@ class Seo
     }
 
     /** قص على حدود كلمة (من غير ما نكسر كلمة في النص) */
+    /** وصف من محتوى الصفحة: أول فقرة فيها كلام حقيقي (مش مسار التنقل أو العناوين) */
+    public static function bodyDescription(?string $html, int $max = 155): string
+    {
+        preg_match_all('#<p\b[^>]*>(.*?)</p>#isu', (string) $html, $m);
+        foreach ($m[1] as $p) {
+            $t = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($p))));
+            if (mb_strlen($t) >= 40) {
+                return self::cutWords($t, $max);
+            }
+        }
+
+        return self::cutWords(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $html)))), $max);
+    }
+
     public static function cutWords(string $text, int $max, string $end = '…'): string
     {
         $text = trim(preg_replace('/\s+/u', ' ', $text));
