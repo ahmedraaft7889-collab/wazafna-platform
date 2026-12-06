@@ -9,7 +9,7 @@
     RewriteRule ^\.(?!well-known/) - [F,L]
 
     # بعد النقل: نسخة التجربة القديمة new.wazafna.com بتحوّل للدومين الأساسي
-    RewriteCond %{HTTP_HOST} ^new\.wazafna\.com$ [NC]
+    RewriteCond %{HTTP_HOST} ^(new|www)\.wazafna\.com$ [NC]
     RewriteRule ^(.*)$ https://wazafna.com/$1 [R=301,L]
 
     # Handle Authorization Header

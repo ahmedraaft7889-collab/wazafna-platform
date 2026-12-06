@@ -34,7 +34,7 @@ class JobController extends Controller
             'hl' => $q !== '' ? $q : ($where ?? 'السعودية والخليج ومصر'),
             'intro' => null,
             'seoTitle' => $q !== '' ? "وظائف {$q}" : ($where ? "وظائف {$where}" : 'أحدث الوظائف في السعودية والخليج ومصر اليوم'),
-            'seoDescription' => config('wazafna.description'),
+            'seoDescription' => 'كل الوظائف المتاحة اليوم في السعودية والإمارات والكويت وقطر والبحرين وعُمان ومصر '.now()->year.'، بالشروط والمرتب وطريقة التقديم. فلتر حسب الدولة والتخصص وقدّم مجانًا على وظفنا.',
             'noindex' => $q !== '' || $place !== '',
             // نتيجة البحث بالمكان بس ليها صفحة أصلية
             'canonical' => $place !== '' && $q === '' ? route('jobs.place', $place) : route('jobs.index'),
