@@ -1,0 +1,54 @@
+.cv-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:20px;align-items:start;margin-top:16px}
+.cv-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.cv-tpls{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.cv-tpls button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.cv-rep{border:1px dashed #CBD5E1;border-radius:10px;padding:12px;margin-top:10px;background:#FAFCFF}
+.cv-rep-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+
+/* ورقة السيرة الذاتية A4 */
+.cv-stage{position:sticky;top:16px}
+.cv-sheet{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:34px 38px;box-shadow:var(--sh);color:#111827;font-size:13.5px;line-height:1.65;min-height:760px}
+.cv-sheet *{box-sizing:border-box}
+.cv-head{padding-bottom:14px;margin-bottom:16px;border-bottom:2px solid #0F244E}
+.cv-sheet h2{font-size:25px;line-height:1.25;margin:0 0 3px;color:#0F244E;font-weight:700}
+.cv-role{font-size:15px;color:#105DC7;font-weight:600;margin-bottom:8px}
+.cv-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:#475569}
+.cv-meta span{display:inline-flex;align-items:center;gap:4px}
+.cv-sec{margin-top:16px;break-inside:avoid-page}
+.cv-sec h3{font-size:13.5px;font-weight:700;letter-spacing:.2px;color:#0F244E;border-bottom:1.5px solid #E2E8F0;padding-bottom:4px;margin:0 0 10px}
+.cv-item{margin-bottom:12px;break-inside:avoid}
+.cv-item:last-child{margin-bottom:0}
+.cv-item-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;font-size:13.5px;color:#0F172A}
+.cv-item-co{font-weight:600;color:#105DC7;font-size:13px;margin-top:1px}
+.cv-item-h small{font-weight:500;color:#64748B;font-size:12px;white-space:nowrap}
+.cv-bullets{margin:5px 0 0;padding-inline-start:18px;color:#334155;font-size:13px}
+.cv-bullets li{margin-bottom:3px}
+.cv-tags{display:flex;flex-wrap:wrap;gap:6px}
+.cv-tags span{background:#F1F5F9;border:1px solid #E2E8F0;color:#0F172A;padding:2px 10px;border-radius:6px;font-size:12.5px;font-weight:500}
+
+/* قالب كلاسيك رسمي */
+.cv-sheet.tpl-classic .cv-head{text-align:center;border-bottom-color:#111827}
+.cv-sheet.tpl-classic .cv-meta{justify-content:center}
+.cv-sheet.tpl-classic .cv-role,.cv-sheet.tpl-classic .cv-item-co{color:#334155}
+.cv-sheet.tpl-classic .cv-sec h3{color:#111827;border-bottom-color:#111827}
+.cv-sheet.tpl-classic .cv-tags span{background:none;border:0;padding:0;font-weight:400}
+.cv-sheet.tpl-classic .cv-tags span:not(:last-child)::after{content:" · ";color:#64748B;margin-inline:4px}
+
+/* قالب حديث بشريط علوي */
+.cv-sheet.tpl-modern{border-top:6px solid #105DC7}
+.cv-sheet.tpl-modern .cv-sec h3{color:#105DC7;border-bottom-color:#DBEAFE}
+
+/* قالب مكثف صفحة واحدة */
+.cv-sheet.tpl-compact{padding:26px 30px;font-size:12.5px;line-height:1.55}
+.cv-sheet.tpl-compact h2{font-size:22px}
+.cv-sheet.tpl-compact .cv-sec{margin-top:11px}
+
+@media(max-width:960px){.cv-wrap{grid-template-columns:1fr}.cv-stage{position:static}}
+@page{size:A4;margin:12mm 14mm}
+@media print{
+  html,body{background:#fff!important;margin:0!important;padding:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  header.top,footer,.tabbar,.fab,.crumbs,.band-h,.cv-form,.cv-faq,.no-print{display:none!important}
+  main,#content,.wrap,.cv-wrap,.cv-stage{margin:0!important;padding:0!important;display:block!important;max-width:none!important;width:100%!important}
+  .cv-sheet{border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;min-height:0!important}
+  .cv-sheet.tpl-modern{border-top:5px solid #105DC7!important;padding-top:12px!important}
+}

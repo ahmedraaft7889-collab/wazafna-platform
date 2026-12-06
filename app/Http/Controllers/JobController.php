@@ -181,7 +181,7 @@ class JobController extends Controller
             } elseif ($location || $country) {
                 $view['seoTitle'] = 'وظائف '.($location?->name ?? $country->name).' اليوم '.now()->year." {$countTxt} | جميع التخصصات";
             } elseif ($category) {
-                $view['seoTitle'] = "وظائف {$category->name} في السعودية والخليج ومصر ".now()->year." {$countTxt}";
+                $view['seoTitle'] = "وظائف {$category->name} ".now()->year.' في الخليج ومصر ('.number_format($jobs->total()).' وظيفة)';
             }
         }
         unset($view['chipUrl'], $view['customSeoTitle']);
