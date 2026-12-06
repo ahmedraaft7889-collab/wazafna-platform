@@ -1,4 +1,4 @@
-@extends('layouts.app', ['title' => $manage ? 'إعدادات التنبيهات' : 'تنبيهات الوظائف بالإيميل', 'description' => 'اشترك مجانًا ويوصلك إيميل بالوظايف الجديدة في مجالك ومدينتك أول ما تنزل على وظفنا.', 'noindex' => $manage, 'canonical' => $manage ? null : route('alerts.create')])
+@extends('layouts.app', ['title' => $manage ? 'إعدادات التنبيهات' : 'تنبيهات الوظائف بالإيميل', 'description' => 'اشترك مجانًا ويوصلك إيميل بالوظايف الجديدة في مجالك ومدينتك أول ما تنزل على وظفنا.', 'noindex' => $manage || request()->query(), 'canonical' => $manage ? null : route('alerts.create')])
 @section('content')
 <div style="max-width:620px">
 <h1>{{ $manage ? 'إعدادات التنبيهات' : 'خلّي الوظايف توصلك' }}</h1>
@@ -31,5 +31,23 @@
   <button class="btn" style="margin-top:14px">{{ $manage ? 'احفظ' : 'اشترك' }}</button>
 </form>
 @if($manage)<p class="small"><a href="{{ route('alerts.unsubscribe', $s->token) }}" style="color:var(--muted)">إلغاء الاشتراك من كل حاجة</a></p>@endif
+@unless($manage)
+<section class="card" style="margin-top:20px">
+  <h2 style="margin-top:0">إزاي تنبيهات وظفنا بتشتغل؟</h2>
+  <ol style="padding-inline-start:20px;line-height:1.9;margin:0">
+    <li>اكتب إيميلك واختار التخصص والمدينة اللي بتدوّر فيهم، أو سيبهم فاضيين عشان يوصلك كل جديد.</li>
+    <li>هيوصلك إيميل تأكيد، اضغط على الرابط اللي فيه عشان التنبيه يبدأ يشتغل.</li>
+    <li>أول ما تنزل وظيفة مناسبة في السعودية أو الإمارات أو الكويت أو قطر أو البحرين أو عُمان أو مصر، هنبعتهالك بالمسمى والشركة والراتب ورابط التقديم.</li>
+  </ol>
+  <h2>أسئلة شائعة</h2>
+  <h3 style="font-size:16px;margin-bottom:4px">هل التنبيهات مجانية؟</h3>
+  <p class="muted" style="margin-top:0">أيوه، مجانية تمامًا ومن غير ما تعمل حساب على الموقع.</p>
+  <h3 style="font-size:16px;margin-bottom:4px">كام إيميل هيوصلني؟</h3>
+  <p class="muted" style="margin-top:0">إنت اللي بتختار: كل يوم ملخص واحد، أو كل أسبوع. ومش هنبعت حاجة لو مفيش وظايف جديدة في اختيارك.</p>
+  <h3 style="font-size:16px;margin-bottom:4px">أقدر ألغي التنبيه؟</h3>
+  <p class="muted" style="margin-top:0">في أي وقت بضغطة واحدة من رابط «إلغاء الاشتراك» اللي في آخر كل إيميل، أو تغيّر التخصص والمدينة من رابط الإعدادات.</p>
+  <p style="margin-bottom:0">وعلى ما يوصلك أول تنبيه، تقدر <a href="{{ route('jobs.index') }}">تتصفح أحدث الوظائف</a> أو <a href="{{ route('tools.cv') }}">تجهّز سيرتك الذاتية</a> عشان تبقى جاهز تقدّم.</p>
+</section>
+@endunless
 </div>
 @endsection

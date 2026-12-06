@@ -108,7 +108,7 @@
   <div class="wrap f-bot"><span>© {{ now()->year }} {{ $siteName }}. كل الحقوق محفوظة.</span><span>وظفنا مابياخدش فلوس من الباحثين عن عمل.</span></div>
 </footer>
 <nav class="tabbar" aria-label="التنقل السريع">
-  @foreach([[url('/'), 'الرئيسية', 'home', 'home'], [route('jobs.index'), 'الوظائف', 'brief', 'jobs.*'], [route('jobs.index').'#q', 'بحث', 'search', null], [route('alerts.create'), 'التنبيهات', 'bell', 'alerts.*'], [url('/account'), 'حسابي', 'user', 'account*']] as [$href, $label, $ic, $rt])
+  @foreach([[url('/'), 'الرئيسية', 'home', 'home'], [route('jobs.index'), 'الوظائف', 'brief', 'jobs.*'], [route('jobs.index').'#q', 'بحث', 'search', null], [route('alerts.create'), 'التنبيهات', 'bell', 'alerts.*'], [\App\Support\Viewer::user() ? route('account') : route('login'), 'حسابي', 'user', 'account*']] as [$href, $label, $ic, $rt])
     <a href="{{ $href }}" @if($rt && request()->routeIs($rt)) aria-current="page" @endif><i class="ic i-{{ $ic }}"></i><span>{{ $label }}</span></a>
   @endforeach
 </nav>
