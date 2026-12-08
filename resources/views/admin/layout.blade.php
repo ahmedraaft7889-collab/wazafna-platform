@@ -77,6 +77,7 @@
     </header>
     <main>
       @if(session('ok'))<div class="flash" role="status"><i class="i i-check"></i>{{ session('ok') }}</div>@endif
+      @if(session('error'))<div class="flash bad" role="alert"><i class="i i-alert"></i>{{ session('error') }}</div>@endif
       @if($errors->any())<div class="flash bad" role="alert"><i class="i i-alert"></i>فيه {{ $errors->count() }} خانة محتاجة تتظبط. شوف الرسايل الحمرا تحت.</div>@endif
       <div id="live-main" @if($live) data-auto @endif>
       @yield('content')

@@ -12,7 +12,7 @@
     <label for="a-email">الإيميل</label>
     <input id="a-email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" dir="ltr">
     @error('email')<div class="err">{{ $message }}</div>@enderror
-    <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="sr">
+    @include('partials.human-check')
   @endunless
   <label for="a-cat">المجال</label>
   <select id="a-cat" name="category_id"><option value="">كل المجالات</option>

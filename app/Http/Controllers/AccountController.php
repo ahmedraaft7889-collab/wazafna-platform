@@ -59,6 +59,9 @@ class AccountController extends Controller
         if ($request->input('type') === 'company') {
             return app(EmployerAuth::class)->register($request, $billing);
         }
+        if ($spam = \App\Support\SpamGuard::check($request, (string) $request->input('email'))) {
+            throw \Illuminate\Validation\ValidationException::withMessages($spam['silent'] ? ['website' => 'حصلت مشكلة، جرّب تاني.'] : ['email' => $spam['msg']]);
+        }
 
         $data = $request->validate([
             'name' => 'required|string|max:120',

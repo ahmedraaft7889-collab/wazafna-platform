@@ -25,6 +25,9 @@ class AuthController extends Controller
 
     public function register(Request $request, Billing $billing)
     {
+        if ($spam = \App\Support\SpamGuard::check($request, (string) $request->input('email'))) {
+            throw \Illuminate\Validation\ValidationException::withMessages($spam['silent'] ? ['website' => 'حصلت مشكلة، جرّب تاني.'] : ['email' => $spam['msg']]);
+        }
         $data = $request->validate([
             'company' => 'required|string|max:120',
             'name' => 'required|string|max:120',

@@ -14,7 +14,7 @@
       <label for="t-company"><i class="ic i-bldg"></i><b>شركة</b><small>انشر وظايف واستقبل متقدمين</small></label>
     </fieldset>
     <input type="hidden" name="plan" value="{{ old('plan', $plan) }}">
-    <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="sr">
+    @include('partials.human-check')
 
     <div class="co-only">
       <label for="company">اسم الشركة</label>

@@ -17,7 +17,7 @@
   <label>رابط الوظيفة (لو بتبلّغ عن وظيفة)<input type="url" name="job_link" value="{{ old('job_link') }}" placeholder="https://">@error('job_link')<span class="err">{{ $message }}</span>@enderror</label>
   <label>الموضوع<input type="text" name="subject" value="{{ old('subject') }}" placeholder="مثلًا: مشكلة في التسجيل"></label>
   <label>رسالتك<textarea name="message" required minlength="10" maxlength="2000" placeholder="اكتب رسالتك بالتفصيل…">{{ old('message') }}</textarea>@error('message')<span class="err">{{ $message }}</span>@enderror</label>
-  <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="sr">
+  @include('partials.human-check')
   <button class="btn primary" type="submit">إرسال الرسالة</button>
 </form>
 @endif
