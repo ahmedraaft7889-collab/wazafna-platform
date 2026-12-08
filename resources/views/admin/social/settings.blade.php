@@ -6,7 +6,7 @@
 @foreach($groups as $net => $fields)
   <div class="card">
     <h2 style="display:flex;align-items:center;gap:8px">{{ $names[$net] ?? ($net === 'gemini' ? 'جيميناي (نص البوستات)' : ($net === 'backgrounds' ? 'خلفيات استوديو البوستات' : $net)) }}
-      @if(!in_array($net, ['whatsapp', 'gemini', 'google', 'backgrounds'], true))<span class="badge {{ ($enabled[$net] ?? false) ? 'good' : '' }}">{{ ($enabled[$net] ?? false) ? 'متفعّل' : 'ناقص مفاتيح' }}</span>@endif
+      @if(!in_array($net, ['gemini', 'google', 'backgrounds'], true))<span class="badge {{ ($enabled[$net] ?? false) ? 'good' : '' }}">{{ ($enabled[$net] ?? false) ? 'متفعّل' : 'ناقص مفاتيح' }}</span>@endif
     </h2>
     @foreach($fields as $key => $f)
       <div class="field">
@@ -21,7 +21,7 @@
         @error('s.'.$key)<div class="err">{{ $message }}</div>@enderror
       </div>
     @endforeach
-    @if(in_array($net, ['telegram', 'facebook'], true))
+    @if(in_array($net, ['telegram', 'facebook', 'whatsapp'], true))
       <form method="post" action="{{ route('admin.social.settings.check', $net) }}">@csrf<button class="btn ghost sm">جرّب المفاتيح المحفوظة (من غير نشر)</button></form>
     @endif
   </div>
