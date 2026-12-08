@@ -114,6 +114,7 @@
 </nav>
 @if($tgFab = config('wazafna.social.telegram'))<a class="fab" href="{{ $tgFab }}" target="_blank" rel="noopener" ><i class="ic i-send"></i><span class="fab-t"><b>وظايف جديدة كل يوم</b>تابعنا على تليجرام</span></a>@endif
 @stack('bottom')
+<script>(function(){var t='{{ \App\Support\SpamGuard::token() }}',d=0;function f(){if(d)return;d=1;document.querySelectorAll('input[name=_h]').forEach(function(i){i.value=t})}['pointerdown','keydown','touchstart','focusin'].forEach(function(e){document.addEventListener(e,f,{passive:true,capture:true})})})();</script>
 @include('partials.deferred-scripts')
 @if(request()->routeIs('login', 'register', 'password.*', 'account', 'account.*'))@include('partials.password-eye')@endif
 </body>

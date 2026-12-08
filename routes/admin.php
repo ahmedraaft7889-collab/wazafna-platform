@@ -44,6 +44,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // المدير بس
         Route::middleware('admin')->group(function () {
+            Route::post('subscribers/resend-all', [Admin\SubscriberController::class, 'resendAll'])->name('subscribers.resend-all');
+            Route::post('subscribers/purge-stale', [Admin\SubscriberController::class, 'purgeStale'])->name('subscribers.purge-stale');
+            Route::post('subscribers/{subscriber}/resend', [Admin\SubscriberController::class, 'resend'])->name('subscribers.resend');
             Route::resource('subscribers', Admin\SubscriberController::class)->only(['index', 'destroy']);
             Route::resource('newsletters', Admin\NewsletterController::class)->except('show');
             Route::post('newsletters/{newsletter}/test', [Admin\NewsletterController::class, 'test'])->name('newsletters.test');

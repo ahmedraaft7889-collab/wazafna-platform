@@ -28,6 +28,8 @@ Claude هو اللي بيطوّر ويصون الكود. صاحب المشروع
 - دليل الرواتب `/salaries`: صفحة من الكود (`ToolController::salaries` + `App\Support\SalaryGuide`)، فورم GET من غير JavaScript، والأرقام من رواتب الوظايف آخر 12 شهر (كاش ساعة). صفحة `salaries` القديمة في جدول pages مابقتش بتظهر.
 - الإعلانات: المشاهدات والضغطات بتتعد بـ sendBeacon على `/ad-event` (جدول `ad_stats` يوم بيوم)، والتقرير في `/admin/ads/report`.
 - الموبايل (≤900px): شريط تطبيق ثابت تحت `.tabbar` في layouts/app (الهيدر من غير `.acts`)، وزرار التقديم مرة واحدة آخر تفاصيل الوظيفة (`.apply-end`) من غير شريط ثابت. الـ manifest بـ display standalone.
+- حماية السبام: أي فورم تسجيل عام بيحط `@include('partials.human-check')` والكونترولر بينادي `App\Support\SpamGuard::check()` (فخ website + خانة `_h` بيملاها JS بعد أول تفاعل + منع الإيميل المؤقت وجيميل بنقط كتير + MX). الاختبارات بتبعت `_h` تلقائي من `Tests\TestCase::call`.
+- إيميل تفعيل الاشتراك: مرة كل 24 ساعة بالكتير لنفس الإيميل (`Subscriber::sendConfirmation/canResendConfirmation`). اللوحة فيها إعادة إرسال لواحد أو للكل، ومسح اللي مستنيين أكتر من 7 أيام.
 - الـ honeypot والعناصر المخفية: استخدم class `sr`، مش `left:-9999px` (في RTL بيعمل سكرول أفقي).
 - `preg_split` على نص عربي لازم يبقى بـ `/u` (من غيرها بيكسر الحروف).
 - الكاش: خزّن مصفوفات عادية مش Models (Laravel 13 بيمنع unserialize للكلاسات).

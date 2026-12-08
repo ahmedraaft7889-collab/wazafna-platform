@@ -13,7 +13,7 @@
   <div class="search">
     <label for="alert-email" class="sr">الإيميل</label>
     <input id="alert-email" type="email" name="email" required autocomplete="email" dir="ltr" placeholder="name@gmail.com">
-    <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="sr">
+    @include('partials.human-check')
     <button class="btn">فعّل التنبيه</button>
   </div>
   <a class="small" href="{{ route('alerts.create', array_filter(\Illuminate\Support\Arr::only($af, ['country_id', 'location_id', 'category_id']))) }}">اختار المجال والمدينة بنفسك</a>

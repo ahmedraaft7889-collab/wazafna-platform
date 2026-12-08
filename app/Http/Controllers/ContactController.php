@@ -11,6 +11,9 @@ class ContactController extends Controller
 {
     public function send(Request $request)
     {
+        if ($spam = \App\Support\SpamGuard::check($request, (string) $request->input('email'))) {
+            throw \Illuminate\Validation\ValidationException::withMessages($spam['silent'] ? ['website' => 'حصلت مشكلة، جرّب تاني.'] : ['email' => $spam['msg']]);
+        }
         $data = $request->validate([
             'topic' => 'required|in:باحث عن عمل,صاحب عمل,إعلانات وشراكات,بلاغ عن وظيفة',
             'name' => 'required|string|max:120',

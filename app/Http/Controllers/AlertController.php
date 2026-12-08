@@ -8,6 +8,7 @@ use App\Models\Country;
 use App\Models\Location;
 use App\Models\Subscriber;
 use App\Support\MailBudget;
+use App\Support\SpamGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
@@ -26,8 +27,8 @@ class AlertController extends Controller
 
     public function store(Request $request)
     {
-        if (filled($request->input('website'))) {
-            return $this->backToBox('اتسجل طلبك. شوف الإيميل عشان تأكّد.'); // بوت
+        if ($spam = SpamGuard::check($request, (string) $request->input('email'))) {
+            return $spam['silent'] ? $this->backToBox('اتسجل طلبك. شوف الإيميل عشان تأكّد.') : $this->backToBox($spam['msg'], false);
         }
         $key = 'alerts:'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, 5)) {
@@ -43,11 +44,15 @@ class AlertController extends Controller
             return $this->backToBox('إنت مشترك بالفعل بالإيميل ده. وتقدر تغيّر المجال أو المدينة من اللينك اللي في آخر أي إيميل مننا.');
         }
 
+        // نفس الإيميل مستني تأكيد واتبعتله من أقل من 24 ساعة: مانبعتش تاني (حماية لسمعة الإرسال ومن إغراق حد بالإيميلات)
+        if ($sub && ! $sub->confirmed_at && ! $sub->canResendConfirmation()) {
+            return $this->backToBox('بعتنالك إيميل التأكيد على '.$sub->email.' قبل كده. دوّر عليه في الـ Inbox والـ Spam ودوس «أكّد الاشتراك».');
+        }
+
         $sub ??= new Subscriber(['email' => $email]);
         $sub->fill($this->criteria($data) + ['confirmed_at' => null, 'unsubscribed_at' => null, 'ip' => $request->ip()])->save();
         try {
-            Mail::to($sub->email)->send(new ConfirmSubscription($sub));
-            MailBudget::spend();
+            $sub->sendConfirmation();
         } catch (\Throwable $e) {
             report($e);
             return $this->backToBox('سجّلنا طلبك، بس إيميل التأكيد ماتبعتش دلوقتي بسبب مشكلة عندنا. جرّب تاني بعد شوية.', false);

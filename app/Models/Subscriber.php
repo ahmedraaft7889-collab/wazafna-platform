@@ -33,6 +33,34 @@ class Subscriber extends Model
         return $q->whereNotNull('confirmed_at')->whereNull('unsubscribed_at');
     }
 
+    /** إيميل التفعيل: مرة واحدة كل 24 ساعة لنفس المشترك بالكتير */
+    public function lastConfirmationAt(): ?\Illuminate\Support\Carbon
+    {
+        $cached = \Illuminate\Support\Facades\Cache::get('confirm_sent:'.$this->id);
+        $at = $cached ? \Illuminate\Support\Carbon::createFromTimestamp($cached) : null;
+
+        return collect([$at, $this->updated_at])->filter()->max();
+    }
+
+    public function canResendConfirmation(): bool
+    {
+        $last = $this->lastConfirmationAt();
+
+        return ! $this->confirmed_at && (! $last || $last->lte(now()->subDay()));
+    }
+
+    public function nextConfirmationAt(): ?\Illuminate\Support\Carbon
+    {
+        return $this->canResendConfirmation() ? null : $this->lastConfirmationAt()?->copy()->addDay();
+    }
+
+    public function sendConfirmation(): void
+    {
+        \Illuminate\Support\Facades\Mail::to($this->email)->send(new \App\Mail\ConfirmSubscription($this));
+        \App\Support\MailBudget::spend();
+        \Illuminate\Support\Facades\Cache::put('confirm_sent:'.$this->id, now()->timestamp, 86400);
+    }
+
     /** "وظائف المحاسبة في الرياض" */
     public function label(): string
     {
