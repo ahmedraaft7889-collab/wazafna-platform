@@ -76,23 +76,50 @@ class Prose
     }
 
     /**
-     * الأسئلة الشائعة: قسم عنوانه فيه "أسئلة" أو "FAQ"، وجواه كل سؤال H3 (أو سطر عريض بينتهي بـ ؟) وبعده الإجابة.
+     * الأسئلة الشائعة: بنتعرف على القسم من شكل المقال نفسه، مش من أول عنوان فيه كلمة «أسئلة».
+     * كل H2 بنقسم اللي تحته لأسئلة (H3، أو سطر عريض بينتهي بـ ؟). القسم اللي عنوانه فيه أسئلة/FAQ وتحته أسئلة
+     * بيكسب (ولو أكتر من واحد: الأخير، لأن الأسئلة الشائعة بتبقى آخر المقال). ولو مفيش عنوان صريح، أي قسم
+     * فيه سؤالين H3 على الأقل بينتهوا بـ ؟ بيتحسب. العناوين ممكن يبقى جواها وسوم (strong/span).
      * بيرجع [['q' => ..., 'a' => ...], ...] علشان FAQPage schema.
      */
     public static function faq(string $html): array
     {
-        if (! preg_match('#<h2[^>]*>[^<]*(?:أسئلة|اسئلة|الأسئله|الاسئلة|سؤال|FAQ)[^<]*</h2>(.*?)(?=<h2\b|$)#isu', $html, $m)) {
+        $parts = preg_split('#<h2\b[^>]*>(.*?)</h2>#isu', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if (! $parts || count($parts) < 3) {
             return [];
         }
-        $sec = preg_replace('#<p>\s*<(strong|b)>([^<]+[؟?])\s*</\1>\s*</p>#iu', '<h3>$2</h3>', $m[1]);
-        $parts = preg_split('#<h3[^>]*>(.*?)</h3>#isu', $sec, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $named = $shaped = [];
+        for ($i = 1; $i + 1 < count($parts); $i += 2) {
+            $title = self::plain($parts[$i]);
+            $qa = self::questions($parts[$i + 1]);
+            if (! $qa) continue;
+            if (preg_match('/أسئل|اسئل|سؤال|استفسار|FAQ|Q\s*&\s*A/iu', $title)) {
+                $named = $qa;
+            } elseif (count(array_filter($qa, fn ($x) => preg_match('/[؟?]\s*$/u', $x['q']))) >= 2) {
+                $shaped = $qa;
+            }
+        }
+
+        return $named ?: $shaped;
+    }
+
+    /** الأسئلة والإجابات جوه قسم واحد (تحت H2) */
+    private static function questions(string $sec): array
+    {
+        $sec = preg_replace('#<p\b[^>]*>\s*<(strong|b)>(.+?[؟?])\s*</\1>\s*</p>#isu', '<h3>$2</h3>', $sec);
+        $parts = preg_split('#<h3\b[^>]*>(.*?)</h3>#isu', $sec, -1, PREG_SPLIT_DELIM_CAPTURE);
         $out = [];
         for ($i = 1; $i + 1 < count($parts); $i += 2) {
-            $q = trim(html_entity_decode(strip_tags($parts[$i]), ENT_QUOTES));
-            $a = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($parts[$i + 1]), ENT_QUOTES)));
+            $q = self::plain($parts[$i]);
+            $a = self::plain($parts[$i + 1]);
             if ($q !== '' && $a !== '') $out[] = ['q' => $q, 'a' => mb_substr($a, 0, 1000)];
         }
 
         return $out;
+    }
+
+    private static function plain(string $html): string
+    {
+        return trim(preg_replace('/\s+/u', ' ', str_replace("\u{00A0}", ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
     }
 }

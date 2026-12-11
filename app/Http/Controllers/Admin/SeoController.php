@@ -60,6 +60,12 @@ class SeoController extends Controller
     /** يقترح رابط إنجليزي قصير من العنوان العربي */
     public function slug(Request $request)
     {
-        return response()->json(['slug' => Slugger::make((string) $request->input('title', ''))]);
+        $title = (string) $request->input('title', '');
+        // في فورم الوظيفة: لو نفس المسمى موجود لنفس الشركة، الاقتراح بييجي بتمييز
+        $slug = $request->input('type') === 'job'
+            ? Slugger::forJob($title, $request->integer('company_id') ?: null, $request->integer('id') ?: null)
+            : Slugger::make($title);
+
+        return response()->json(['slug' => $slug]);
     }
 }

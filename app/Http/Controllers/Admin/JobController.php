@@ -71,7 +71,8 @@ class JobController extends Controller
     public function duplicate(JobListing $job)
     {
         $copy = $job->replicate(['views', 'wp_id']);
-        $copy->fill(['status' => 'draft', 'title' => $job->title, 'published_at' => null, 'focus_keyword' => null])->save();
+        $copy->fill(['status' => 'draft', 'title' => $job->title, 'published_at' => null, 'focus_keyword' => null,
+            'slug' => Slugger::forJob($job->title, $job->company_id, null, now(), $job->slug)])->save();
 
         return redirect()->route('admin.jobs.edit', $copy)->with('ok', 'اتعملت نسخة كمسودة. عدّلها وانشرها.');
     }
@@ -146,7 +147,10 @@ class JobController extends Controller
             $lines = array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) ($data[$list] ?? '')))));
             $data[$list] = $lines ?: null;
         }
-        $data['slug'] = ($data['slug'] ?? '') ?: Slugger::make($data['title']);
+        // الرابط المختصر: لو اتكرر لنفس الشركة (نفس المسمى) بيتضاف له تمييز
+        $data['slug'] = ($data['slug'] ?? '') !== '' && $data['slug'] === $job?->slug
+            ? $data['slug']
+            : Slugger::forJob($data['title'], isset($data['company_id']) ? (int) $data['company_id'] : null, $job?->id, $data['published_at'] ?? $job?->published_at, $data['slug'] ?? null);
         $data['featured'] = $request->boolean('featured');
         $data['urgent'] = $request->boolean('urgent');
         // المدينة بتحدد الدولة

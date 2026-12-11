@@ -33,6 +33,7 @@ class JobController extends Controller
         $company = $request->user()->company;
         $sub = $billing->current($company);
         $data = $this->validated($request);
+        $data['slug'] = Slugger::forJob($data['title'], $company->id);
         $featured = $billing->consume($sub, $request->boolean('featured'));
 
         $job = JobListing::create($data + [
@@ -61,7 +62,10 @@ class JobController extends Controller
     public function update(Request $request, JobListing $job)
     {
         $this->own($request, $job);
-        $job->update($this->validated($request) + [
+        $data = $this->validated($request);
+        // الرابط مايتغيرش غير لو المسمى اتغير
+        $data['slug'] = $data['title'] === $job->title ? $job->slug : Slugger::forJob($data['title'], $job->company_id, $job->id, $job->published_at);
+        $job->update($data + [
             // تعديل من شركة لسه مش موثقة بيرجع للمراجعة
             'status' => $request->user()->company->verified || $job->status !== 'published' ? $job->status : 'pending',
         ]);
@@ -127,7 +131,6 @@ class JobController extends Controller
         if (! empty($data['apply_whatsapp'])) {
             $data['apply_whatsapp'] = preg_replace('/\D/', '', strtr($data['apply_whatsapp'], array_flip(['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'])));
         }
-        $data['slug'] = Slugger::make($data['title']);
 
         return $data;
     }

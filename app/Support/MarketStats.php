@@ -11,9 +11,12 @@ use Illuminate\Support\Facades\Cache;
  */
 class MarketStats
 {
+    /** أقل عدد وظايف علشان نعرض متوسط أو وسيط راتب (أقل من كده الرقم مضلل) */
+    public const MIN_SAMPLE = 20;
+
     public static function get(): array
     {
-        return Cache::remember('market_stats', 3600, fn () => self::build());
+        return Cache::remember('market_stats.v2', 3600, fn () => self::build());
     }
 
     public static function build(): array
@@ -25,23 +28,23 @@ class MarketStats
 
         $count = fn ($items, $key) => $items->filter(fn ($j) => $key($j))->groupBy($key)->map->count()->sortDesc();
 
-        // متوسط الراتب الشهري لكل دولة + تخصص (3 وظايف على الأقل علشان الرقم يبقى له معنى)
+        // متوسط الراتب الشهري لكل دولة + تخصص (MIN_SAMPLE وظيفة على الأقل علشان الرقم يبقى له معنى)
         $monthly = fn ($j) => (($j->salary_min ?: $j->salary_max) + ($j->salary_max ?: $j->salary_min)) / 2 / ($j->salary_period === 'YEAR' ? 12 : 1);
         $salaries = [];
         foreach ($recent->filter(fn ($j) => $j->country)->groupBy(fn ($j) => $j->country->name) as $country => $jobs) {
             $cur = JobListing::CURRENCIES[$jobs->first()->salary_currency ?? $jobs->first()->country->currency ?? 'SAR'] ?? '';
             $rows = [];
             foreach ($jobs->filter(fn ($j) => $j->category)->groupBy(fn ($j) => $j->category->name) as $cat => $g) {
-                if ($g->count() >= 3) {
+                if ($g->count() >= self::MIN_SAMPLE) {
                     $vals = $g->map($monthly)->sort()->values();
                     $rows[] = ['field' => $cat, 'avg' => (int) round($vals->avg(), -1), 'min' => (int) $vals->first(), 'max' => (int) $vals->last(), 'n' => $g->count()];
                 }
             }
-            if ($jobs->count() >= 3) {
-                $vals = $jobs->map($monthly)->sort()->values();
-                usort($rows, fn ($a, $b) => $b['n'] <=> $a['n']);
-                $salaries[] = ['country' => $country, 'currency' => $cur, 'median' => (int) round($vals[intdiv($vals->count(), 2)], -1), 'n' => $jobs->count(), 'fields' => array_slice($rows, 0, 10)];
-            }
+            // الدولة بتظهر دايمًا، بس الوسيط مايتحسبش غير لو العينة كفاية (null = «البيانات مش كافية لحد الآن»)
+            $vals = $jobs->map($monthly)->sort()->values();
+            usort($rows, fn ($a, $b) => $b['n'] <=> $a['n']);
+            $enough = $jobs->count() >= self::MIN_SAMPLE;
+            $salaries[] = ['country' => $country, 'currency' => $cur, 'median' => $enough ? (int) round($vals[intdiv($vals->count(), 2)], -1) : null, 'n' => $jobs->count(), 'fields' => array_slice($rows, 0, 10)];
         }
         usort($salaries, fn ($a, $b) => $b['n'] <=> $a['n']);
 
@@ -70,7 +73,9 @@ class MarketStats
             .$list('الوظائف المفتوحة حسب الدولة', $s['countries']).$list('أكثر المدن توظيفًا', $s['cities'])
             .$list('أكثر التخصصات طلبًا', $s['fields']).$list('أكثر الشركات توظيفًا', $s['companies']);
         foreach ($s['salaries'] as $c) {
-            $md .= "\n## متوسط الرواتب الشهرية في {$c['country']} ({$c['currency']})\n\nالوسيط لكل الوظائف: ".number_format($c['median'])." {$c['currency']} (من {$c['n']} وظيفة آخر 6 شهور)\n\n";
+            $md .= "\n## متوسط الرواتب الشهرية في {$c['country']} ({$c['currency']})\n\n".($c['median'] === null
+                ? 'البيانات مش كافية لحد الآن (أقل من '.self::MIN_SAMPLE." وظيفة براتب معلن آخر 6 شهور)\n\n"
+                : 'الوسيط لكل الوظائف: '.number_format($c['median'])." {$c['currency']} (من {$c['n']} وظيفة آخر 6 شهور)\n\n");
             foreach ($c['fields'] as $f) {
                 $md .= "- {$f['field']}: متوسط ".number_format($f['avg'])." (من ".number_format($f['min']).' إلى '.number_format($f['max']).") من {$f['n']} وظيفة\n";
             }

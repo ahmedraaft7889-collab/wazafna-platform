@@ -27,7 +27,7 @@
         @include('admin.partials.input', ['name' => 'title', 'label' => 'عنوان الوظيفة', 'value' => $job->title, 'required' => true, 'placeholder' => 'مثلًا: مطلوب محاسب في الرياض براتب 7000'])
         @include('admin.partials.input', ['name' => 'slug', 'label' => 'الرابط', 'value' => $job->slug, 'ltr' => true,
           'hint' => 'إنجليزي قصير. لو سبته فاضي بيتعمل من العنوان. الرابط الكامل: /jobs/المدينة/الرابط-'.($job->id ?: 'الرقم'),
-          'attrs' => 'data-slug-from="title" data-url="'.route('admin.seo.slug').'"'])
+          'attrs' => 'data-slug-from="title" data-slug-type="job" data-slug-id="'.$job->id.'" data-url="'.route('admin.seo.slug').'"'])
         <label>وصف الوظيفة</label>
         @include('admin.partials.editor', ['name' => 'description', 'value' => old('description', $job->description), 'label' => 'وصف الوظيفة'])
         @error('description')<div class="err">{{ $message }}</div>@enderror

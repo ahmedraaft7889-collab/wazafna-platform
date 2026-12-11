@@ -18,6 +18,7 @@
 </section>
 
 <div class="cv-wrap">
+  <button type="button" class="btn cv-peek" id="cv-peek" aria-controls="cv-stage" aria-expanded="false">معاينة السيرة</button>
   <div class="card form cv-form">
     <div class="cv-bar">
       <h2 style="margin:0;font-size:18px">بيانات السيرة الذاتية</h2>
@@ -67,13 +68,21 @@
     <label for="cv-langs">اللغات</label>
     <input id="cv-langs" data-cv="langs" placeholder="العربية (اللغة الأم)، الإنجليزية (جيد جدًا)">
 
-    <div class="cta-row" style="margin-top:20px">
-      <button type="button" class="btn lg" id="cv-print">تحميل / حفظ كملف PDF</button>
+    <div class="cv-pdf-tip" role="note">
+      <b>إزاي تحفظها PDF؟</b> الزرار بيفتح نافذة الطباعة، ومنها:
+      <ol>
+        <li>من «الطابعة / Destination» اختار <b>Save as PDF</b> (أو «حفظ بتنسيق PDF»).</li>
+        <li>من «More settings» شيل علامة <b>Headers and footers</b>.</li>
+        <li>دوس <b>Save</b> وهيتحفظ الملف على جهازك.</li>
+      </ol>
+      <span class="small muted">على الآيفون: Print ثم Share ثم Save to Files.</span>
     </div>
-    <p class="small muted" style="margin-top:8px">عند نافذة الطباعة اختار <b>Save as PDF</b> وألغِ علامة <b>Headers and footers</b> لملف PDF نضيف.</p>
+    <div class="cta-row" style="margin-top:12px">
+      <button type="button" class="btn lg" id="cv-print">حفظ السيرة كملف PDF</button>
+    </div>
   </div>
 
-  <div class="cv-stage">
+  <div class="cv-stage" id="cv-stage">
     <div class="cv-sheet tpl-modern" id="cv-sheet" dir="rtl">
       <div class="cv-head">
         <h2 id="p-name">اسمك الكامل</h2>
