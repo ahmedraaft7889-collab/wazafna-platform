@@ -74,7 +74,7 @@ a.tag:hover{background:var(--brand-100)}
 .note{display:flex;gap:10px;font-size:14px;background:var(--warn-bg);color:var(--warn);border-radius:var(--r-sm);padding:12px 14px}.note .ic{margin-top:3px}
 .apply-bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:none;gap:8px;z-index:15;box-shadow:0 -6px 16px -8px rgba(15,36,78,.18)}
 .form label{display:block;font-weight:600;color:var(--ink);margin:14px 0 6px}
-.form input[type=email],.form input[type=text],.form input[type=password],.form input[type=url],.form input[type=tel],.form input[type=number],.form select,.form textarea{width:100%;font:inherit;padding:10px 12px;min-height:44px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;color:var(--ink)}
+.form input:not([type]),.form input[type=email],.form input[type=text],.form input[type=password],.form input[type=url],.form input[type=tel],.form input[type=number],.form select,.form textarea{width:100%;font:inherit;padding:10px 12px;min-height:44px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;color:var(--ink)}
 .form input:focus,.form select:focus,.form textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-100)}
 .form .chk{display:flex;gap:8px;align-items:center;font-weight:400}.err{color:var(--danger);font-size:14px}
 .sr{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:-1px;border:0!important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

@@ -194,38 +194,86 @@ class Ideas
         return array_values(array_filter($w, fn ($x) => mb_strlen($x) >= 3 && ! in_array($x, $stop, true)));
     }
 
-    /** بيجهّز فهرس صغير لمحتوى الموقع (وظايف مفتوحة + مقالات) علشان نقول جنب كل كلمة عندنا إيه */
+    /** كلمات عامة مابتميّزش موضوع (بتتشال قبل المطابقة مع العناوين) */
+    private const GENERIC = ['وظائف', 'وظايف', 'وظيفه', 'وظيف', 'توظيف', 'عمل', 'شغل', 'مقابله', 'مقابلات', 'كيف', 'كيفيه', 'طريقه', 'شروط',
+        'في', 'من', 'علي', 'الي', 'عن', 'مع', 'او', 'و', 'كم', 'هل', 'ما', 'ماهي', 'متي', 'موعد', 'اقدم', 'تقديم', 'تقدم',
+        'شركه', 'شركات', 'بدون', 'خبره', 'للنساء', 'للرجال', 'جديده', 'جديد', 'اليوم', 'افضل', 'اهم', 'دليل',
+        '2025', '2026', '2027', 'job', 'jobs', 'work', 'how', 'to', 'the', 'in', 'for', 'of'];
+
+    /** كلمة على صيغة مقارنة: من غير ال/وال/بال وبصيغة مفرد تقريبية (المعلمين = معلم، الرواتب = رواتب) */
+    private static function tok(string $w): string
+    {
+        $w = preg_replace('/^(وال|بال|فال|كال|لل|ال)(?=\p{L}{2,})/u', '', $w);
+        if (mb_strlen($w) >= 6) {
+            foreach (['ين', 'ون', 'ات'] as $suf) {
+                if (str_ends_with($w, $suf)) return mb_substr($w, 0, -2);
+            }
+        }
+        if (mb_strlen($w) >= 5 && str_ends_with($w, 'ه')) return mb_substr($w, 0, -1);
+
+        return $w;
+    }
+
+    /** الجملة → كلمات مقارنة بالترتيب */
+    private static function toks(string $s): array
+    {
+        return array_map([self::class, 'tok'], preg_split('/[^\p{L}\p{N}]+/u', self::norm($s), -1, PREG_SPLIT_NO_EMPTY));
+    }
+
+    /** الكلمات المميزة بس (من غير العامة والقصيرة) */
+    private static function distinct(array $toks): array
+    {
+        static $generic;
+        $generic ??= array_flip(array_map(fn ($w) => self::tok(self::norm($w)), self::GENERIC));
+
+        return array_values(array_unique(array_filter($toks, fn ($t) => mb_strlen($t) >= 3 && ! isset($generic[$t]))));
+    }
+
+    /** العبارة كاملة موجودة بنفس الترتيب؟ */
+    private static function phraseIn(array $needle, array $hay): bool
+    {
+        $n = count($needle);
+        if (! $n || $n > count($hay)) return false;
+
+        return str_contains(' '.implode(' ', $hay).' ', ' '.implode(' ', $needle).' ');
+    }
+
+    /** بيجهّز فهرس صغير لمحتوى الموقع (وظايف مفتوحة + مقالات: العنوان والرابط المختصر) علشان نقول جنب كل كلمة عندنا إيه */
     public static function index(): array
     {
         $jobs = JobListing::query()->open()->with(['location:id,name', 'country:id,name', 'company:id,name'])
             ->get(['id', 'title', 'location_id', 'country_id', 'company_id'])
-            ->map(fn ($j) => self::norm(implode(' ', [$j->title, $j->location?->name, $j->country?->name, $j->company?->name])))->all();
+            ->map(fn ($j) => self::toks(implode(' ', [$j->title, $j->location?->name, $j->country?->name, $j->company?->name])))->all();
         $posts = Post::query()->published()->get(['id', 'title', 'slug'])
-            ->map(fn ($p) => ['t' => self::norm($p->title), 'url' => $p->url(), 'title' => $p->title])->all();
+            ->map(fn ($p) => ['t' => self::toks($p->title), 's' => self::toks(str_replace('-', ' ', (string) $p->slug)), 'url' => $p->url(), 'title' => $p->title])->all();
 
         return ['jobs' => $jobs, 'posts' => $posts];
     }
 
-    /** [عدد الوظايف المطابقة، المقالة المطابقة أو null] */
+    /**
+     * [عدد الوظايف المطابقة، المقالة المطابقة أو null]
+     * المقالة: العبارة كاملة في العنوان أو الرابط المختصر، أو كلمتين مميزتين على الأقل (ومايفوتش غير كلمة واحدة من الكلمات المميزة).
+     * الوظيفة: العبارة كاملة، أو كل الكلمات المميزة ناقص واحدة (كلمة واحدة لو الجملة فيها كلمة مميزة واحدة زي «وظائف أرامكو»).
+     */
     public static function coverage(string $q, array $idx): array
     {
-        $core = self::core($q);
-        if (! $core) return [0, null];
-        // كفاية كل الكلمات ناقص واحدة (سلم رواتب المعلمين ≈ رواتب المعلمين)
-        $need = max(1, count($core) - 1);
-        $match = function (string $hay) use ($core, $need) {
-            $hit = 0;
-            foreach ($core as $w) {
-                $stem = preg_replace('/^(ال|بال|وال|لل)/u', '', $w);
-                if (str_contains($hay, mb_strlen($stem) >= 3 ? $stem : $w)) $hit++;
-            }
+        $phrase = self::toks($q);
+        $core = self::distinct($phrase);
+        // كلمة عامة لوحدها (زي «وظائف») مش عبارة تتطابق
+        if (! $core && count($phrase) < 2) return [0, null];
+        $hits = fn (array $hay) => count(array_intersect($core, $hay));
 
-            return $hit >= $need;
-        };
-        $jobs = count(array_filter($idx['jobs'], $match));
+        $jobs = count(array_filter($idx['jobs'], fn ($hay) => self::phraseIn($phrase, $hay)
+            || ($core && $hits($hay) >= max(1, count($core) - 1))));
+
         $post = null;
         foreach ($idx['posts'] as $p) {
-            if ($match($p['t'])) { $post = $p; break; }
+            $hay = array_merge($p['t'], $p['s']);
+            if (self::phraseIn($phrase, $p['t']) || self::phraseIn($phrase, $p['s'])
+                || (count($core) >= 2 && $hits($hay) >= max(2, count($core) - 1))) {
+                $post = $p;
+                break;
+            }
         }
 
         return [$jobs, $post];

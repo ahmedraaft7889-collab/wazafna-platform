@@ -61,7 +61,8 @@ class GeoTest extends TestCase
         $this->jobs();
         $page = $this->get('/jobs-stats')->assertOk();
         $page->assertSee('أرقام سوق العمل')->assertSee('"@type":"Dataset"', false)->assertSee('الرياض')->assertSee('المالية');
-        $page->assertSee('8,000'); // وسيط الرواتب
+        // العينة صغيرة: مفيش وسيط يتنشر
+        $page->assertSee('البيانات مش كافية لحد الآن')->assertDontSee('8,000');
         $this->get('/sitemap-pages.xml')->assertSee(route('stats'));
     }
 

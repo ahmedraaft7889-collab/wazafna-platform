@@ -76,6 +76,30 @@ class Slugger
         return $slug !== '' ? $slug : 'job';
     }
 
+    /**
+     * رابط وظيفة: لو فيه وظيفة تانية لنفس الشركة بنفس الرابط المختصر (نفس المسمى)، بنضيف تمييز
+     * (شهر وسنة النشر، وبعدها رقم) علشان مايبقاش فيه صفحات بنفس الرابط في السايت ماب.
+     */
+    public static function forJob(string $title, ?int $companyId, ?int $exceptId = null, $date = null, ?string $base = null): string
+    {
+        $base = $base !== null && $base !== '' ? $base : self::make($title);
+        $taken = fn (string $slug) => \App\Models\JobListing::query()
+            ->where('slug', $slug)
+            ->when($companyId, fn ($q) => $q->where('company_id', $companyId), fn ($q) => $q->whereNull('company_id'))
+            ->when($exceptId, fn ($q) => $q->whereKeyNot($exceptId))
+            ->exists();
+        if (! $taken($base)) return $base;
+
+        $d = $date ? \Illuminate\Support\Carbon::parse($date) : now();
+        $dated = $base.'-'.strtolower($d->locale('en')->format('M-Y'));
+        if (! $taken($dated)) return $dated;
+        for ($i = 2; $i < 100; $i++) {
+            if (! $taken($dated.'-'.$i)) return $dated.'-'.$i;
+        }
+
+        return $dated.'-'.\Illuminate\Support\Str::lower(\Illuminate\Support\Str::random(4));
+    }
+
     private static function word(string $w): string
     {
         if (isset(self::DICT[$w])) return self::DICT[$w];

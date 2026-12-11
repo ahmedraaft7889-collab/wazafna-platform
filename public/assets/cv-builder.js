@@ -124,5 +124,13 @@
     setTimeout(function(){document.title=old;},500);
   };
 
+  var wrap=document.querySelector('.cv-wrap'),peek=document.getElementById('cv-peek');
+  peek.onclick=function(){
+    var on=wrap.classList.toggle('peek');
+    peek.textContent=on?'إخفاء المعاينة والرجوع للفورم':'معاينة السيرة';
+    peek.setAttribute('aria-expanded',on?'true':'false');
+    if(on)document.getElementById('cv-stage').scrollIntoView({behavior:'smooth',block:'start'});
+  };
+
   syncForm();renderLists();renderPreview();
 })();

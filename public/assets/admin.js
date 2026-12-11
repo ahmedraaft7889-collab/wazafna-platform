@@ -242,13 +242,22 @@
   }
 
   // ------------------------------------------------------------------ اقتراح الرابط من العنوان
+  function slugBody(slug, src) {
+    var b = { title: src.value }, f = slug.form;
+    if (slug.dataset.slugType === 'job' && f) {
+      b.type = 'job';
+      b.id = slug.dataset.slugId || null;
+      b.company_id = f.elements.company_id ? f.elements.company_id.value : null;
+    }
+    return b;
+  }
   document.querySelectorAll('[data-slug-from]').forEach(function (slug) {
     var src = document.getElementsByName(slug.dataset.slugFrom)[0], t;
     if (!src || !slug.dataset.url) return;
     src.addEventListener('input', function () {
       clearTimeout(t);
       t = setTimeout(function () {
-        fetch(slug.dataset.url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf }, body: JSON.stringify({ title: src.value }) })
+        fetch(slug.dataset.url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf }, body: JSON.stringify(slugBody(slug, src)) })
           .then(function (r) { return r.json(); }).then(function (d) { slug.placeholder = d.slug || ''; });
       }, 500);
     });

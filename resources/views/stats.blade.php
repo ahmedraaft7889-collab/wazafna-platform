@@ -34,7 +34,11 @@
 @foreach($s['salaries'] as $c)
 <section class="card">
   <h2 class="side-h">متوسط الرواتب الشهرية في {{ $c['country'] }}</h2>
+  @if($c['median'] === null)
+  <p class="muted">البيانات مش كافية لحد الآن. بنعرض المتوسط لما يبقى فيه {{ \App\Support\MarketStats::MIN_SAMPLE }} وظيفة على الأقل براتب معلن آخر 6 شهور.</p>
+  @else
   <p>الوسيط لكل الوظايف اللي الراتب فيها معلن: <b>{{ number_format($c['median']) }} {{ $c['currency'] }}</b> شهريًا، محسوب من {{ $c['n'] }} وظيفة اتنشرت آخر 6 شهور.</p>
+  @endif
   @if($c['fields'])
   <div style="overflow-x:auto"><table class="st-t full"><thead><tr><th>التخصص</th><th>المتوسط</th><th>من</th><th>إلى</th><th>عدد الوظايف</th></tr></thead><tbody>
     @foreach($c['fields'] as $f)<tr><th scope="row">{{ $f['field'] }}</th><td><b>{{ number_format($f['avg']) }}</b> {{ $c['currency'] }}</td><td>{{ number_format($f['min']) }}</td><td>{{ number_format($f['max']) }}</td><td>{{ $f['n'] }}</td></tr>@endforeach
@@ -45,6 +49,6 @@
 
 <section class="card">
   <h2 class="side-h">عن الأرقام دي</h2>
-  <p>الأرقام بتتحسب أوتوماتيك كل ساعة من الوظايف المنشورة على وظفنا، وبيتحسب متوسط الراتب لأي تخصص فيه 3 وظايف على الأقل علشان الرقم يبقى له معنى. ممكن تقتبس من الصفحة دي مع ذكر المصدر: <a href="{{ route('stats') }}">وظفنا، أرقام سوق العمل</a>. فيه نسخة نصية كاملة في <a href="{{ url('/llms-full.txt') }}">llms-full.txt</a>.</p>
+  <p>الأرقام بتتحسب أوتوماتيك كل ساعة من الوظايف المنشورة على وظفنا، ومتوسط الراتب مابيظهرش غير لو محسوب من {{ \App\Support\MarketStats::MIN_SAMPLE }} وظيفة على الأقل علشان الرقم يبقى له معنى. ممكن تقتبس من الصفحة دي مع ذكر المصدر: <a href="{{ route('stats') }}" style="text-decoration:underline">وظفنا، أرقام سوق العمل</a>. فيه نسخة نصية كاملة في ملف <a href="{{ url('/llms-full.txt') }}" dir="ltr" style="text-decoration:underline">llms-full.txt</a>، ونسخة Markdown من الصفحة دي في <a href="{{ route('stats.md') }}" dir="ltr" style="text-decoration:underline">jobs-stats.md</a>.</p>
 </section>
 @endsection

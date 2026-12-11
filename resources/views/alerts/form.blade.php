@@ -1,6 +1,7 @@
 @extends('layouts.app', ['title' => $manage ? 'إعدادات التنبيهات' : 'تنبيهات الوظائف بالإيميل', 'description' => 'اشترك مجانًا ويوصلك إيميل بالوظايف الجديدة في مجالك ومدينتك أول ما تنزل على وظفنا.', 'noindex' => $manage || request()->query(), 'canonical' => $manage ? null : route('alerts.create')])
 @section('content')
-<div style="max-width:620px">
+<div class="layout">
+<div>
 <h1>{{ $manage ? 'إعدادات التنبيهات' : 'خلّي الوظايف توصلك' }}</h1>
 <p class="muted">{{ $manage ? $s->email : 'اختار مجالك ومدينتك، وهنبعتلك الوظايف الجديدة أول ما تنزل. مجانًا، وتقدر تلغي في أي وقت.' }}</p>
 @if(session('ok'))<div class="card" role="status" style="border-color:#bbf7d0;color:var(--green);margin-bottom:14px">{{ session('ok') }}</div>@endif
@@ -19,10 +20,10 @@
     @foreach($categories as $c)<option value="{{ $c->id }}" @selected(old('category_id', $s->category_id) == $c->id)>{{ $c->name }}</option>@endforeach</select>
   <label for="a-country">الدولة</label>
   <select id="a-country" name="country_id"><option value="">كل الدول</option>
-    @foreach($countries as $c)<option value="{{ $c->id }}" @selected(old('country_id', $s->country_id) == $c->id)>{{ $c->name }}</option>@endforeach</select>
+    @foreach($countries as $c)<option value="{{ $c->id }}" data-name="{{ $c->name }}" @selected(old('country_id', $s->country_id) == $c->id)>{{ $c->name }}</option>@endforeach</select>
   <label for="a-loc">المدينة</label>
   <select id="a-loc" name="location_id"><option value="">كل المدن</option>
-    @foreach($locations as $country => $ls)<optgroup label="{{ $country }}">@foreach($ls as $l)<option value="{{ $l->id }}" @selected(old('location_id', $s->location_id) == $l->id)>{{ $l->name }}</option>@endforeach</optgroup>@endforeach</select>
+    @foreach($locations as $country => $ls)<optgroup label="{{ $country }}" data-country="{{ $country }}">@foreach($ls as $l)<option value="{{ $l->id }}" @selected(old('location_id', $s->location_id) == $l->id)>{{ $l->name }}</option>@endforeach</optgroup>@endforeach</select>
   <label for="a-freq">ابعتلي</label>
   <select id="a-freq" name="frequency">@foreach(\App\Models\Subscriber::FREQUENCIES as $k => $v)<option value="{{ $k }}" @selected(old('frequency', $s->frequency) === $k)>{{ $v }}</option>@endforeach</select>
   <input type="hidden" name="alerts" value="0"><input type="hidden" name="newsletter" value="0">
@@ -31,6 +32,19 @@
   <button class="btn" style="margin-top:14px">{{ $manage ? 'احفظ' : 'اشترك' }}</button>
 </form>
 @if($manage)<p class="small"><a href="{{ route('alerts.unsubscribe', $s->token) }}" style="color:var(--muted)">إلغاء الاشتراك من كل حاجة</a></p>@endif
+</div>
+<aside class="side">
+  <div class="card">
+    <h2 style="margin-top:0;font-size:18px">ليه تشترك في التنبيهات؟</h2>
+    <ul class="muted" style="padding-inline-start:18px;margin:0;line-height:1.9">
+      <li><b>توصلك الوظيفة بدري:</b> أول ما تنزل، قبل ما يقدّم عليها مئات.</li>
+      <li><b>على قد اختيارك:</b> مجالك ودولتك ومدينتك بس، من غير زحمة.</li>
+      <li><b>إنت اللي بتحدد:</b> ملخص كل يوم أو كل أسبوع، ومفيش إيميل لو مفيش جديد.</li>
+      <li><b>مجانًا ومن غير حساب:</b> وتلغي بضغطة من آخر أي إيميل.</li>
+    </ul>
+  </div>
+</aside>
+</div>
 @unless($manage)
 <section class="card" style="margin-top:20px">
   <h2 style="margin-top:0">إزاي تنبيهات وظفنا بتشتغل؟</h2>
@@ -49,5 +63,18 @@
   <p style="margin-bottom:0">وعلى ما يوصلك أول تنبيه، تقدر <a href="{{ route('jobs.index') }}">تتصفح أحدث الوظائف</a> أو <a href="{{ route('tools.cv') }}">تجهّز سيرتك الذاتية</a> عشان تبقى جاهز تقدّم.</p>
 </section>
 @endunless
-</div>
+@push('bottom')
+<script>
+(function(){
+  // المدن بتتفلتر على الدولة المختارة (كل المدن لو «كل الدول»)
+  var c=document.getElementById('a-country'),l=document.getElementById('a-loc');if(!c||!l)return;
+  function f(){
+    var o=c.options[c.selectedIndex],n=o&&o.value?o.getAttribute('data-name'):'';
+    l.querySelectorAll('optgroup').forEach(function(g){var on=!n||g.getAttribute('data-country')===n;g.hidden=!on;g.disabled=!on;});
+    var s=l.options[l.selectedIndex];if(s&&s.parentNode.disabled)l.value='';
+  }
+  c.addEventListener('change',f);f();
+})();
+</script>
+@endpush
 @endsection

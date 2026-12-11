@@ -33,12 +33,13 @@
         </select>
       </div>
       <div>
-        <label for="eos-salary">الراتب الشهري (<span id="eos-cur">ريال</span>)</label>
-        <input id="eos-salary" type="number" min="0" step="50" value="6000" dir="ltr">
+        <label for="eos-salary" id="eos-sal-label">الأجر الأخير (ريال)</label>
+        <input id="eos-salary" type="number" min="0" step="50" value="6000" dir="ltr" aria-describedby="eos-sal-hint">
+        <div class="small muted" id="eos-sal-hint" style="margin-top:4px">آخر أجر شهري كامل (الأساسي + البدلات الثابتة زي السكن والمواصلات).</div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div><label for="eos-years">السنوات</label><input id="eos-years" type="number" min="0" max="60" value="4" dir="ltr"></div>
-        <div><label for="eos-months">الشهور</label><input id="eos-months" type="number" min="0" max="11" value="6" dir="ltr"></div>
+        <div><label for="eos-months">الشهور (0–11)</label><input id="eos-months" type="number" min="0" max="11" value="6" dir="ltr"></div>
       </div>
     </div>
 
@@ -77,12 +78,26 @@
 <script>
 (function(){
   var C={SA:'ريال',AE:'درهم',EG:'جنيه'};
+  var L={SA:'الأجر الأخير (ريال)',AE:'الراتب الأساسي من غير بدلات (درهم)',EG:'الأجر الشهري (جنيه)'};
+  var H={SA:'آخر أجر شهري كامل (الأساسي + البدلات الثابتة زي السكن والمواصلات).',
+         AE:'في الإمارات المكافأة بتتحسب على الراتب الأساسي بس، من غير السكن والمواصلات وأي بدلات.',
+         EG:'الأجر الشهري الشامل اللي بتقبضه.'};
   var $c=document.getElementById('eos-country'),$r=document.getElementById('eos-reason'),
       $s=document.getElementById('eos-salary'),$y=document.getElementById('eos-years'),$m=document.getElementById('eos-months');
 
+  // 12 شهر أو أكتر بتتحول لسنين كاملة في الخانات نفسها، عشان اللي مكتوب يطابق اللي بيتحسب.
+  function normMonths(){
+    var m=Math.floor(+$m.value||0);
+    if(m>=12){
+      $y.value=Math.max(0,Math.floor(+$y.value||0))+Math.floor(m/12);
+      $m.value=m%12;
+    }else if(m<0){$m.value=0;}
+  }
   function calc(){
+    normMonths();
     var c=$c.value,r=$r.value,sal=Math.max(0,+$s.value||0),yrs=Math.max(0,+$y.value||0)+(Math.max(0,Math.min(11,+$m.value||0))/12);
-    document.getElementById('eos-cur').textContent=C[c];
+    document.getElementById('eos-sal-label').textContent=L[c];
+    document.getElementById('eos-sal-hint').textContent=H[c];
     var total=0,note='';
     if(c==='AE'){
       var first=Math.min(yrs,5)*(sal/30)*21;

@@ -20,7 +20,7 @@ class AlertController extends Controller
     public function create(Request $request)
     {
         return view('alerts.form', $this->formData() + [
-            's' => new Subscriber($request->only('country_id', 'location_id', 'category_id') + ['frequency' => 'daily', 'newsletter' => true]),
+            's' => new Subscriber($request->only('country_id', 'location_id', 'category_id') + ['frequency' => 'daily', 'newsletter' => false]),
             'manage' => false,
         ]);
     }
